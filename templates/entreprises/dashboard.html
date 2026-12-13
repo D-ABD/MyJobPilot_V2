@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Mes prospections — MyJobPilot{% endblock %}
+{% block content %}
+<section aria-labelledby="titre-dashboard">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1" id="titre-dashboard">Mes prospections</h1>
+      <p class="text-body-secondary mb-0">Suivez vos démarches de prospection et filtrez-les par type de contrat.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'documents:list' %}">Mes documents</a>
+      <a class="btn btn-primary" href="{% url 'entreprises:create' %}" aria-label="Créer une nouvelle prospection">
+        Nouvelle prospection
+      </a>
+    </div>
+  </div>
+
+  <section class="hero-xp mb-4" aria-label="Votre progression XP">
+    <div class="hero-xp-content">
+      <div class="hero-level">
+        <span class="hero-level-icon" aria-hidden="true"><i class="bi bi-trophy-fill"></i></span>
+        <div>
+          <p class="hero-xp-eyebrow mb-1">Votre progression</p>
+          <h2 class="hero-level-name mb-0">Niveau : {{ progression.niveau.nom }}</h2>
+        </div>
+      </div>
+      <div class="hero-xp-total"><span class="hero-xp-number">{{ progression.xp }} XP</span></div>
+    </div>
+    {% if progression.niveau.xp_pour_suivant %}
+      <div class="hero-xp-subtitle">{{ progression.niveau.xp_pour_suivant }} XP pour {{ progression.niveau.niveau_suivant_nom }}</div>
+    {% else %}
+      <div class="hero-xp-subtitle"><i class="bi bi-trophy-fill" aria-hidden="true"></i> Niveau maximum atteint</div>
+    {% endif %}
+    <div class="hero-progress-bar" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuenow="{{ progression.niveau.progression|floatformat:2 }}" aria-valuemin="0" aria-valuemax="1">
+      <span class="hero-progress-fill" style="transform: scaleX({{ progression.niveau.progression }});"></span>
+    </div>
+    <div class="hero-xp-footer">
+      <span>Points : {{ progression.points }}</span>
+      <span>Badges : {{ progression.badges_obtenus }}/{{ progression.badges_total }}</span>
+      <a href="{% url 'core:mes_badges' %}">Voir mes badges <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  {% include "partials/_kpi_cards.html" with kpis=kpis dashboard_style="eleve" %}
+
+  {% include "partials/_progression_categories.html" with afficher_lien_tous_badges=True dashboard_style="eleve" %}
+
+  <section class="table-card mt-4" aria-labelledby="titre-taches-dashboard">
+    <div class="table-header">
+      <h2 class="h5 mb-0" id="titre-taches-dashboard">Mes tâches ({{ taches_dashboard_count }})</h2>
+      <a href="{% url 'core:taches_liste' %}" class="btn-secondary-custom btn-sm">Voir tout</a>
+    </div>
+    {% if taches_dashboard %}
+      {% now "Y-m-d" as today %}
+      <ul class="taches-dashboard-list">
+        {% for tache in taches_dashboard %}
+          <li class="tache-dashboard-item">
+            <a class="tache-dashboard-title" href="{% url 'core:taches_liste' %}">{{ tache.titre }}</a>
+            {% if tache.date_echeance %}
+              {% with date_echeance=tache.date_echeance|date:"Y-m-d" %}
+                <time class="tache-dashboard-date{% if date_echeance < today %} overdue{% elif date_echeance == today %} today{% endif %}" datetime="{{ date_echeance }}">{{ tache.date_echeance|date:"d/m/Y" }}</time>
+              {% endwith %}
+            {% else %}
+              <span class="tache-dashboard-date">Sans échéance</span>
+            {% endif %}
+            <span class="badge rounded-pill {% if tache.statut == 'a_faire' %}text-bg-secondary{% elif tache.statut == 'en_cours' %}text-bg-primary{% endif %}">{{ tache.get_statut_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>Aucune tâche en cours.</p>
+        <a href="{% url 'core:tache_nouvelle' %}" class="btn-primary-custom">Créer une tâche</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="cockpit-charts mb-4" aria-labelledby="titre-graphiques-eleve">
+    <h2 class="h4" id="titre-graphiques-eleve">Votre progression récente</h2>
+    {{ charts|json_script:"cockpit-chart-data" }}
+    <div class="row g-3">
+      {% for chart in charts.values %}
+        <div class="col-12 col-lg-6">
+          <div class="card h-100 table-card"><div class="card-body">
+            <h3 class="h6">{{ chart.title }}</h3>
+            <div class="cockpit-chart"><canvas data-cockpit-chart="{{ chart.key }}" role="img" aria-label="{{ chart.title }}"></canvas></div>
+          </div></div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% include "partials/_chart_scripts.html" %}
+
+  <section class="mb-4" aria-labelledby="titre-relances">
+    <h2 class="h4" id="titre-relances">Vos 3 prochaines relances</h2>
+    {% if relances %}
+      <ul class="list-group">
+        {% for prospection in relances %}<li class="list-group-item d-flex justify-content-between"><span>{{ prospection.entreprise.nom }}</span><time datetime="{{ prospection.date_relance|date:'Y-m-d' }}">{{ prospection.date_relance|date:"d/m/Y" }}</time></li>{% endfor %}
+      </ul>
+    {% else %}<p class="text-body-secondary">Aucune relance planifiée à venir.</p>{% endif %}
+  </section>
+
+  <div class="row g-3 mb-4" aria-label="Nombre de prospections par statut">
+    {% for statistique in stats_par_statut %}
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 dashboard-stat">
+          <div class="card-body">
+            <p class="small text-body-secondary mb-1">{{ statistique.libelle }}</p>
+            <p class="h3 mb-0">{{ statistique.nombre }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% include "entreprises/_tableau_filtres.html" %}
+
+  <p class="text-body-secondary" aria-live="polite">{{ total_count }} prospection{{ total_count|pluralize:"s" }}</p>
+  {% if prospections %}
+    {% include "entreprises/_tableau_resultats.html" %}
+    {% include "entreprises/_pagination.html" %}
+  {% elif total_count %}
+    <p class="alert alert-info" role="status">Aucun résultat ne correspond à ces filtres.</p>
+  {% else %}
+    {% include "partials/_empty_state.html" with message="Vous n’avez pas encore de prospection." action_url="/entreprises/nouvelle/" action_label="Créer ma première prospection" %}
+  {% endif %}
+</section>
+{% endblock %}

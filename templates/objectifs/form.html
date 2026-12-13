@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} un objectif — MyJobPilot{% endblock %}
+{% block content %}
+<section class="mx-auto" style="max-width: 44rem" aria-labelledby="titre-formulaire-objectif">
+  <h1 id="titre-formulaire-objectif">{{ action }} un objectif</h1>
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    {% include "partials/_form_errors.html" with form=form %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+      {% else %}
+        {% include "partials/_form_field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">{{ action }}</button><a class="btn btn-outline-secondary" href="{% url 'objectifs:liste' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

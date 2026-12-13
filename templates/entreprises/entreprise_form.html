@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — MyJobPilot{% endblock %}
+{% block content %}
+{% include "partials/_breadcrumb.html" with items=breadcrumb_items %}
+{% include "partials/_bouton_retour.html" %}
+<section class="row justify-content-center" aria-labelledby="titre-formulaire">
+  <div class="col-12 col-lg-8">
+    <h1 class="h2 mb-4" id="titre-formulaire">{{ titre }}</h1>
+    {% if changement_statut %}
+      <form method="post" class="card card-body">
+        {% csrf_token %}
+        {% include "partials/_form_errors.html" with form=form %}
+        {% for field in form %}
+          {% if field.is_hidden %}
+          {% else %}
+            {% include "partials/_form_field.html" with field=field %}
+          {% endif %}
+        {% endfor %}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="form-actions">
+          <button class="btn-primary-custom" type="submit">Enregistrer le statut</button>
+          <a class="btn-secondary-custom" href="{% url 'entreprises:detail' prospection.pk %}">Annuler</a>
+        </div>
+      </form>
+    {% else %}
+      <form method="post" class="card card-body" id="form-prospection">
+        {% csrf_token %}
+        {% include "partials/_form_errors.html" with form=form %}
+        {% for field in form %}
+          {% if field.is_hidden %}
+          {% else %}
+            {% include "partials/_form_field.html" with field=field %}
+            {% if field.name == "entreprise_nom" %}
+              <div id="resultats-entreprises" class="list-group mt-1" role="listbox" aria-label="Résultats d'entreprises"></div>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if allow_new_entreprise %}
+          <div class="mb-3">
+            <button class="btn-secondary-custom" type="button" id="bouton-nouvelle-entreprise" aria-expanded="false">
+              Créer une nouvelle entreprise
+            </button>
+          </div>
+          <fieldset id="champs-nouvelle-entreprise" class="new-enterprise-fields" hidden>
+            <legend class="visually-hidden">Informations de l'entreprise</legend>
+            <div class="form-section">
+              <div class="form-section-title" aria-hidden="true">Informations de l'entreprise</div>
+              {% include "partials/_form_errors.html" with form=entreprise_form %}
+              {% for field in entreprise_form %}
+                {% if field.is_hidden %}
+                {% else %}
+                  {% include "partials/_form_field.html" with field=field %}
+                {% endif %}
+              {% endfor %}
+              {% for hidden in entreprise_form.hidden_fields %}{{ hidden }}{% endfor %}
+            </div>
+          </fieldset>
+        {% endif %}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="form-actions">
+          <button class="btn-primary-custom" type="submit">Enregistrer la prospection</button>
+          {% if prospection %}
+            <a class="btn-secondary-custom" href="{% url 'entreprises:detail' prospection.pk %}">Annuler</a>
+          {% else %}
+            <a class="btn-secondary-custom" href="{% url 'entreprises:dashboard' %}">Annuler</a>
+          {% endif %}
+        </div>
+      </form>
+      {% if allow_new_entreprise %}
+        <script>
+          (() => {
+            const input = document.getElementById("id_entreprise_nom");
+            const idField = document.getElementById("id_entreprise_id");
+            const resultats = document.getElementById("resultats-entreprises");
+            const bouton = document.getElementById("bouton-nouvelle-entreprise");
+            const panneau = document.getElementById("champs-nouvelle-entreprise");
+            const nouveauNom = document.getElementById("id_nom");
+            let delai;
+
+            const activerChampsEntreprise = (actif) => {
+              panneau.querySelectorAll("input, textarea, select").forEach((champ) => {
+                champ.disabled = !actif;
+              });
+            };
+
+            const afficherResultats = (entreprises) => {
+              resultats.replaceChildren();
+              entreprises.forEach((entreprise) => {
+                const choix = document.createElement("button");
+                choix.type = "button";
+                choix.className = "list-group-item list-group-item-action";
+                choix.setAttribute("role", "option");
+                choix.textContent = entreprise.ville
+                  ? `${entreprise.nom} — ${entreprise.ville}`
+                  : entreprise.nom;
+                choix.addEventListener("click", () => {
+                  input.value = entreprise.nom;
+                  idField.value = entreprise.id;
+                  resultats.replaceChildren();
+                  panneau.hidden = true;
+                  bouton.setAttribute("aria-expanded", "false");
+                  activerChampsEntreprise(false);
+                });
+                resultats.appendChild(choix);
+              });
+              if (!entreprises.length && input.value.trim()) {
+                const message = document.createElement("div");
+                message.className = "list-group-item text-body-secondary";
+                message.textContent = "Aucun résultat. Vous pouvez créer une entreprise.";
+                resultats.appendChild(message);
+              }
+            };
+
+            activerChampsEntreprise(false);
+            input.addEventListener("input", () => {
+              idField.value = "";
+              clearTimeout(delai);
+              const terme = input.value.trim();
+              if (terme.length < 2) {
+                resultats.replaceChildren();
+                return;
+              }
+              delai = setTimeout(async () => {
+                try {
+                  const url = new URL("{% url 'entreprises:search' %}", window.location.origin);
+                  url.searchParams.set("q", terme);
+                  const response = await fetch(url, {headers: {"Accept": "application/json"}});
+                  if (!response.ok) return;
+                  afficherResultats(await response.json());
+                } catch (_) {
+                  resultats.replaceChildren();
+                }
+              }, 200);
+            });
+
+            bouton.addEventListener("click", () => {
+              const ouvrir = panneau.hidden;
+              panneau.hidden = !ouvrir;
+              bouton.setAttribute("aria-expanded", String(ouvrir));
+              activerChampsEntreprise(ouvrir);
+              if (ouvrir) {
+                idField.value = "";
+                nouveauNom.value = input.value.trim();
+                resultats.replaceChildren();
+                nouveauNom.focus();
+              }
+            });
+          })();
+        </script>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

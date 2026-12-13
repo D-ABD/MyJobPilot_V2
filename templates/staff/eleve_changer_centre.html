@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Changer le centre de {{ eleve.username }} — MyJobPilot{% endblock %}
+{% block content %}
+{% include "partials/_breadcrumb.html" with items=breadcrumb_items %}
+{% include "partials/_bouton_retour.html" %}
+<section aria-labelledby="titre-changement-centre">
+  <a class="btn btn-link px-0 mb-3" href="{% url 'staff:detail_eleve' eleve.pk %}">Retour à la fiche de l'élève</a>
+  <h1 class="h2 mb-4" id="titre-changement-centre">Changer le centre de {{ eleve.username }}</h1>
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    {% include "partials/_form_errors.html" with form=form %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+      {% else %}
+        {% include "partials/_form_field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Enregistrer le nouveau centre</button>
+      <a class="btn btn-outline-secondary" href="{% url 'staff:detail_eleve' eleve.pk %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

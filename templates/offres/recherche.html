@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Offres d’alternance — MyJobPilot{% endblock %}
+{% block content %}
+<section aria-labelledby="titre-offres-alternance">
+  <div class="mb-4">
+    <h1 class="h2" id="titre-offres-alternance">Trouver une alternance</h1>
+    <p class="text-body-secondary">Offres et entreprises à contacter, proposées par La bonne alternance.</p>
+  </div>
+  <form method="get" class="card card-body mb-4" aria-label="Recherche d'offres d'alternance">
+    {% include "partials/_form_errors.html" with form=form %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+      {% else %}
+        {% include "partials/_form_field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <p id="aide-tri-rome" class="form-text mb-3" {% if form.tri.value != "rome" %}hidden{% endif %}>
+      Le tri par code ROME s'applique aux offres uniquement. Les entreprises conservent l'ordre LBA.
+    </p>
+    <p class="form-text">Référentiel France Travail : <a href="https://candidat.francetravail.fr/metierscope/" target="_blank" rel="noopener noreferrer">rechercher un code ROME</a>.</p>
+    <div class="form-actions">
+      <button class="btn-primary-custom" type="submit">Rechercher</button>
+    </div>
+  </form>
+
+  {% if recherche_effectuee %}
+    {% include "offres/_resultats.html" %}
+  {% elif request.GET %}
+    <p class="alert alert-warning empty-state p-3" role="status">Vérifiez les critères de recherche puis relancez la recherche.</p>
+    {% if message_aide %}<p class="alert alert-info empty-state p-3" role="status">{{ message_aide }} <a href="https://candidat.francetravail.fr/metierscope/" target="_blank" rel="noopener noreferrer">Référentiel France Travail</a>.</p>{% endif %}
+  {% else %}
+    <p class="text-body-secondary">Saisissez un code ROME, un code postal et un rayon pour afficher les résultats.</p>
+  {% endif %}
+</section>
+<script>
+  (() => {
+    const tri = document.getElementById("id_tri");
+    const aide = document.getElementById("aide-tri-rome");
+    if (tri && aide) {
+      const actualiser = () => { aide.hidden = tri.value !== "rome"; };
+      tri.addEventListener("change", actualiser);
+      actualiser();
+    }
+  })();
+</script>
+{% endblock %}

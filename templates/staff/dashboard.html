@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Mon staff — MyJobPilot{% endblock %}
+{% block content %}
+<section aria-labelledby="titre-staff">
+  <div class="mb-4">
+    <h1 class="h2 mb-1" id="titre-staff">Mon staff</h1>
+    <p class="text-body-secondary mb-0">Élèves rattachés aux centres de votre périmètre.</p>
+  </div>
+
+  <form method="get" class="card card-body mb-4" aria-label="Filtres du tableau de bord">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="kpi-periode-staff">Période</label>
+        <select class="form-select" id="kpi-periode-staff" name="periode">
+          {% for code, jours in periodes_dashboard.items %}
+            <option value="{{ code }}" {% if filtre_periode == code %}selected{% endif %}>{% if code == "all" %}Tout l’historique{% else %}{{ code }} jours{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="kpi-centre-staff">Centre</label>
+        <select class="form-select" id="kpi-centre-staff" name="centre">
+          <option value="">Tous les centres</option>
+          {% for centre in centres %}<option value="{{ centre.pk }}" {% if filtre_centre == centre.pk|stringformat:"s" %}selected{% endif %}>{{ centre.nom }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="kpi-eleve-staff">Élève</label>
+        <select class="form-select" id="kpi-eleve-staff" name="eleve">
+          <option value="">Tous les élèves</option>
+          {% for eleve_filtre in eleves_filtre %}<option value="{{ eleve_filtre.pk }}" {% if filtre_eleve == eleve_filtre.pk|stringformat:"s" %}selected{% endif %}>{{ eleve_filtre.get_full_name|default:eleve_filtre.username }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Appliquer</button></div>
+    </div>
+  </form>
+
+  {% include "partials/_kpi_cards.html" with dashboard_style="eleve" %}
+  {% include "partials/_dashboard_prospection_kpis.html" %}
+
+  <section class="mb-4" aria-labelledby="titre-objectifs-staff">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h4 mb-0" id="titre-objectifs-staff">Objectifs</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'objectifs:liste' %}">Gérer les objectifs</a>
+    </div>
+    {% include "objectifs/_objectifs_table.html" with objectifs=objectifs_actifs peut_gerer=True %}
+  </section>
+
+  <section class="cockpit-charts mb-4" aria-labelledby="titre-graphiques-staff">
+    <h2 class="h4" id="titre-graphiques-staff">Activité du périmètre</h2>
+    {{ charts|json_script:"cockpit-chart-data" }}
+    <div class="row g-3">
+      {% for chart in charts.values %}<div class="col-12 col-lg-6"><div class="detail-card h-100"><div class="card-body"><h3 class="h6">{{ chart.title }}</h3><div class="cockpit-chart"><canvas data-cockpit-chart="{{ chart.key }}" role="img" aria-label="{{ chart.title }}"></canvas></div></div></div></div>{% endfor %}
+    </div>
+  </section>
+  {% include "partials/_chart_scripts.html" %}
+
+  <section class="mb-4" aria-labelledby="titre-eleves-sans-activite">
+    <h2 class="h4" id="titre-eleves-sans-activite">Élèves sans activité récente</h2>
+    {% if eleves_sans_activite %}<ul class="list-group">{% for eleve in eleves_sans_activite %}<li class="list-group-item">{{ eleve.get_full_name|default:eleve.username }} <span class="text-body-secondary">({{ eleve.centre.nom }})</span></li>{% endfor %}</ul>{% else %}<p class="text-body-secondary">Tous les élèves ont eu une activité récente.</p>{% endif %}
+  </section>
+
+  <div class="row g-3 mb-4" aria-label="Nombre d'élèves par centre">
+    {% for statistique in stats_par_centre %}
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="detail-card h-100">
+          <div class="card-body">
+            <h2 class="h6">{{ statistique.centre.nom }}</h2>
+            <p class="h3 mb-0">{{ statistique.nombre }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="get" class="card card-body mb-3" aria-label="Filtrer par type de contrat">
+    <input type="hidden" name="q" value="{{ filtre_q }}"><input type="hidden" name="centre" value="{{ filtre_centre }}"><input type="hidden" name="eleve" value="{{ filtre_eleve }}"><input type="hidden" name="periode" value="{{ filtre_periode }}"><input type="hidden" name="is_valide" value="{{ filtre_is_valide }}"><input type="hidden" name="tri" value="{{ filtre_tri }}"><input type="hidden" name="ordre" value="{{ filtre_ordre }}">
+    <label class="form-label" for="filtre-type-contrat-staff">Prospections : type de contrat</label>
+    <div class="d-flex gap-2"><select class="form-select" id="filtre-type-contrat-staff" name="type_contrat"><option value="tous" {% if filtre_type_contrat == "tous" %}selected{% endif %}>Tous les types</option>{% for code, libelle in types_contrat %}<option value="{{ code }}" {% if filtre_type_contrat == code %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filtrer</button></div>
+  </form>
+  {% include "staff/_tableau_filtres.html" %}
+
+  <p class="text-body-secondary" aria-live="polite">{{ page_obj.paginator.count }} élève{{ page_obj.paginator.count|pluralize:"s" }}</p>
+  {% if eleves %}
+    <div class="table-responsive dashboard-table-wrap">
+      <table class="table dashboard-table table-hover align-middle">
+        <caption class="visually-hidden">Élèves du périmètre superviseur</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col"><a href="{{ tri_urls.username }}">Identifiant <span aria-hidden="true">↕</span></a></th>
+            <th scope="col"><a href="{{ tri_urls.last_name }}">Nom complet <span aria-hidden="true">↕</span></a></th>
+            <th scope="col"><a href="{{ tri_urls.centre }}">Centre <span aria-hidden="true">↕</span></a></th>
+            <th scope="col">Formation</th>
+            <th scope="col"><a href="{{ tri_urls.is_valide }}">Statut <span aria-hidden="true">↕</span></a></th>
+            <th scope="col">Prospections</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for eleve in eleves %}
+            <tr>
+              <th scope="row">{{ eleve.username }}</th>
+              <td>{{ eleve.get_full_name|default:"—" }}</td>
+              <td>{{ eleve.centre.nom }}</td>
+              <td>{{ eleve.formation.nom|default:"—" }}</td>
+              <td>
+                {% if eleve.is_valide %}
+                  <span class="badge text-bg-success">Validé</span>
+                {% else %}
+                  <span class="badge text-bg-warning">En attente</span>
+                {% endif %}
+              </td>
+              <td>{{ eleve.nombre_prospections }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:detail_eleve' eleve.pk %}" aria-label="Détail de {{ eleve.username }}">Détail</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "staff/_pagination.html" %}
+  {% else %}
+    {% include "partials/_empty_state.html" with message="Aucun élève dans votre périmètre." action_url="/hub/" action_label="Retour au hub" %}
+  {% endif %}
+</section>
+{% endblock %}

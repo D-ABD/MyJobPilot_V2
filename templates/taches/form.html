@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — MyJobPilot{% endblock %}
+{% block content %}
+<section class="mx-auto" style="max-width: 48rem" aria-labelledby="titre-form-tache">
+  {% include "partials/_bouton_retour.html" with url_retour="/taches/" %}
+  <h1 class="h2 mb-4" id="titre-form-tache">{{ titre }}</h1>
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    {% include "partials/_form_errors.html" with form=form %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+      {% else %}
+        {% include "partials/_form_field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer</button><a class="btn btn-outline-secondary" href="{% url 'core:taches_liste' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

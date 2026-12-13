@@ -1,0 +1,40 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pagination-wrap" aria-label="{{ pagination_titre|default:'Pagination des entreprises' }}">
+    <div class="pagination-custom">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Page précédente"><i class="bi bi-chevron-left" aria-hidden="true"></i><span>Précédent</span></a>
+      {% else %}
+        <button class="btn btn-secondary-custom" type="button" disabled aria-disabled="true"><i class="bi bi-chevron-left" aria-hidden="true"></i><span>Précédent</span></button>
+      {% endif %}
+
+      <div class="pagination-pages" aria-label="Numéros de page">
+        {% for numero in page_obj.paginator.page_range %}
+          {% if page_obj.paginator.num_pages <= 5 %}
+            <span class="pagination-page">{% if page_obj.number == numero %}<span class="btn btn-primary-custom" aria-current="page">{{ numero }}</span>{% else %}<a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ numero }}" aria-label="Page {{ numero }}">{{ numero }}</a>{% endif %}</span>
+          {% elif page_obj.number <= 3 %}
+            {% if forloop.counter <= 5 %}
+              <span class="pagination-page">{% if page_obj.number == numero %}<span class="btn btn-primary-custom" aria-current="page">{{ numero }}</span>{% else %}<a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ numero }}" aria-label="Page {{ numero }}">{{ numero }}</a>{% endif %}</span>
+            {% elif forloop.counter == 6 %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+          {% elif page_obj.number >= page_obj.paginator.num_pages|add:"-2" %}
+            {% if numero > page_obj.paginator.num_pages|add:"-5" %}
+              {% if forloop.counter == page_obj.paginator.num_pages|add:"-4" %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+              <span class="pagination-page">{% if page_obj.number == numero %}<span class="btn btn-primary-custom" aria-current="page">{{ numero }}</span>{% else %}<a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ numero }}" aria-label="Page {{ numero }}">{{ numero }}</a>{% endif %}</span>
+            {% endif %}
+          {% else %}
+            {% if numero == 2 %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+            {% if numero == 1 or numero == page_obj.paginator.num_pages or numero >= page_obj.number|add:"-1" and numero <= page_obj.number|add:"1" %}
+              <span class="pagination-page">{% if page_obj.number == numero %}<span class="btn btn-primary-custom" aria-current="page">{{ numero }}</span>{% else %}<a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ numero }}" aria-label="Page {{ numero }}">{{ numero }}</a>{% endif %}</span>
+            {% endif %}
+            {% if numero == page_obj.paginator.num_pages|add:"-1" %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_next %}
+        <a class="btn btn-secondary-custom" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Page suivante"><span>Suivant</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      {% else %}
+        <button class="btn btn-secondary-custom" type="button" disabled aria-disabled="true"><span>Suivant</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}

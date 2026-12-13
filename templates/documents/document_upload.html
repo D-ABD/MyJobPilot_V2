@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un document — MyJobPilot{% endblock %}
+{% block content %}
+{% include "partials/_breadcrumb.html" with items=breadcrumb_items %}
+{% include "partials/_bouton_retour.html" %}
+<section class="mx-auto" style="max-width: 680px" aria-labelledby="titre-ajout-document">
+  <a class="btn btn-link px-0" href="{% url 'documents:list' %}">Retour à mes documents</a>
+  <h1 class="h2 mb-3" id="titre-ajout-document">Ajouter un document</h1>
+  <p class="text-body-secondary">Taille maximale : 5 Mo. Quota total : 20 Mo.</p>
+  <form method="post" enctype="multipart/form-data" class="card card-body">
+    {% csrf_token %}
+    {% include "partials/_form_errors.html" with form=form %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+      {% else %}
+        {% include "partials/_form_field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Téléverser</button>
+      <a class="btn btn-outline-secondary" href="{% url 'documents:list' %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

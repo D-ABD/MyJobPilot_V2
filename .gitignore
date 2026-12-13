@@ -1,0 +1,28 @@
+db.sqlite3
+.env
+.venv/
+__pycache__/
+*.pyc
+media/
+staticfiles/
+*.log
+logs/*
+!logs/.gitkeep
+.coverage
+htmlcov/
+PROMPT_REFERENCE*.txt
+.DS_Store
+__MACOSX/
+venv/
+*.pyo
+
+# Fichiers internes
+
+
+# VSCode
+.vscode/
+
+# Backups base locale
+db.sqlite3.backup*
+db.sqlite3.bak
+1nouveaux lots.md

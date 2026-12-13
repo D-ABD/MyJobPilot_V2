@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Inscription — MyJobPilot{% endblock %}
+{% block content %}
+<section class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <h1 class="h2 mb-2">Créer un compte élève</h1>
+    <p class="text-body-secondary mb-4">Votre compte devra être validé par l'administration avant l'accès aux fonctions protégées.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/_form_errors.html" with form=form %}
+      {% for field in form %}
+        {% if field.is_hidden %}
+        {% else %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endif %}
+      {% endfor %}
+      {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="form-actions">
+        <button class="btn-primary-custom" type="submit" aria-label="Envoyer la demande d'inscription">Envoyer ma demande</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
