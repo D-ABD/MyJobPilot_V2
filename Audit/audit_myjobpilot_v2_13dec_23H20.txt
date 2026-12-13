@@ -1,0 +1,693 @@
+================================================================
+AUDIT MYJOBPILOT V2
+Date : 13/12/2026
+Branche auditée : main
+Commit observé : ea9089f0661caa9f0689ef6b7cfccf97eef5039f
+Versions déclarées : Django 5.2.20 / Python 3.12.12 / PostgreSQL 18.1
+Périmètre : dépôt GitHub D-ABD/MyJobPilot_V2 sur main ; myjobpilot/ ; comptes,
+core, entreprises, documents, rgpd, staff, admin_dashboard ; manage.py ;
+requirements.txt ; .env.example ; .gitignore ; migrations ; tests ; templates/ ;
+static/ ; projet.txt ; documents_app_old/ (API_DOC.md, Architecture.txt,
+README_old.md, openapi.yaml). L’inspection porte sur le code versionné et les
+fichiers du dépôt, pas sur la base de données, le serveur, les secrets en
+production ni l’historique exhaustif des secrets.
+================================================================
+
+NOTE DE MÉTHODE
+Le contenu a été examiné en lecture seule. La branche main et son commit ont
+été vérifiés dans le dépôt GitHub. Les fichiers de code transmis dans la copie
+de travail sont antérieurs au merge de la mise à jour Django ; les fichiers
+Python examinés correspondent à l’état du dépôt et le requirements.txt courant
+a été vérifié séparément sur main : Django==5.2.20. Le seul changement de code
+confirmé depuis cette copie est la version de Django.
+
+Les 559 méthodes de test_ recensées dans le code ne constituent pas une mesure
+de couverture. Le résultat de 559 tests passants a été communiqué lors des
+échanges précédents après la mise à jour Django ; la suite n’a pas été relancée
+pour cet audit. Les scores ci-dessous sont une appréciation statique, pas une
+certification ni une mesure automatisée.
+
+1. SYNTHÈSE EXÉCUTIVE
+
+Notes sur 10 (évaluation statique)
+Architecture             7/10
+Qualité du code          7/10
+Sécurité                 6/10
+Tests                    8/10
+Performance              6/10
+Maintenabilité           6/10
+Documentation            4/10
+DevOps / CI              3/10
+
+Top 5 des forces
+1. Configuration externalisée : SECRET_KEY obligatoire, DEBUG contrôlé par
+   environnement, ALLOWED_HOSTS configurable et .env ignoré
+   (myjobpilot/settings.py:10-20 ; .gitignore:1-2).
+2. Modèle utilisateur Django personnalisé, validations de rôles, comptes à
+   valider et périmètres actifs pour les superviseurs (comptes/models.py:73-160,
+   comptes/scope_utils.py:7-56, comptes/middleware.py:9-35).
+3. Contrôles d’accès visibles sur les vues sensibles : authentification,
+   contrôle de rôle et vérification du scope superviseur ; les API imposent
+   aussi IsAuthenticated (admin_dashboard/views.py:53-60 ; entreprises/api.py:13-41).
+4. Suite de tests importante et organisée par app : 55 fichiers de tests et
+   559 méthodes test_ recensées ; résultat d’exécution complet positif
+   précédemment rapporté par le propriétaire.
+5. Contraintes et index existent sur des parcours centraux (unicité d’une
+   prospection par élève/entreprise, index de prospection, commentaires,
+   scopes, notifications et tâches : entreprises/models.py:88-96, 189-193 ;
+   comptes/models.py:245-253, 334-338 ; core/models.py:38-43).
+
+Top 10 des risques/faiblesses
+1. MAJEUR — Aucun workflow CI ou de déploiement n’est versionné ; les contrôles
+   ne sont pas exécutés automatiquement sur les changements. Aucun workflow
+   dans .github/workflows/.
+2. MAJEUR — projet.txt décrit encore l’identité de V1, le dépôt D-ABD/MyJobPilot,
+   le domaine de production V1, un commit/tag ancien et Django 5.0.6
+   (projet.txt:2, 17-28). Les courriels utilisent encore le domaine V1
+   (comptes/emails.py:10, 23-25 ; myjobpilot/settings.py:183-185).
+3. MAJEUR — Pas de procédure vérifiable de déploiement V2, de sauvegarde,
+   restauration et retour arrière dans les fichiers fournis. Le déploiement
+   en production ne peut pas être validé par cet audit.
+4. MAJEUR — Les documents élève sont stockés en binaire dans la base et la
+   validation porte essentiellement sur la taille ; le type MIME vient du
+   client. Extension, contenu réel, antivirus et stratégie de stockage externe
+   ne sont pas visibles (documents/models.py:21-38 ; documents/forms.py:21-60).
+5. MAJEUR — Les valeurs de configuration de .env.example sont orientées
+   développement et la base par défaut est SQLite, alors que la cible locale
+   annoncée est PostgreSQL. Une variable DATABASE_URL omise change donc
+   silencieusement le moteur utilisé (myjobpilot/settings.py:27-28 ;
+   .env.example:1-6).
+6. MAJEUR — Le code conserve des identifiants de domaine et d’adresse email
+   propres à l’ancienne installation (comptes/emails.py:10 ;
+   myjobpilot/settings.py:183-189). Les liens d’email V2 peuvent renvoyer vers
+   la V1 et l’adresse d’alerte n’est pas configurable.
+7. MAJEUR — Pas de scan de dépendances fourni. Les versions sont épinglées mais
+   aucun rapport pip-audit/SCA n’est présent (requirements.txt:1-7).
+8. MINEUR — README.md ne contient que le titre ; installation, configuration,
+   commandes, rôles, tests et limites ne sont pas expliqués (README.md:1).
+9. MINEUR — Plusieurs vues très longues concentrent les règles métier et les
+   autorisations : entreprises/views.py (1 105 lignes), admin_dashboard/views.py
+   (913 lignes), core/views.py (546), staff/views.py (539). Risque de régression
+   et de tests difficiles à cibler.
+10. MINEUR — Aucun outil de style/typage ou configuration de lint n’est fourni
+    (pas de pyproject.toml, setup.cfg, tox.ini ou équivalent observé). Les
+    imports et conventions ne sont donc pas contrôlés automatiquement.
+
+Verdict : NON, le dépôt ne peut pas être déclaré prêt pour un déploiement V2
+sur la seule base de ce dépôt. Le socle applicatif est réel, son contrôle Django
+et les 559 tests ont été annoncés positifs, et des protections importantes
+existent. Il manque toutefois la CI, les paramètres spécifiques au domaine V2,
+une validation de configuration de production, la procédure opérationnelle
+BDD/rollback et les preuves d’un déploiement de préproduction. « Non prêt »
+signifie ici que la preuve et l’outillage de mise en production manquent, pas
+qu’un dysfonctionnement applicatif est établi.
+
+2. INVENTAIRE DU DÉPÔT
+
+Arborescence et rôle
+admin_dashboard/     Administration métier, imports/exports, comptes, scopes,
+                     tableaux de bord et demandes RGPD.
+comptes/             Utilisateurs, centres/formations, validation, notifications,
+                     journal d’actions, emails et utilitaires d’accès.
+core/                Tâches, objectifs, offres enregistrées, recherche externe,
+                     statistiques, badges et niveaux.
+documents/           Formulaires, modèle et vues de documents utilisateur.
+entreprises/         Référentiel, prospections, historiques, relances,
+                     commentaires, imports/exports et endpoints API.
+myjobpilot/          Réglages, routes, contexte, WSGI/ASGI et vues de projet.
+rgpd/                Demandes RGPD, exports, traitements et commande de purge.
+staff/               Écrans et actions des superviseurs ; aucun modèle propre.
+static/              CSS, polices, icônes, manifeste et service worker PWA.
+templates/           Pages Django, emails et composants partagés.
+*/migrations/        État de schéma versionné par application.
+*/tests/             Tests Django répartis par application.
+documents_app_old/   Archives de documents de référence API/architecture,
+                     README ancien et spécification OpenAPI.
+
+Applications Django détectées
+Applications métier : admin_dashboard, comptes, core, documents, entreprises,
+rgpd et staff (myjobpilot/settings.py:41-56). Applications Django standards :
+admin, auth, contenttypes, sessions, messages, staticfiles. Django REST
+Framework est installé. L’app staff et admin_dashboard n’ont pas de modèle
+propre déclaré dans projet.txt:69-78.
+
+Configuration et documents présents
+- myjobpilot/settings.py, urls.py, wsgi.py, asgi.py.
+- requirements.txt : Django 5.2.20, DRF 3.17.2, psycopg[binary] 3.1.19,
+  python-dotenv 1.0.1, dj-database-url 2.1.0, coverage 7.5.4, requests 2.34.2.
+- .env.example et .gitignore. Le dépôt ne contient pas de .env dans l’arbre
+  courant examiné ; .gitignore l’exclut, sans prouver l’absence dans tout
+  l’historique Git.
+- projet.txt, documents_app_old/ avec API_DOC.md, Architecture.txt,
+  README_old.md et openapi.yaml.
+- manage.py, ressources PWA et CSS.
+- README.md existe, mais il ne contient que « # MyJobPilot_V2 ».
+
+Fichiers attendus absents ou insuffisants
+- CI GitHub Actions : ABSENTE — aucun workflow sous .github/workflows/.
+- Configuration Docker/Compose : ABSENTE.
+- LICENSE : ABSENTE.
+- CONTRIBUTING : ABSENT.
+- pyproject.toml / configuration ruff, flake8, black, mypy : ABSENTS.
+- Configuration de coverage et rapport de couverture : ABSENTS.
+- Procédure de déploiement, sauvegarde et restauration V2 : NON FOURNIE.
+- Environnements de staging et production : NON FOURNIS.
+- README d’installation V2 : ABSENT ; le fichier existant est un titre.
+
+3. AUDIT PAR APPLICATION / MODULE
+
+3.1 comptes/
+Modèles : modèle Utilisateur basé sur AbstractUser, rôles, rattachements,
+validation, consentement, journal, scopes et notifications. Contraintes et
+index présents pour scopes et notifications (comptes/models.py:73-160,
+221-253, 312-340). `clean()` valide les codes ROME et cohérences, mais le code
+documente que `objects.create()` ne déclenche pas automatiquement `full_clean()`
+(comptes/models.py:143-160) : les chemins non formulaire doivent appliquer une
+validation métier équivalente.
+Vues/services : authentification, compte, notifications et emails. Le
+middleware redirige les élèves non validés et journalise les exceptions
+(comptes/middleware.py:9-46). La configuration d’email contient encore le
+domaine V1 (comptes/emails.py:10, 23-25).
+Tests : 76 méthodes recensées dans projet.txt:53-65 ; jeux couvrant notamment
+modèles, vues, notifications, emails, sessions et utilitaires.
+Améliorations : déplacer URL de base et adresse de support vers les paramètres ;
+vérifier le contrôle des rôles et scopes sur chaque vue ; contrôler que les
+journaux ne conservent pas de données personnelles superflues ; ajouter tests
+des cas de validation quand création/édition s’effectue hors ModelForm.
+
+3.2 core/
+Modèles : tâches et objectifs avec index/contrainte d’unicité ; offres
+enregistrées avec unicité par utilisateur et identifiant (core/models.py:38-43,
+72-83, 89-105). Badges/niveaux et migrations de données initiales.
+Vues/services : recherche et API La bonne alternance, tableaux de bord,
+statistiques et gamification. L’appel externe a un timeout de 8 secondes,
+validation de paramètres et cache d’une heure (core/external_apis.py:11-37,
+157-206). Les valeurs d’API sont lues dans l’environnement.
+Tests : 169 méthodes recensées (projet.txt:53-65), dont API externe, réglages,
+statistiques, vues, tri et pagination.
+Améliorations : profiler les calculs des dashboards/gamification ; confirmer le
+backend de cache de production (configuration de cache non définie dans le
+settings fourni : Django utilisera son backend par défaut) ; mesurer le nombre
+de requêtes selon le nombre d’élèves.
+
+3.3 entreprises/
+Modèles : Entreprise, Prospection, Relance, HistoriqueStatut, Commentaire.
+Unicité insensible à la casse du nom d’entreprise ; unicité élève/entreprise ;
+index explicites sur les listes principales (entreprises/models.py:23-40,
+46-96, 173-193).
+Vues/forms/API : nombreux rôles et parcours partagés. Les vues HTML appliquent
+des vérifications d’accès ; les endpoints API sont en lecture seule et
+authentifiés, avec filtrage par rôle/scope (entreprises/api.py:13-41). Les
+résultats API des entreprises incluent email/téléphone des contacts selon les
+droits de visibilité (entreprises/serializers.py:7-17) : confirmer que ce niveau
+de divulgation est nécessaire à tous les utilisateurs ayant accès au référentiel.
+Import CSV ligne par ligne avec validations et transaction par ligne ; la
+recherche de doublon effectue une requête par ligne (entreprises/import_csv.py:
+23-59, 82-96). L’export CSV écrit directement les valeurs métier
+(entreprises/export.py:20-38) : neutraliser les cellules commençant par =, +,
+-, @, tabulation ou retour ligne pour éviter l’injection de formule à
+l’ouverture dans un tableur.
+Tests : 163 méthodes recensées (projet.txt:53-65), dont API, filtres, import,
+exports, scopes, relances et vues.
+Améliorations : découper entreprises/views.py (1 105 lignes) par cas d’usage ou
+service ; limiter la taille d’un fichier d’import ; tester concurrence sur la
+contrainte d’unicité et résultats visibles par chaque rôle.
+
+3.4 documents/
+Modèle : Document stocke le contenu en BinaryField, avec index élève/date et
+manager de liste qui diffère le champ binaire (documents/models.py:13-18,
+21-45). Les vues contrôlent propriétaire, admin ou scope superviseur
+(documents/views.py:20-29, 86-110, 158-172).
+Validation : limite de 5 Mo par document et quota de 20 Mo par élève ; le
+contenu entier est lu en mémoire avant enregistrement (documents/forms.py:21-60).
+Le content_type fourni par le navigateur est conservé comme s’il était fiable.
+Le type de fichier réel, une liste blanche, un antivirus et la protection contre
+des contenus actifs sont NON FOURNIS dans le code observé.
+Tests : 18 méthodes recensées (projet.txt:53-65), dont quotas, modèles et vues.
+Améliorations : valider extension et signature/magic bytes ; ne pas faire
+confiance au MIME client ; établir le plan de stockage/backup des blobs ; tester
+les fichiers limites, malformés et les accès croisés entre utilisateurs.
+
+3.5 rgpd/
+Modèles : demandes avec statut, dates, propriétaire et index (rgpd/models.py:20-49).
+Vues : l’export ne porte que sur l’utilisateur courant après contrôle de rôle ;
+les listes de demandes admin utilisent login_required et contrôle admin
+(rgpd/views.py:85-119, 131-189). Export JSON avec informations personnelles,
+historique, commentaires et notes ; protection d’accès et journalisation sont
+visibles.
+Tests : 10 méthodes recensées (projet.txt:53-65) ; les exports, modèles, vues et
+purge ont des tests.
+Améliorations : lister les données exactes et durées de conservation dans la
+notice ; vérifier les délais réellement exécutés et les traces de purge ;
+ajouter tests de non-divulgation à un autre compte et d’échec de purge. La
+conformité juridique ne peut pas être certifiée par une lecture du code.
+
+3.6 staff/
+Modèles : aucun modèle propre recensé (projet.txt:69-78).
+Vues : dashboard superviseur et actions sur des élèves. Les helpers de scope
+vérifient l’identité, le rôle et le centre actif (comptes/scope_utils.py:7-56).
+Une permission refusée par la fiche élève a été observée dans la sortie de
+tests partagée ; elle était attendue dans le scénario de test et n’a pas empêché
+le résultat global positif rapporté. Ce n’est pas à elle seule une anomalie.
+Tests : 79 méthodes recensées (projet.txt:53-65), couvrant actions, modèles,
+scopes, codes ROME et objectifs.
+Améliorations : conserver des tests systématiques IDOR (un superviseur ne peut
+pas lire/modifier un élève hors scope, y compris via API, export ou document) ;
+réduire la taille de staff/views.py (539 lignes).
+
+3.7 admin_dashboard/
+Modèles : aucun modèle propre recensé (projet.txt:69-78).
+Vues : décorateur `administrateur_requis` protège les vues par authentification
+et rôle admin (admin_dashboard/views.py:53-60). Imports/exports, validation et
+actions de compte. Les imports CSV exposés aux administrateurs n’ont pas tous
+de limite de taille applicative ; l’import entreprises lit le fichier complet
+et vérifie seulement extension et signature PDF évidente dans la vue
+(admin_dashboard/views.py:831-889 ; entreprises/import_csv.py:62-70).
+Tests : 44 méthodes recensées (projet.txt:53-65), dont exports, scopes, PWA,
+badges et vues.
+Améliorations : fixer des tailles max au reverse proxy et à l’application,
+valider encodage/en-têtes/colonnes et traiter les cellules CSV à l’export ;
+découper admin_dashboard/views.py (913 lignes) ; contrôler les permissions
+sur chaque export et action admin.
+
+3.8 myjobpilot/ et configuration de projet
+Routes nommées majoritairement par app ; admin Django exposé sous /admin/ sans
+masquage (myjobpilot/urls.py:11-30). L’accès repose sur l’authentification
+Django, pas sur l’obscurité de l’URL. Réduire les importations directes de
+fonctions entre apps si l’architecture croît. Tests : core/tests/test_settings.py
+et tests des vues PWA ; le détail de la couverture n’est pas mesuré.
+
+3.9 Templates, static et commandes
+Templates Django partagés, CSRF présent dans les formulaires POST trouvés ;
+échappement Django standard actif. Le filtre `safe` est utilisé sur
+field.help_text dans templates/partials/_form_field.html:22 ; limiter son usage
+aux textes statiques de confiance ou le retirer afin d’éviter l’introduction
+future de HTML non fiable.
+PWA : service worker, manifeste, CSS et ressources sont présents. Des scripts et
+styles sont chargés par CDN dans templates/base.html:31-32, 311 et
+templates/partials/_chart_scripts.html:1 ; Chart.js est versionné, Bootstrap
+également, mais aucun attribut SRI n’a été observé pour les ressources CDN.
+Commandes de gestion présentes : création de démo, purge du journal, purge RGPD,
+relances de prospection. Leur planification n’est pas fournie.
+
+4. AUDIT SÉCURITÉ (OWASP-FOCUSED)
+
+1. MAJEUR — Secrets et historique Git
+SECRET_KEY est requis à l’exécution et n’a pas de valeur de production codée
+dans settings.py:13-15 ; .env est ignoré (.gitignore:1-2). .env.example contient
+un placeholder, DEBUG=True et SQLite (fichier:1-6). Aucun secret évident n’a été
+observé dans les fichiers de configuration examinés. L’historique complet Git
+n’a pas été scanné : absence d’un secret dans l’arbre actuel ne prouve pas qu’il
+n’a jamais été publié. Correctif : scanner l’historique (gitleaks ou équivalent),
+renouveler toute clé détectée, et n’utiliser que des valeurs factices dans
+.env.example.
+
+2. MAJEUR — Paramètres HTTPS/HSTS
+Quand DEBUG=False et hors commande de test, le réglage force HTTPS, cookies
+session/CSRF secure, HSTS un an avec sous-domaines et preload, nosniff et
+referrer policy (settings.py:112-123). C’est une bonne base, mais HSTS preload
+et includeSubDomains exigent que tous les sous-domaines soient prêts HTTPS.
+SECURE_PROXY_SSL_HEADER fait confiance à X-Forwarded-Proto : le proxy doit
+réécrire ce header et empêcher sa falsification par le client. Correctif :
+documenter l’architecture proxy, tester `check --deploy` en staging et activer
+HSTS progressivement après validation des sous-domaines.
+
+3. MINEUR — Cookies et en-têtes
+SESSION_COOKIE_SECURE et CSRF_COOKIE_SECURE sont définis en mode production.
+XFrameOptionsMiddleware est actif (settings.py:58-67) ; Django applique par
+défaut X_FRAME_OPTIONS=DENY. SESSION_COOKIE_HTTPONLY et SameSite ne sont pas
+explicitement déclarés ; vérifier les valeurs par défaut de Django 5.2 et les
+fixer explicitement pour rendre l’intention vérifiable. Correctif : configurer
+SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax" et
+CSRF_COOKIE_SAMESITE="Lax" si compatibles avec les usages.
+
+4. FAIBLE / À CONFIRMER — CSRF
+CsrfViewMiddleware est actif (settings.py:58-67) et les formulaires POST
+examinés incluent `{% csrf_token %}`. L’API utilise SessionAuthentication,
+qui applique les contrôles CSRF lors des opérations qui modifient l’état ; les
+deux endpoints observés sont GET seulement (entreprises/api.py:13-41).
+Correctif : garder le contrôle dans les tests pour tout nouveau endpoint mutant.
+
+5. MAJEUR — Autorisations et cloisonnement
+Les vues d’administration et API vérifient authentification/rôle ; les scopes
+du superviseur sont modélisés et interrogés. Le cloisonnement doit être couvert
+de bout en bout pour chaque détail, document, export et action. Correctif :
+tests négatifs systématiques pour élève A/élève B et superviseur hors scope ;
+auditer chaque queryset avant résolution d’un pk afin d’éviter IDOR.
+
+6. MAJEUR — Téléversement documentaire
+La taille est limitée, mais l’extension et le contenu du document ne sont pas
+validés dans DocumentUploadForm ; content_type est fourni par le navigateur
+(documents/forms.py:21-60 ; documents/models.py:35-38). Correctif : liste blanche
+de formats attendus, contrôle par signature, nom de fichier généré, stockage
+hors répertoire web, antivirus si nécessaire, quota et limites réseau, en-têtes
+de téléchargement adaptés. Tester les fichiers malveillants et les erreurs.
+
+7. MINEUR — SSRF / SQL / shell
+Aucun shell=True, os.system, eval ou csrf_exempt n’a été trouvé dans les fichiers
+Python examinés. L’accès ORM passe par des filtres Django ; l’API externe utilise
+une URL fixe et un timeout (core/external_apis.py:11-37). Ceci ne remplace pas
+une revue exhaustive de chaque requête. Correctif : conserver URL distante fixe,
+valider les paramètres et ne pas accepter de cible HTTP contrôlée par un usager.
+
+8. MINEUR — XSS / HTML sûr
+L’échappement template Django est actif par défaut. L’usage `|safe` sur
+help_text (templates/partials/_form_field.html:22) contourne l’échappement.
+Correctif : l’enlever si HTML inutile ; sinon documenter que les help_text sont
+des constantes fiables et ajouter un test de rendu.
+
+9. MAJEUR — Injection de formule CSV
+L’export entreprises écrit des champs utilisateurs sans neutralisation
+(entreprises/export.py:25-37). Correctif : préfixer les valeurs de cellule à
+risque avec une apostrophe ou appliquer une routine CSV dédiée ; ajouter un
+test pour `=HYPERLINK(...)` et variantes commençant par +, -, @.
+
+10. MINEUR — API et données personnelles
+EntrepriseSerializer inclut contact_nom, contact_email et contact_telephone
+(entreprises/serializers.py:7-17). Correctif : confirmer leur nécessité pour
+chaque rôle et réduire les champs par défaut si non indispensables.
+
+11. À VÉRIFIER — Dépendances
+Versions figées dans requirements.txt:1-7 ; aucun rapport de vulnérabilité ou
+SBOM fourni. Ne pas conclure à l’absence de CVE à partir des seuls pins.
+Correctif : lancer pip-audit sur l’environnement Python 3.12, traiter les
+alertes et intégrer une vérification automatique contrôlée.
+
+12. À VÉRIFIER — Paramétrage d’environnement et adresse email
+.env.example présente DEBUG=True et DATABASE_URL SQLite ; la valeur attendue
+pour PostgreSQL doit être renseignée localement (settings.py:17-28). Les emails
+pointent vers `myjobpilot.adserv.fr`, et ADMINS est codé en dur
+(settings.py:183-189 ; comptes/emails.py:10). Correctif : fournir des variables
+V2 dédiées (SITE_URL, DEFAULT_FROM_EMAIL, ADMINS) et documenter les valeurs
+différentes entre local, staging et prod.
+
+5. AUDIT QUALITÉ & MAINTENABILITÉ
+
+- Aucun outil/configuration ruff, flake8, black, isort ou mypy n’est présent.
+  Des annotations existent ponctuellement (ex. entreprises/import_csv.py:62),
+  mais un niveau de typage homogène n’est pas établi.
+- Docstrings présentes sur plusieurs services et fonctions ; couverture non
+  mesurée. Les contrats des vues et règles d’autorisation ne sont pas tous
+  décrits à un point unique.
+- Concentration importante de logique : entreprises/views.py (1 105 lignes),
+  admin_dashboard/views.py (913), core/views.py (546) et staff/views.py (539).
+  Priorité à extraire les services de permission, d’import, de reporting et
+  d’orchestration en conservant les tests de comportement.
+- Mélange de responsabilités entre endpoints, appels ORM, notifications,
+  journalisation, envoi d’email et réponse HTTP. Une extraction progressive par
+  cas d’usage rendrait les changements plus sûrs.
+- Les logs incluent le chemin et l’utilisateur en erreur (comptes/middleware.py:
+  37-46) ; vérifier que les traces n’incluent pas données de requête, secrets ou
+  pièces jointes. Le logger comptes peut écrire dans un fichier même quand
+  DEBUG=False (settings.py:137-163) ; confirmer les permissions, rotation,
+  rétention et écriture autorisée du répertoire logs en production.
+- Les noms de paramètres varient parfois en anglais/français et certains noms
+  de champs utilisent des mots génériques, comme `type`. Dette mineure.
+- Aucun `print()` applicatif évident n’a été identifié dans les fichiers Python
+  inspectés ; pas de règle lint pour faire respecter ce constat.
+
+6. AUDIT PERFORMANCE
+
+- Index utiles présents sur prospections, commentaires, notifications,
+  scopes, tâches et documents (références section 3). Les autres index doivent
+  être décidés à partir des requêtes réellement lentes, pas ajoutés sans mesure.
+- Optimisations ORM visibles : `select_related` et `prefetch_related` sur des
+  listes/dashboard (ex. entreprises/views.py:603-638 ; admin_dashboard/views.py:
+  452-478 ; documents/views.py:90-105).
+- Risque N+1 : `Utilisateur.points_total` agrège BadgeObtenu pour chaque accès
+  à la propriété (comptes/models.py:134-141). Si une liste de plusieurs élèves
+  affiche les points, calculer en annotation/agrégation commune ou précharger.
+- Import CSV entreprises exécute une requête d’existence par ligne
+  (entreprises/import_csv.py:23-31, 82-96) et lit le fichier complet
+  (lignes 62-70). Limiter taille/nombre de lignes et étudier une stratégie par
+  lots si les imports réels deviennent importants.
+- Les fichiers sont en BinaryField : cela simplifie les quotas de petite taille,
+  mais accroît volume, coûts de backup et charge de base (documents/models.py:
+  21-45). Mesurer avant d’augmenter quotas ou nombre d’utilisateurs.
+- Recherche externe cache les résultats une heure et impose timeout de 8 s ;
+  le backend de cache est à confirmer pour le multi-processus en production
+  (core/external_apis.py:11-13, 24-37, 157-206).
+- Pagination définie sur plusieurs listes. Les performances n’ont pas été
+  profilées ; aucun benchmark, mesure de requêtes ou test de charge fourni.
+- Les migrations apparaissent progressives (comptes 0012, core 0007,
+  entreprises 0007) ; coût d’application en production et compatibilité avec
+  une base réelle restent à valider avant migration.
+
+7. AUDIT TESTS
+
+Inventaire apparent
+55 fichiers de tests, 559 définitions `test_` selon le comptage statique et
+les nombres détaillés dans projet.txt:53-65 : admin_dashboard 44, comptes 76,
+core 169, documents 18, entreprises 163, rgpd 10, staff 79.
+Le projet utilise les tests Django ; des tests de modèles, vues, formulaires,
+API, imports/exports, scopes, notifications, RGPD, pagination et PWA sont
+présents dans les fichiers test_*.py.
+
+Exécution connue
+Le propriétaire a fourni la sortie de Django sur la branche de mise à jour :
+559 tests exécutés et OK après mise à jour vers Django 5.2.20, avec PostgreSQL
+de test. Cette exécution n’a pas été répétée dans cet audit.
+
+Couverture
+Pourcentages de couverture par app : NON FOURNIS. Le nombre de méthodes test_
+ne mesure ni les branches exécutées ni les scénarios fonctionnels couverts.
+Pas de rapport coverage ni de seuil automatisé fourni.
+
+Tests critiques à compléter ou à vérifier explicitement
+- Cloisonnement par rôle, IDOR et scope sur toutes les vues détail, fichiers,
+  exports, formulaires d’action et API.
+- Upload : type réel, taille exacte, MIME trompeur, nom invalide, quota dépassé,
+  accès interdit, fichier manquant, stockage indisponible.
+- CSV : formule tableur, volume/longueur extrême, encodage invalide, doublons
+  concurrents, entêtes inconnus et reprise après erreur intermédiaire.
+- Configuration production : DEBUG=False, hosts, CSRF, HTTPS/proxy, emails,
+  cache, staticfiles et settings de déploiement.
+- Tests d’intégration de migrations PostgreSQL et restauration de sauvegarde.
+- Tests de charge et mesure N+1 des dashboards/imports : NON FOURNIS.
+
+Commandes de test / couverture
+Depuis la racine, environnement Python 3.12 activé et dépendances installées :
+  python manage.py check
+  python manage.py test
+  coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test
+  coverage report -m
+  coverage html
+La base PostgreSQL et le rôle de test doivent autoriser la création de la base
+de test Django, ou être configurés pour réutiliser une base de test isolée.
+
+8. AUDIT DEVOPS / CI-CD
+
+État constaté
+- Aucun workflow GitHub Actions n’existe dans la branche main examinée.
+- Aucun workflow VPS n’est versionné dans V2. Cela évite de relancer directement
+  un déploiement V1, mais signifie qu’il n’y a pas de chemin de livraison V2
+  répétable ou contrôlé dans le dépôt.
+- Local : Python 3.12.12 et PostgreSQL 18.1 annoncés. Configuration personnelle
+  dans .env à créer localement ; ne pas la committer.
+- Staging et production : configuration, hôtes, secrets, volumes, stockage,
+  proxy, système de service et version PostgreSQL NON FOURNIS.
+
+CI minimale recommandée
+1. Déclenchement sur pull_request vers main et push main.
+2. Setup Python 3.12 ; installation de requirements.txt.
+3. Service PostgreSQL, base de test dédiée et variables d’environnement factices.
+4. `python manage.py check` puis `python manage.py test`.
+5. Ajouter coverage et audit des dépendances après établissement d’une base de
+   référence ; échouer sur régression forte ou dépendance critique non corrigée.
+6. Pas de déploiement automatique tant que staging, secrets, sauvegarde et
+   procédure de retour arrière ne sont pas éprouvés.
+
+Plan de mise en production à écrire avant déploiement
+- Séparer les variables local/staging/prod, poser DEBUG=False, SECRET_KEY
+  unique, ALLOWED_HOSTS et CSRF_TRUSTED_ORIGINS explicites.
+- Provisionner PostgreSQL, sauvegardes chiffrées, test de restauration et
+  rétention ; ne jamais utiliser une base de dev pour production.
+- Définir stockage des documents, STATIC_ROOT/collectstatic, proxy HTTPS,
+  logs/alertes, email, cache et supervision.
+- Avant release : sauvegarde BDD vérifiée ; `manage.py check --deploy` ;
+  tests CI ; migration en staging ; plan d’application de migration prod ;
+  health check ; procédure de restauration applicative/BDD.
+- Un rollback de code ne suffit pas lorsqu’une migration est destructive ;
+  définir migrations compatibles N/N-1 et une restauration testée.
+
+9. AUDIT DOCUMENTATION
+
+- README.md : insuffisant (titre seulement). Un nouveau contributeur ne peut
+  pas installer ou lancer le projet à partir de ce fichier.
+- projet.txt : référence détaillée, mais elle identifie la V1, l’ancien dépôt,
+  l’ancien domaine, Django 5.0.6 et un commit/tag antérieur. Elle contient aussi
+  des inventaires utiles (apps, tests, modèles et templates) qui doivent être
+  revérifiés pour la V2.
+- documents_app_old/ : quatre documents hérités ; ils sont utiles pour retrouver
+  l’historique mais ne doivent pas être considérés comme la référence V2 sans
+  comparaison à code.
+- Docstrings et commentaires disponibles dans plusieurs modules ; aucune
+  politique de documentation ou procédure contributeur n’est présente.
+- README recommandé : objectif, fonctionnalités, architecture, versions,
+  prérequis, création .env, PostgreSQL, installation, migrations, superuser,
+  démarrage, tests, variables d’environnement, import/export, limites, sécurité
+  et procédure de support.
+
+10. COHÉRENCE ENTRE LE CODE ET projet.txt
+
+À jour ou encore utile
+- La description générale des rôles (élève, superviseur, administrateur),
+  des applications métier et de plusieurs flux correspond aux modules trouvés
+  (projet.txt:7-14, 66-123).
+- L’inventaire d’applications et les 559 méthodes de test correspondent au
+  comptage statique des fichiers fournis (projet.txt:53-78).
+- La configuration par DATABASE_URL et le fallback SQLite reflètent les
+  settings (projet.txt:25-36 ; settings.py:27-28).
+
+Obsolète / faux pour la V2 ou à corriger
+- projet.txt:2, 17-22 décrit commit 2389db5, tag v0.22.4-lot22d, date du
+  9 novembre 2026, production myjobpilot.adserv.fr et dépôt D-ABD/MyJobPilot.
+  La branche examinée est D-ABD/MyJobPilot_V2 et le code email pointe encore
+  lui aussi vers le domaine précédent. L’existence d’une production V2 n’est
+  pas prouvée.
+- projet.txt:28 affirme Django 5.0.6 ; requirements.txt sur main fixe Django
+  5.2.20.
+- projet.txt:3-4 indique que les 559 tests verts sont attachés à l’état ancien ;
+  un résultat de 559 tests verts sur Django 5.2.20 a ensuite été transmis par
+  le propriétaire, mais il faut le consigner avec date, commit et environnement.
+- Les tableaux et inventaires de lignes/vues reflètent l’état antérieur et ne
+  sont pas garantis exacts pour le commit audité. Les mentions de production/VPS
+  ne décrivent pas une configuration V2 vérifiée.
+- .env.example dit DEBUG=True et DATABASE_URL SQLite ; cela correspond à un
+  exemple local, pas à l’environnement PostgreSQL V2 annoncé.
+- Les documents API/OpenAPI dans documents_app_old/ datent d’une version
+  précédente (API_DOC.md indique version 0.9 ; openapi.yaml version 0.9.0) ;
+  certains chemins ou champs peuvent avoir évolué. Audit de conformité complet
+  de chaque endpoint à ces documents : NON FOURNI.
+
+Recommandation
+Faire de README.md le guide de prise en main. Conserver projet.txt en tant que
+référence technique vivante V2, après réécriture et ancrage au commit exact.
+Déplacer les documents hérités vers documents_app_old/ ou docs/archive/v1/ avec
+un README signalant clairement « archive V1 — ne pas utiliser pour déployer ou
+développer V2 ». Ne supprimer aucune archive avant d’avoir vérifié qu’elle n’est
+pas la seule source d’une information utile. Le dossier actuel documents_app_old/
+peut rester versionné comme archive ; le code applicatif ne doit pas l’importer.
+
+Plan de mise à jour de projet.txt
+1. Réécrire l’en-tête : MyJobPilot_V2, date, branche, commit, version Python,
+   Django et base attendue ; retirer le dépôt/domaine/tag V1.
+2. Vérifier par inspection l’inventaire des apps, modèles, migrations, routes,
+   tests, vues et responsabilités ; garder les faits vérifiables seulement.
+3. Ajouter installation reproductible, configuration locale PostgreSQL, liste
+   des variables, commandes check/test/coverage et création d’un administrateur.
+4. Ajouter carte d’architecture, rôles et frontières d’accès ; expliquer API,
+   import/export, documents et limites de stockage.
+5. Écrire les sections sécurité et déploiement comme procédures cibles seulement
+   lorsqu’elles sont réellement implémentées ; marquer les éléments futurs.
+6. Ajouter propriétaire et date de revue ; mettre à jour à chaque version et
+   supprimer les indications VPS qui ne sont pas vérifiées pour V2.
+
+11. PLAN D’ACTION PRIORISÉ
+
+PRIORITÉ BLOQUANTE AVANT TOUT DÉPLOIEMENT
+P0 | Remplacer les domaines et contacts V1 par variables spécifiques V2
+    | comptes/emails.py ; myjobpilot/settings.py ; .env.example
+    | Effort S | Impact élevé
+    | Fini quand aucun email/lien/support ne cible la V1 et que les tests
+      confirment les URL de mail V2.
+P0 | Définir les réglages de production et valider `check --deploy`
+    | myjobpilot/settings.py ; .env.example ; documentation de déploiement
+    | Effort M | Impact critique
+    | Fini quand DEBUG=False, hosts/CSRF/proxy/HSTS/cookies/email/cache sont
+      explicitement paramétrés et contrôlés en staging.
+P0 | Écrire la sauvegarde/restauration PostgreSQL et rollback de release
+    | docs/deploiement.md (à créer) ; procédure d’exploitation
+    | Effort M | Impact critique
+    | Fini quand une sauvegarde récente a été restaurée sur une base isolée et
+      le plan N/N-1 de migration est consigné.
+P0 | Sécuriser upload et exports CSV
+    | documents/forms.py ; documents/views.py ; entreprises/export.py ;
+      tests documents/ et entreprises/
+    | Effort M | Impact élevé
+    | Fini quand type réel/extension est contrôlé, limite appliquée, contenu
+      stocké selon une politique définie, formule CSV neutralisée et tests
+      négatifs verts.
+P0 | Ajouter une CI minimale check + tests sur PostgreSQL
+    | .github/workflows/ci.yml (à créer)
+    | Effort M | Impact élevé
+    | Fini quand une pull request échoue en cas d’erreur de configuration ou de
+      test et que la suite passe sur Python 3.12/PostgreSQL.
+
+PRIORITÉ IMPORTANTE — SPRINT SUIVANT
+P1 | Réécrire README.md et mettre à jour projet.txt
+    | README.md ; projet.txt
+    | Effort M | Impact élevé
+    | Fini quand un nouveau développeur peut installer, lancer et tester V2 sans
+      consulter la documentation V1.
+P1 | Marquer et organiser les anciens documents
+    | documents_app_old/README.md (à créer) ; documents_app_old/*
+    | Effort S | Impact moyen
+    | Fini quand chaque document précise qu’il s’agit d’une archive V1, et que
+      les spécifications utiles sont comparées aux routes V2.
+P1 | Mesurer couverture réelle et établir un seuil de référence
+    | configuration coverage ; workflow CI ; tests existants
+    | Effort S | Impact moyen
+    | Fini quand un rapport par app/branche est disponible et que le seuil est
+      choisi à partir de la mesure de départ.
+P1 | Scanner et mettre à jour les dépendances
+    | requirements.txt ; CI
+    | Effort S | Impact élevé
+    | Fini quand pip-audit est exécuté, alertes traitées/documentées et contrôle
+      périodique automatisé.
+P1 | Ajouter tests d’accès IDOR et sécurité fichiers/API
+    | comptes/tests ; staff/tests ; documents/tests ; entreprises/tests ;
+      rgpd/tests
+    | Effort M | Impact élevé
+    | Fini quand les scénarios hors propriétaire/hors scope renvoient 403/404
+      et qu’aucune donnée ne fuit par route ou export.
+
+NICE-TO-HAVE
+P2 | Ajouter ruff (format/lint) et règles de typage progressives
+    | pyproject.toml (à créer) ; code Python
+    | Effort M | Impact moyen
+    | Fini quand lint est reproductible localement/CI et sans nouvelle dette.
+P2 | Profiler les dashboards et réduire les requêtes N+1
+    | comptes/models.py ; core/stats.py ; entreprises/views.py ;
+      admin_dashboard/views.py ; staff/views.py
+    | Effort M | Impact moyen
+    | Fini quand une mesure avant/après démontre moins de requêtes et des temps
+      acceptables sur un volume de données représentatif.
+P2 | Découper les grandes vues et clarifier les services métier
+    | entreprises/views.py ; admin_dashboard/views.py ; core/views.py ;
+      staff/views.py
+    | Effort L | Impact maintenabilité
+    | Fini quand les comportements actuels restent couverts et que les modules
+      ont des responsabilités explicites.
+P2 | Ajouter licence et contribution
+    | LICENSE ; CONTRIBUTING.md
+    | Effort S | Impact moyen
+    | Fini quand les droits de réutilisation et le processus de contribution
+      sont explicites.
+
+12. CHECKLIST FINALE
+
+[ ] Secrets retirés / renouvelés : aucun secret repéré dans l’arbre examiné ;
+    historique Git complet à scanner et renouvellement à faire si nécessaire.
+[ ] .env.example créé : présent ; reste à remplacer SQLite/debug par un exemple
+    cohérent avec le PostgreSQL local et à documenter les variables V2.
+[ ] CI test en place : NON, workflow absent.
+[ ] Coverage mesurée : NON, couverture non fournie.
+[ ] README à jour : NON, titre uniquement.
+[ ] projet.txt mis à jour : NON, références V1 et Django 5.0.6.
+[ ] documents_app_old/ archivé proprement : dossier présent ; ajouter un README
+    d’archive et vérifier son contenu avant éventuel déplacement.
+[ ] Workflow déploiement réintroduit plus tard : aucun workflow V2 ; à concevoir
+    après CI, staging, sauvegarde et restauration éprouvées.
+
+PROCHAINES ÉTAPES CONCRÈTES
+1. Corriger d’abord les liens, l’adresse d’expédition et le contact hérités de
+   la V1 ; fournir des variables V2 configurables.
+2. Écrire un README d’installation V2 avec PostgreSQL, .env, migrations,
+   création du compte admin et commandes de test.
+3. Ajouter la CI PostgreSQL `check + test`, puis recueillir la couverture sans
+   modifier le comportement métier.
+4. Avant toute mise en ligne, valider en staging `check --deploy`, imports
+   email/HTTPS, accès par rôle, sauvegarde puis restauration réelle de la base.
+5. Mettre à jour projet.txt au commit audité et étiqueter clairement
+   documents_app_old/ comme archive V1.
