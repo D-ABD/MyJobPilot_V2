@@ -1,15 +1,17 @@
 ================================================================
 MESURE L0.1 — COUVERTURE DE DÉPART
 Date        : 14/12/2026
-Commit      : fc1fddd (HEAD avant mesures)
+Commit      : f5d7e47 (HEAD avant mesures)
 Commande    : coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test ; coverage report -m
 Code sortie : 0
 Tests       : 559 exécutés, OK (durée 1157 s)
 Conclusion  : Couverture globale 95% (8508 statements, 397 non couverts).
               Aucun angle mort critique. Les zones < 90% correspondent
               aux lots P1/P2 déjà prévus : admin_dashboard/forms.py (78%,
-              L1.7), rgpd/views.py (87%, L3.8), comptes/models.py (97%,
-              L3.7), core/external_apis.py (83%, appels externes normaux).
+              L1.7), rgpd/views.py (87%, L3.8) et core/external_apis.py
+              (83%, appels externes normaux).
+              Note : comptes/models.py à 97%, mentionné pour L3.7
+              (validation clean()).
               creer_demo.py (0%) et asgi/wsgi.py (0%) sont normaux.
 ================================================================
 

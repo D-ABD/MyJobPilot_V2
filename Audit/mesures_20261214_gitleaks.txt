@@ -1,7 +1,7 @@
 ================================================================
 MESURE L0.3 — SCAN DES SECRETS DANS L'HISTORIQUE GIT
 Date        : 14/12/2026
-Commit      : fc1fddd (HEAD avant mesures)
+Commit      : f5d7e47 (HEAD avant mesures)
 Outil       : gitleaks 8.30.1
 Commande    : gitleaks git --redact --report-format json --report-path /tmp/myjobpilot-v2-gitleaks-all.json --log-opts='--all' .
 Code sortie : 0 (aucun secret trouvé)

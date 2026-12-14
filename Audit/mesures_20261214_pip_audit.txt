@@ -1,11 +1,12 @@
 ================================================================
 MESURE L0.2 — AUDIT DES DÉPENDANCES
 Date        : 14/12/2026
-Commit      : fc1fddd (HEAD avant mesures)
+Commit      : f5d7e47 (HEAD avant mesures)
 Outil       : pip-audit 2.10.1 (venv temporaire /tmp/myjobpilot-v2-pip-audit)
 Commande    : pip-audit -r requirements.txt
 Code sortie : 1 (vulnérabilités trouvées)
-Conclusion  : 5 vulnérabilités dans 2 paquets. Impact réel après grep code :
+Conclusion  : 5 entrées signalées (4 identifiants distincts) dans 2 paquets.
+              Impact réel après grep code :
               - djangorestframework 3.17.2 : 3 CVE HIGH
                 CVE-2026-114136 (DoS décompression JSON) — impact HIGH
                 CVE-2026-114137 (TokenProxy) — impact NUL
