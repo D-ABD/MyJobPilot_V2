@@ -1023,10 +1023,10 @@ opération réelle ; aucune migration destructive par défaut ; J4 bloque releas
 
 Lot   | Priorité | Dépend de                          | Statut
 ------+----------+------------------------------------+-----------
-L0.1  | P0*      | —                                  | À VALIDER
-L0.2  | P0*      | —                                  | À VALIDER
-L0.3  | P0*      | —                                  | À VALIDER
-L0.4  | P0*      | —                                  | À VALIDER
+L0.1  | P0*      | —                                  | VALIDÉ
+L0.2  | P0*      | —                                  | VALIDÉ
+L0.3  | P0*      | —                                  | VALIDÉ
+L0.4  | P0*      | —                                  | VALIDÉ
 L1.1  | P0       | J0                                 | À VALIDER
 L1.2  | P0       | J0                                 | À VALIDER
 L1.3  | P0       | J0                                 | À VALIDER
