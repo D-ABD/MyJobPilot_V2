@@ -1,0 +1,25 @@
+================================================================
+MESURE L0.3 — SCAN DES SECRETS DANS L'HISTORIQUE GIT
+Date        : 14/12/2026
+Commit      : fc1fddd (HEAD avant mesures)
+Outil       : gitleaks 8.30.1
+Commande    : gitleaks git --redact --report-format json --report-path /tmp/myjobpilot-v2-gitleaks-all.json --log-opts='--all' .
+Code sortie : 0 (aucun secret trouvé)
+Périmètre   : 6 commits, toutes refs (--all), ~1,31 Mo scannés en 1,39 s
+              Branches couvertes : main + upgrade-django-5-2 + refs distantes
+Résultat    : 0 alerte. Aucun secret dans l'historique Git complet.
+              Cohérent avec V2 créé sans historique V1 et .env ignoré.
+================================================================
+
+Sortie gitleaks (main) :
+  7:50PM INF 6 commits scanned.
+  7:50PM INF scanned ~1305985 bytes (1.31 MB) in 1.11s
+  7:50PM INF no leaks found
+
+Sortie gitleaks (--all) :
+  7:53PM INF 6 commits scanned.
+  7:53PM INF scanned ~1305985 bytes (1.31 MB) in 1.39s
+  7:53PM INF no leaks found
+
+Rapports JSON bruts : /tmp/myjobpilot-v2-gitleaks.json et
+                      /tmp/myjobpilot-v2-gitleaks-all.json (non versionnés)

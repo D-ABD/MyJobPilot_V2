@@ -1,0 +1,195 @@
+================================================================
+MESURE L0.1 — COUVERTURE DE DÉPART
+Date        : 14/12/2026
+Commit      : fc1fddd (HEAD avant mesures)
+Commande    : coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test ; coverage report -m
+Code sortie : 0
+Tests       : 559 exécutés, OK (durée 1157 s)
+Conclusion  : Couverture globale 95% (8508 statements, 397 non couverts).
+              Aucun angle mort critique. Les zones < 90% correspondent
+              aux lots P1/P2 déjà prévus : admin_dashboard/forms.py (78%,
+              L1.7), rgpd/views.py (87%, L3.8), comptes/models.py (97%,
+              L3.7), core/external_apis.py (83%, appels externes normaux).
+              creer_demo.py (0%) et asgi/wsgi.py (0%) sont normaux.
+================================================================
+
+Name                                                                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------------------------------------
+admin_dashboard/__init__.py                                                        0      0   100%
+admin_dashboard/apps.py                                                            5      0   100%
+admin_dashboard/forms.py                                                          81     18    78%   18, 62, 72-73, 98-99, 102-112, 125
+admin_dashboard/import_csv.py                                                     51      5    90%   21, 34, 46, 68-69
+admin_dashboard/tests/__init__.py                                                  0      0   100%
+admin_dashboard/tests/test_badges.py                                              33      0   100%
+admin_dashboard/tests/test_exports.py                                             45      0   100%
+admin_dashboard/tests/test_pwa.py                                                 28      0   100%
+admin_dashboard/tests/test_scopes.py                                              61      0   100%
+admin_dashboard/tests/test_views.py                                              185      0   100%
+admin_dashboard/urls.py                                                            4      0   100%
+admin_dashboard/views.py                                                         450     83    82%   76, 78, 92, 95, 106, 115, 118, 227, 262-266, 312-331, 370, 522-523, 556-561, 584-590, 595-607, 636, 653-660, 678-689, 695-700, 708-709, 754-755, 773, 815-816, 867, 869, 874, 878-879
+comptes/__init__.py                                                                0      0   100%
+comptes/admin.py                                                                 142     26    82%   45-47, 52-54, 112, 120-124, 187-199, 203-207
+comptes/apps.py                                                                    6      0   100%
+comptes/emails.py                                                                 29      0   100%
+comptes/forms.py                                                                  35      0   100%
+comptes/management/__init__.py                                                     0      0   100%
+comptes/management/commands/__init__.py                                            0      0   100%
+comptes/management/commands/creer_demo.py                                         28     28     0%   2-106
+comptes/management/commands/purge_journal.py                                      22      0   100%
+comptes/middleware.py                                                             17      0   100%
+comptes/migrations/0001_initial.py                                                10      0   100%
+comptes/migrations/0002_donnees_initiales.py                                      21      6    71%   32-37
+comptes/migrations/0003_alter_journalaction_action_scopesuperviseur.py             6      0   100%
+comptes/migrations/0004_notification.py                                            6      0   100%
+comptes/migrations/0005_alter_notification_type.py                                 4      0   100%
+comptes/migrations/0006_alter_journalaction_action.py                              4      0   100%
+comptes/migrations/0007_alter_journalaction_action.py                              4      0   100%
+comptes/migrations/0008_alter_journalaction_action.py                              4      0   100%
+comptes/migrations/0009_utilisateur_codes_rome.py                                  5      0   100%
+comptes/migrations/0010_alter_utilisateur_codes_rome.py                            4      0   100%
+comptes/migrations/0011_alter_notification_type.py                                 4      0   100%
+comptes/migrations/0012_alter_notification_type.py                                 4      0   100%
+comptes/migrations/__init__.py                                                     0      0   100%
+comptes/models.py                                                                180      5    97%   60, 152, 160, 218, 343
+comptes/notification_views.py                                                     38      0   100%
+comptes/notifications.py                                                          18      0   100%
+comptes/scope_utils.py                                                            24      2    92%   32, 34
+comptes/signals.py                                                                16      0   100%
+comptes/tests/__init__.py                                                          0      0   100%
+comptes/tests/test_emails.py                                                      92      0   100%
+comptes/tests/test_models.py                                                      97      0   100%
+comptes/tests/test_notifications.py                                              108      0   100%
+comptes/tests/test_purge_journal.py                                               18      0   100%
+comptes/tests/test_relances.py                                                   142      0   100%
+comptes/tests/test_signals.py                                                     10      0   100%
+comptes/tests/test_utils.py                                                       40      0   100%
+comptes/tests/test_ux.py                                                          41      0   100%
+comptes/tests/test_views.py                                                       70      0   100%
+comptes/urls.py                                                                    4      0   100%
+comptes/utils.py                                                                  33      2    94%   18-19
+comptes/views.py                                                                  39      1    97%   50
+core/__init__.py                                                                   0      0   100%
+core/admin.py                                                                     34      1    97%   18
+core/apps.py                                                                       4      0   100%
+core/external_apis.py                                                            143     25    83%   44, 48, 52, 75, 78-81, 86-87, 96-101, 120, 146-148, 160, 163-164, 166, 171, 181
+core/filters.py                                                                   32      2    94%   44, 46
+core/forms.py                                                                     47      4    91%   48-50, 90
+core/gamification.py                                                             101      3    97%   162, 185, 198
+core/management/__init__.py                                                        0      0   100%
+core/management/commands/__init__.py                                               0      0   100%
+core/management/commands/relancer_prospections.py                                 53      8    85%   40-41, 81-82, 86-91, 94
+core/migrations/0001_initial.py                                                    7      0   100%
+core/migrations/0002_objectif.py                                                   6      0   100%
+core/migrations/0003_offreenregistree.py                                           6      0   100%
+core/migrations/0004_badge_badgeobtenu.py                                          6      0   100%
+core/migrations/0005_seed_badges.py                                               19      8    58%   46-55
+core/migrations/0006_niveau.py                                                     4      0   100%
+core/migrations/0007_seed_niveaux.py                                              14      3    79%   30-32
+core/migrations/__init__.py                                                        0      0   100%
+core/models.py                                                                    96      3    97%   48, 86, 108
+core/stats.py                                                                    122      1    99%   36
+core/tests/__init__.py                                                             0      0   100%
+core/tests/test_dashboard_kpi.py                                                 135      0   100%
+core/tests/test_external_apis.py                                                  83      0   100%
+core/tests/test_gamification.py                                                  416      0   100%
+core/tests/test_navigation.py                                                     10      0   100%
+core/tests/test_notifications.py                                                 106      0   100%
+core/tests/test_offres_enregistrees.py                                           101      0   100%
+core/tests/test_offres_tri_pagination.py                                          52      0   100%
+core/tests/test_recherche.py                                                      97      0   100%
+core/tests/test_rome.py                                                           67      0   100%
+core/tests/test_settings.py                                                        7      0   100%
+core/tests/test_stats.py                                                          84      0   100%
+core/tests/test_taches.py                                                        101      0   100%
+core/urls.py                                                                       4      0   100%
+core/utils.py                                                                     11      1    91%   28
+core/views.py                                                                    320     28    91%   43-46, 48, 101, 107, 178, 189, 196, 200-201, 257, 277-278, 301, 357, 366, 372, 394, 397, 400, 441-442, 466-467, 479, 495
+documents/__init__.py                                                              0      0   100%
+documents/admin.py                                                                11      1    91%   16
+documents/apps.py                                                                  4      0   100%
+documents/forms.py                                                                41      1    98%   61
+documents/migrations/0001_initial.py                                               7      0   100%
+documents/migrations/__init__.py                                                   0      0   100%
+documents/models.py                                                               26      1    96%   49
+documents/tests/__init__.py                                                        0      0   100%
+documents/tests/test_models.py                                                    17      0   100%
+documents/tests/test_quotas.py                                                    33      0   100%
+documents/tests/test_views.py                                                     98      0   100%
+documents/urls.py                                                                  4      0   100%
+documents/views.py                                                                76      6    92%   47-50, 58, 76, 142
+entreprises/__init__.py                                                            0      0   100%
+entreprises/admin.py                                                              44      0   100%
+entreprises/api.py                                                                28      1    96%   29
+entreprises/apps.py                                                                4      0   100%
+entreprises/commentaires.py                                                       69      2    97%   96-97
+entreprises/export.py                                                             10      0   100%
+entreprises/forms.py                                                              99      5    95%   109, 115, 133, 150, 217
+entreprises/import_csv.py                                                         64      9    86%   29, 44, 54-55, 68, 73, 93-95
+entreprises/migrations/0001_initial.py                                             7      0   100%
+entreprises/migrations/0002_prospection_alter_entreprise_options_and_more.py       7      0   100%
+entreprises/migrations/0003_commentaire.py                                         6      0   100%
+entreprises/migrations/0004_prospection_type_contrat.py                           4      0   100%
+entreprises/migrations/0005_prospection_date_derniere_relance_email.py             4      0   100%
+entreprises/migrations/0006_alter_prospection_entreprise.py                        5      0   100%
+entreprises/migrations/0007_alter_historiquestatut_ancien_statut_and_more.py       6      0   100%
+entreprises/migrations/__init__.py                                                 0      0   100%
+entreprises/models.py                                                             95      1    99%   198
+entreprises/serializers.py                                                        20      0   100%
+entreprises/tests/__init__.py                                                      0      0   100%
+entreprises/tests/test_api.py                                                     64      0   100%
+entreprises/tests/test_autocomplete.py                                            31      0   100%
+entreprises/tests/test_commentaires.py                                            92      0   100%
+entreprises/tests/test_export.py                                                 107      0   100%
+entreprises/tests/test_filters.py                                                 67      0   100%
+entreprises/tests/test_hub.py                                                     32      0   100%
+entreprises/tests/test_import.py                                                  92      0   100%
+entreprises/tests/test_models.py                                                  66      0   100%
+entreprises/tests/test_progression_badges_dashboard.py                            37      0   100%
+entreprises/tests/test_progression_notifications.py                               15      0   100%
+entreprises/tests/test_prospection.py                                             26      0   100%
+entreprises/tests/test_prospections_tout_role.py                                 234      0   100%
+entreprises/tests/test_reference.py                                              153      0   100%
+entreprises/tests/test_relance_actions.py                                         94      0   100%
+entreprises/tests/test_views.py                                                  228      0   100%
+entreprises/urls.py                                                                4      0   100%
+entreprises/views.py                                                             498     46    91%   57, 145, 201, 204, 221, 224, 272, 291, 316-317, 391-392, 404, 408-409, 413-414, 548, 585, 758, 764-768, 784, 793-798, 871, 878, 901, 908, 927, 956-965, 970-971, 976, 997-1002, 1044, 1087
+myjobpilot/__init__.py                                                             0      0   100%
+myjobpilot/asgi.py                                                                 4      4     0%   2-7
+myjobpilot/context_processors.py                                                   6      0   100%
+myjobpilot/settings.py                                                            71     10    86%   15, 114-122
+myjobpilot/urls.py                                                                 7      0   100%
+myjobpilot/views.py                                                               19      2    89%   12-13
+myjobpilot/wsgi.py                                                                 4      4     0%   2-7
+rgpd/__init__.py                                                                   0      0   100%
+rgpd/admin.py                                                                      8      0   100%
+rgpd/apps.py                                                                       4      0   100%
+rgpd/forms.py                                                                     17      1    94%   22
+rgpd/management/__init__.py                                                        0      0   100%
+rgpd/management/commands/__init__.py                                               0      0   100%
+rgpd/management/commands/purge_rgpd.py                                            33      0   100%
+rgpd/migrations/0001_initial.py                                                    7      0   100%
+rgpd/migrations/__init__.py                                                        0      0   100%
+rgpd/models.py                                                                    29      1    97%   50
+rgpd/tests/__init__.py                                                             0      0   100%
+rgpd/tests/test_export.py                                                         19      0   100%
+rgpd/tests/test_models.py                                                         13      0   100%
+rgpd/tests/test_purge_rgpd.py                                                     23      0   100%
+rgpd/tests/test_views.py                                                          35      0   100%
+rgpd/urls.py                                                                       4      0   100%
+rgpd/views.py                                                                     87     11    87%   24, 29, 34-36, 61, 75, 87-88, 120, 138
+staff/__init__.py                                                                  0      0   100%
+staff/apps.py                                                                      5      0   100%
+staff/forms.py                                                                    61      3    95%   39, 44, 107
+staff/migrations/__init__.py                                                       0      0   100%
+staff/tests/__init__.py                                                            0      0   100%
+staff/tests/test_actions.py                                                      132      0   100%
+staff/tests/test_badges.py                                                        40      0   100%
+staff/tests/test_codes_rome.py                                                    23      0   100%
+staff/tests/test_models.py                                                        14      0   100%
+staff/tests/test_objectifs.py                                                    177      0   100%
+staff/tests/test_scope_utils.py                                                   72      0   100%
+staff/tests/test_views.py                                                        127      0   100%
+staff/urls.py                                                                      5      0   100%
+staff/views.py                                                                   277     25    91%   70, 76, 110, 116, 119, 229, 262, 279, 285, 287-288, 292, 348, 381, 396, 467, 470-471, 490, 531-533, 537-539
+------------------------------------------------------------------------------------------------------------
+TOTAL                                                                           8508    397    95%
