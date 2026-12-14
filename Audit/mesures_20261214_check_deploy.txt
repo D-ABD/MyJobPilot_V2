@@ -1,0 +1,17 @@
+================================================================
+MESURE L0.4 — CONFIGURATION DJANGO DE DÉPLOIEMENT
+Date        : 14/12/2026
+Commit      : f5d7e47 (HEAD avant mesures)
+Commande    : SECRET_KEY=<clé factice 86 car.> DEBUG=False ALLOWED_HOSTS='localhost,127.0.0.1' DATABASE_URL='postgresql://user:pass@localhost:5432/myjobpilot_v2_db' python manage.py check --deploy
+Code sortie : 0 (aucun avertissement)
+Conclusion  : System check identified no issues (0 silenced).
+              Aucun avertissement Django check --deploy.
+              La configuration production est déjà en place dans settings.py :
+              SECRET_KEY longue, DEBUG=False, ALLOWED_HOSTS configuré,
+              HSTS/SSL/cookies/X_FRAME_OPTIONS configurés.
+              L1.5 (paramètres production) sera simplifié.
+================================================================
+
+Sortie check --deploy :
+  System check identified no issues (0 silenced).
+  CODE_SORTIE=0
