@@ -1,0 +1,1072 @@
+================================================================
+PLAN D'ACTION MYJOBPILOT V2 — VERSION CORRIGÉE
+Fichier              : plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt
+Établi le            : 14/12/2026 à 01h21 (Europe/Rome, UTC+01:00)
+Auteur               : établi à partir de l'audit du 13/12/2026
+Branche de référence : main
+Baseline audit       : ea9089f
+HEAD vérifié         : 9d0aac3
+Écart depuis baseline: ajout du seul fichier Audit/audit_myjobpilot_v2_13dec_23H20.txt
+Versions             : Django 5.2.20 / Python 3.12.12 / PostgreSQL 18.1
+Statut               : VALIDÉ — PRÊT À EXÉCUTER PAR LOTS
+                       (chaque lot reste À VALIDER individuellement)
+================================================================
+
+OBJECTIF ET LIMITES
+
+Ce plan corrige le plan du 13/12/2026 à partir du rapport de vérification
+daté du 14/12/2026 à 00h21 et des décisions du propriétaire communiquées le
+14/12/2026. La baseline de code auditée reste ea9089f. Le HEAD main vérifié
+est 9d0aac3 ; le seul changement ultérieur identifié est l'ajout du rapport
+Audit/audit_myjobpilot_v2_13dec_23H20.txt. Aucun changement de code applicatif
+n'a été observé dans cet écart.
+
+Le statut VALIDÉ porte sur le cadre, les décisions D1 à D7 et l'ordre général
+du plan. Il ne vaut pas autorisation d'exécuter tous les lots. Chaque lot
+commence par STATUT : À VALIDER et doit recevoir une validation humaine
+individuelle avant son exécution. Le plan est NON EXÉCUTÉ.
+
+Les 559 tests passants sont un résultat communiqué par le propriétaire après
+l'upgrade Django ; ils restent à rejouer en Phase 0. Ce plan n'affirme pas
+qu'ils ont été rejoués dans cette révision. Les versions et chemins de modules
+sont ceux observés à l'audit ; les changements futurs restent soumis aux
+commandes de vérification indiquées pour chaque lot.
+
+================================================================
+RÉFÉRENCES ET DÉCISIONS
+================================================================
+
+Audit de référence : Audit/audit_myjobpilot_v2_13dec_23H20.txt
+Rapport de vérification : vérification statique du 14/12/2026 à 00h21.
+Plan source corrigé : plan_action_myjobpilot_v2_20261213_23h38.txt.
+Le présent document est une version de travail de référence ; son propre SHA
+ne peut être indiqué qu'après commit. Les informations d'infrastructure V2
+non fournies restent marquées À CONFIRMER — non fourni.
+
+DÉCISIONS PRISES
+Responsable : propriétaire du dépôt MyJobPilot V2.
+Date des décisions : 14/12/2026.
+
+D1 — Formats documents (L1.4) : PDF, images JPG/PNG, Word et ODT. Les formats
+seront vérifiés par extension autorisée et signature réelle du contenu ; ne
+pas se fier au seul MIME transmis par le navigateur.
+
+D2 — Nom de téléchargement (L1.4) : conserver le nom d'origine utilisateur
+après assainissement ; rejeter /, \, .. et tout nom commençant par un point ;
+préfixer un UUID pour l'unicité ; tronquer à 100 caractères ; produire
+Content-Disposition avec django.utils.http.content_disposition_header().
+Les tests couvrent explicitement ../../etc/passwd et CV"<script>.pdf.
+
+D3 — Limite d'import (L1.7) : Nginx est le contrôle principal, au moyen de
+client_max_body_size ; aucune limite applicative générale de taille de fichier
+n'est introduite pour les imports. Le runbook de staging précisera la valeur
+retenue (valeur de départ proposée : 10m) et un test staging vérifiera la
+réponse HTTP 413 au-dessus de cette limite. Le test applicatif vérifie un
+fichier sous la limite. Le risque d'un déploiement sans Nginx ou avec une
+configuration incorrecte est explicite et doit être revu à chaque revue.
+
+D4 — .env.example (L1.5/L2.1) : utiliser un DSN PostgreSQL factice :
+postgresql://user:pass@localhost:5432/myjobpilot_v2_db. Ne jamais utiliser un
+vrai secret. SQLite ne sera pas présenté comme base locale recommandée.
+
+D5 — Cache (L3.4) : LocMemCache local partout, y compris en production, pour
+cette étape. Avec plusieurs workers, les caches ne sont pas partagés et les
+invalidation/valeurs peuvent différer entre processus. Cette dette doit être
+documentée dans README.md et docs/runbooks/staging.md. Un futur lot P2 de cache
+partagé Redis/Memcached devra être ouvert avant tout passage à plusieurs
+workers en production.
+
+D6 — CDN/SRI (L3.9) : décision reportée ; lot P2, non bloquant pour le staging
+ou la production au titre du présent plan.
+
+D7 — Garde défensive d'import (L1.7) : ajouter en plus de Nginx un contrôle
+applicatif défensif qui rejette, avant lecture du fichier, une requête dont
+Content-Length dépasse 10 MiB. D7 complète D3 : Nginx reste la limite de
+référence et le contrôle applicatif porte seulement sur Content-Length ; il ne
+constitue pas une limite fiable si cet en-tête est absent ou falsifié. La
+formulation « aucune limite applicative » de D3 s'entend donc hors de cette
+garde défensive explicite. Le risque résiduel demeure documenté.
+
+DETTES HORS-CODE
+
+- Nginx/client_max_body_size : valeur de staging à confirmer, proposition
+  initiale 10m (= 10 MiB selon Nginx). Documenter l'emplacement de la
+  configuration et la procédure de vérification HTTP 413 dans
+  docs/runbooks/staging.md, créé au lot L4.2. La configuration réelle est
+  hors dépôt, à confirmer.
+- Cache multi-worker : LocMemCache est retenu partout ; ouvrir un futur lot P2
+  Redis/Memcached avant tout passage à plusieurs workers en production.
+  Documenter les limites dans README.md (L2.1) et staging.md (L4.2).
+- HSTS includeSubDomains/preload : ne pas activer avant validation TLS de tous
+  les sous-domaines concernés. Une activation erronée peut rendre ces hôtes
+  inaccessibles via HTTP ; les noms de domaine sont À CONFIRMER — non fourni.
+- Licence : choix non pris par le propriétaire ; L3.6 ne doit pas ajouter de
+  licence avant décision explicite.
+- SRI/CDN : décision reportée au lot P2 L3.9 ; cela ne bloque pas J2/J4 par
+  défaut.
+
+================================================================
+0. RÈGLES DU PLAN
+================================================================
+
+- Non-régression obligatoire : ne pas casser les parcours, les permissions,
+  les imports, exports ou comportements documentés par les tests existants.
+  Un test rouge révèle un écart à analyser, pas une raison de supprimer ou
+  d'affaiblir ce test.
+- Tests d'abord : chaque changement de comportement reçoit des tests ciblés
+  avant ou avec la modification.
+- Un lot est une unité isolée, relue et réversible, idéalement un commit.
+- Chaque lot débute avec STATUT : À VALIDER. Un lot ne démarre qu'après une
+  validation humaine explicite de ce lot et de ses critères.
+- Le statut VALIDÉ du cadre n'autorise ni le démarrage automatique ni le
+  démarrage global des lots.
+- Toutes les commandes de ce document sont des commandes futures ; elles
+  n'ont pas été lancées pendant la rédaction.
+- Aucun lot P0 de correction ou changement de code ne commence avant que
+  L0.1, L0.2, L0.3 et L0.4 soient archivés, relus et que le propriétaire ait
+  explicitement confirmé GO à J0.
+- Les rapports de Phase 0 sont expurgés. Aucun .env, secret, dump, rapport
+  Gitleaks brut, couverture HTML volumineuse ou donnée personnelle ne doit
+  être commité.
+- Utiliser une branche de travail issue de main à jour. Ne jamais tester une
+  migration ou une configuration risquée directement en production.
+- Durées indiquées : estimations seulement, non contractuelles.
+- Vérification minimale de tout lot de code : python manage.py check, tests
+  ciblés nommés dans le lot, puis python manage.py test complet, sur PostgreSQL
+  de test isolé. Conserver les codes de sortie et le SHA du commit.
+- Pour un lot documentaire/configuration sans test métier propre : contrôle
+  ciblé du contenu et du diff, python manage.py check, test ciblé documentaire
+  indiqué, puis suite complète. Un contrôle statique n'est pas présenté comme
+  un test métier.
+- Tests ciblés ci-dessous : modules observés dans le dépôt. Si l'arborescence
+  change avant exécution, confirmer leur présence avant de commencer.
+- Aucun lot P0 ne dépend d'un lot P1 ou P2. Les dépendances sont récapitulées
+  dans le tableau de suivi §9.
+
+================================================================
+1. PHASE 0 — MESURES PRÉALABLES (estimation : ½ journée)
+================================================================
+
+Objectif : mesurer l'état réel avant correction et adapter les priorités aux
+résultats. Aucun lot P0 de correction ne sera exécuté avant que les quatre
+mesures soient disponibles, archivées, relues et que le propriétaire confirme
+GO/NO-GO.
+
+Répertoire d'archive à créer : docs/audits/.
+Livrables :
+docs/audits/mesures_<AAAAMMJJ>_coverage.txt
+docs/audits/mesures_<AAAAMMJJ>_pip_audit.txt
+docs/audits/mesures_<AAAAMMJJ>_gitleaks.txt
+docs/audits/mesures_<AAAAMMJJ>_check_deploy.txt
+
+Chaque résumé indique date, commit, version des outils, commande, code de
+sortie, conclusion et anomalies. Les rapports bruts ne sont conservés que
+temporairement et ne sont jamais versionnés s'ils contiennent des secrets ou
+données sensibles.
+
+L0.1 — Couverture de départ
+STATUT : À VALIDER
+Priorité : P0* — mesure préalable, aucune modification applicative.
+Dépend de : environnement local Python 3.12.12 et PostgreSQL de test disponible.
+Fichiers touchés : création docs/audits/mesures_<date>_coverage.txt ; artefacts
+JSON/HTML temporaires dans /tmp, hors Git.
+Tests existants à préserver : les 559 tests annoncés ; aucune suppression.
+Nouveaux tests : aucun, aucun code métier modifié.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  coverage erase
+  coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test
+  coverage report -m
+  coverage json -o /tmp/myjobpilot_v2_coverage.json
+  coverage html -d /tmp/myjobpilot_v2_htmlcov
+La suite est exécutée une seule fois sous coverage ; ne pas relancer une
+deuxième fois la commande complète sans justification.
+Sortie attendue : tests passants ; pourcentage global et par fichier, lignes
+non couvertes, versions et durée consignés. Si le résultat diffère de 559/559,
+arrêter avant correction et analyser commit, environnement et paramètres.
+Done : résumé coverage daté, expurgé et archivé sous docs/audits ; HTML reste
+hors Git ; baseline disponible pour fixer le seuil futur.
+Rollback : supprimer les rapports ajoutés ; aucun code/donnée applicative
+modifié.
+
+L0.2 — Audit des dépendances
+STATUT : À VALIDER
+Priorité : P0* — mesure préalable, aucune mise à jour automatique.
+Dépend de : aucune dépendance fonctionnelle à L0.1 ; requirements.txt identifié.
+Fichiers touchés : docs/audits/mesures_<date>_pip_audit.txt ; requirements.txt
+reste inchangé.
+Tests existants à préserver : tous ; après le scan,
+  python manage.py check
+  python manage.py test core.tests.test_settings core.tests.test_external_apis
+  python manage.py test
+Nouveaux tests : aucun, aucun paquet modifié.
+Vérification de mesure dans un environnement temporaire :
+  python3.12 -m venv /tmp/myjobpilot-v2-pip-audit
+  /tmp/myjobpilot-v2-pip-audit/bin/python -m pip install --upgrade pip pip-audit
+  /tmp/myjobpilot-v2-pip-audit/bin/pip-audit -r requirements.txt --format json > /tmp/myjobpilot-v2-pip-audit.json
+Sortie attendue : avis trouvés ou absence d'avis, version des outils et code de
+sortie. Un code non nul avec avis est un résultat à traiter, pas à masquer.
+Done : résumé contenant paquet, version, identifiant CVE/advisory, correctif
+disponible et décision proposée pour chaque avis.
+Rollback : supprimer rapports/venv temporaires ; aucune dépendance à annuler.
+
+L0.3 — Scan des secrets dans l'historique Git
+STATUT : À VALIDER
+Priorité : P0* — mesure préalable ; les résultats doivent être expurgés.
+Dépend de : clone Git complet avec les références pertinentes ; vérifier qu'il
+n'est pas shallow et préciser branches/tags réellement scannés.
+Fichiers touchés : docs/audits/mesures_<date>_gitleaks.txt ; rapport brut dans
+/tmp uniquement.
+Tests existants à préserver : aucun code modifié ; après mesure,
+  python manage.py check
+  python manage.py test comptes.tests.test_models comptes.tests.test_utils
+  python manage.py test
+Nouveaux tests : aucun.
+Vérification :
+  git rev-parse --is-shallow-repository
+  gitleaks version
+  gitleaks git --redact --report-format json --report-path /tmp/myjobpilot-v2-gitleaks.json .
+Sortie attendue : résultat expurgé et périmètre Git scanné consignés. En cas de
+secret crédible, interrompre son partage et le révoquer/renouveler sans attendre
+la Phase 1. Le nettoyage de l'historique exige une procédure séparément validée.
+Done : résumé archivé ; chaque alerte classée vrai positif, faux positif ou à
+examiner, sans valeur secrète en clair.
+Rollback : supprimer les rapports temporaires. Ne jamais réactiver un secret
+révoqué ; le nettoyage Git ne se rollback pas par simple revert.
+
+L0.4 — Configuration Django de déploiement
+STATUT : À VALIDER
+Priorité : P0* — mesure préalable, aucun changement de settings.
+Dépend de : environnement non production et valeurs factices ; ne pas exposer
+un secret réel dans la commande ou le rapport.
+Fichiers touchés : docs/audits/mesures_<date>_check_deploy.txt.
+Tests existants à préserver :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  python manage.py test
+Nouveaux tests : aucun.
+Vérification : lancer check --deploy avec SECRET_KEY synthétique aléatoire
+d'au moins 50 caractères, générée pour l'exécution, jamais copiée dans le
+rapport. Ne pas archiver sa valeur. Exemple de forme, à remplacer localement :
+  SECRET_KEY='<clé aléatoire factice de 50 caractères ou plus>' DEBUG=False ALLOWED_HOSTS='localhost,127.0.0.1' DATABASE_URL='postgresql://user:pass@localhost:5432/myjobpilot_v2_db' python manage.py check --deploy
+La clé courte du plan source pouvait produire un faux avertissement Django W009 ;
+la longueur minimale évite ce faux signal. Cette clé d'exemple n'est pas une
+valeur à coller ni à archiver.
+Sortie attendue : tous avertissements Django et code de sortie consignés, sans
+ignorer un avertissement sans justification.
+Done : chaque avertissement classé corrigé, accepté temporairement ou bloquant ;
+rapport sans secret.
+Rollback : aucun code modifié ; retirer les artefacts temporaires.
+
+Condition de sortie de Phase 0 / J0
+Les quatre résumés sont présents sous docs/audits, datés et expurgés, associés
+à ea9089f ou au SHA exact de la branche de baseline. Résultats coverage,
+pip-audit, Gitleaks et check --deploy sont compris et priorisés. Le propriétaire
+donne GO/NO-GO. Toute alerte critique devient le premier sujet soumis à
+validation. Aucun lot P0 de code avant J0.
+
+================================================================
+2. PHASE 1 — DÉBLOQUER (P0) (estimation : 3 à 5 jours)
+================================================================
+
+Précondition : J0 validé. Après chaque lot, exécuter check, tests ciblés et
+suite complète ; merger vers main seulement après revue et CI verte.
+
+L1.1 — Configurer domaine, expéditeur et contacts email V2
+STATUT : À VALIDER
+Priorité : P0. Dépend de : L0.1 à L0.4 archivés et J0 GO.
+Fichiers touchés : myjobpilot/settings.py ; comptes/emails.py ; .env.example ;
+comptes/tests/test_emails.py ; core/tests/test_settings.py.
+Tests existants à préserver : comptes.tests.test_emails ;
+comptes.tests.test_views ; rgpd.tests.test_views ; vérifications de liens déjà
+présentes.
+Nouveaux tests : variables présentes/absentes ; URLs absolues V2 pour
+validation, confidentialité, relance ; DEFAULT_FROM_EMAIL, SUPPORT_EMAIL et
+ADMINS provenant de l'environnement ; aucun email ne pointe vers l'hôte V1.
+Vérification :
+  python manage.py check
+  python manage.py test comptes.tests.test_emails comptes.tests.test_views rgpd.tests.test_views core.tests.test_settings
+  python manage.py test
+Done : SITE_URL, expéditeur, support et ADMINS configurables ; aucune URL V1
+dans les modules email ; .env.example documente les variables sans secret.
+Rollback : revert du commit ; ne garder les anciennes valeurs que dans une
+configuration privée de transition explicitement documentée.
+
+L1.2 — Neutraliser les formules CSV à l'export
+STATUT : À VALIDER
+Priorité : P0. Dépend de : J0 GO ; indépendant de L1.1.
+Fichiers touchés : entreprises/export.py ; entreprises/tests/test_export.py ;
+admin_dashboard/views.py:341, :344 et :347 (helper et lignes d'écriture CSV) ;
+autres exports administratifs réellement identifiés avant modification.
+Tests existants à préserver : entreprises.tests.test_export ;
+admin_dashboard.tests.test_exports ; tests de filtres et permissions existants.
+Nouveaux tests : pour chaque export utilisateur/admin, couvrir valeurs
+commençant par =, +, -, @, tabulation ou retour ligne ; préserver Unicode,
+BOM, séparateurs, guillemets, colonnes et nombres déjà attendus.
+Vérification :
+  python manage.py check
+  python manage.py test entreprises.tests.test_export admin_dashboard.tests.test_exports
+  python manage.py test
+Done : neutralisation appliquée à tous les exports concernés, y compris l'export
+admin autour de admin_dashboard/views.py:344 et :347 ; aucune entrée contrôlée
+par un utilisateur n'est interprétée comme formule par les tableurs ciblés ;
+formats, entêtes et contrôles d'accès préservés.
+Rollback : revert du commit ; ne jamais désactiver la protection pour corriger
+un changement de format sans test de caractérisation.
+
+L1.3 — CI GitHub Actions minimale, sans déploiement
+STATUT : À VALIDER
+Priorité : P0. Dépend de : J0 GO ; mesures et configuration PostgreSQL connues.
+Fichiers touchés : .github/workflows/ci.yml à créer ; éventuellement fichier
+de dépendances de test, seulement si justifié.
+Tests existants à préserver : suite annoncée des 559 tests ;
+core.tests.test_settings ; aucun filtre ou retrait de test.
+Nouveaux tests : pas de test métier ; vérifier le workflow sur pull request et
+push, Python 3.12, service PostgreSQL isolé et échec CI sur erreur volontaire
+dans une branche de validation.
+Vérification locale :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  python manage.py test
+Vérification CI : mêmes contrôles et suite complète avec DATABASE_URL de test,
+SECRET_KEY factice longue et paramètres de test convenables.
+Done : checks et tests lancés sur PR et push main ; résultat visible ; aucun
+secret ; aucun déploiement VPS.
+Rollback : revert du workflow ; exécutions déjà faites restent visibles dans
+GitHub Actions.
+
+L1.4 — Durcir les téléversements de documents sans changer le stockage
+STATUT : À VALIDER
+Priorité : P0. Dépend de : J0 GO et L1.3 pour lancer les nouveaux tests en CI.
+Fichiers touchés : documents/forms.py ; documents/views.py si requis ;
+documents/models.py seulement si changement de schéma indispensable et validé ;
+documents/tests/test_models.py ; documents/tests/test_quotas.py ;
+documents/tests/test_views.py.
+Point de conception : Document.contenu est un BinaryField. Conserver le stockage
+en base et le modèle tant qu'aucune migration séparée n'est approuvée. Le champ
+TypeDocument (CV/lettre/diplôme/autre) est une catégorie métier et ne définit
+pas l'extension. L'extension découle de la liste blanche et du format réellement
+vérifié par magic bytes ou signature adaptée.
+Formats autorisés : PDF, images JPG/PNG, Word et ODT. Définir précisément les
+extensions admises (par ex. DOC/DOCX selon le besoin confirmé) avant codage ;
+ne pas inventer une signature binaire pour un format qui ne s'en prête pas.
+MIME client seul non fiable.
+Nom : conserver l'original après assainissement, avec préfixe UUID et limite de
+100 caractères ; rejeter tout nom contenant /, \ ou .. et tout nom commençant
+par un point. Échapper l'en-tête Content-Disposition avec
+django.utils.http.content_disposition_header(). Le comportement d'affichage
+du nom d'origine et le nom de téléchargement doivent rester cohérents et
+documentés.
+Tests existants à préserver : documents.tests.test_models ;
+documents.tests.test_quotas ; documents.tests.test_views.
+Nouveaux tests : extensions/formats autorisés et refusés ; signature/magic bytes
+qui ne correspondent pas ; MIME mensonger ; fichier vide/malformé ; limite de
+taille/quota actuels ; permissions propriétaire/admin/superviseur autorisées et
+hors scope refusées ; unicité avec deux fichiers CV.pdf ; nom
+../../etc/passwd rejeté ; nom CV"<script>.pdf traité sans injection d'en-tête,
+avec Content-Disposition correctement échappé ; longueur maximale de 100
+caractères ; absence de nom commençant par un point.
+Vérification :
+  python manage.py check
+  python manage.py test documents.tests.test_models documents.tests.test_quotas documents.tests.test_views
+  python manage.py test
+Done : formats D1 validés par extension et contenu ; MIME navigateur non pris
+comme preuve ; protections D2 et tests explicites passants ; quotas, rôles et
+stockage existants préservés ; aucune migration de stockage non approuvée.
+Rollback : revert ciblé du commit ; aucune migration destructive ; en cas de
+format historiquement utilisé refusé, corriger la liste/tests après revue, sans
+retirer les contrôles de signature.
+
+L1.5 — Paramètres production et corrections check --deploy
+STATUT : À VALIDER
+Priorité : P0. Dépend de : L0.4, L1.1, L1.3 terminés ; J0 GO.
+Fichiers touchés : myjobpilot/settings.py ; .env.example ;
+core/tests/test_settings.py ; comptes/tests/test_emails.py ; README.md si L2.1
+a déjà été fusionné.
+Tests existants à préserver : core.tests.test_settings ; authentification,
+CSRF, sessions, connexion/déconnexion et tests mail.
+Nouveaux tests : DEBUG=False ; cookies secure/httponly/samesite ; HSTS derrière
+HTTPS prêt ; proxy X-Forwarded-Proto correctement traité ; ALLOWED_HOSTS et
+CSRF_TRUSTED_ORIGINS explicites ; aucun changement involontaire aux settings
+de test ; TESTING couvert pour manage.py test ; logger sans dépendance à un
+répertoire logs inscriptible si le système de fichiers applicatif est read-only.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings comptes.tests.test_views documents.tests.test_views
+  python manage.py test
+Puis check --deploy avec variables de staging ; résultat archivé.
+Done : production sans clé par défaut faible ; aucun avertissement --deploy
+bloquant non expliqué ; logs avec destination/rotation validées ; .env.example
+présente le DSN PostgreSQL factice exact
+postgresql://user:pass@localhost:5432/myjobpilot_v2_db, sans SQLite ni secret.
+HSTS includeSubDomains/preload uniquement après validation TLS de tous les
+sous-domaines concernés. Domaines/topologie réels : À CONFIRMER — non fourni.
+Rollback : revert du code/settings et restauration des variables validées ;
+garder un accès console/SSH de secours. Ne jamais réactiver un secret révoqué.
+
+L1.6 — Retirer le filtre safe non justifié sur help_text
+STATUT : À VALIDER
+Priorité : P0. Dépend de : J0 GO ; indépendant des autres lots.
+Fichiers touchés : templates/partials/_form_field.html ; tests de rendu dans
+les suites vues concernées.
+Tests existants à préserver : comptes.tests.test_views ;
+documents.tests.test_views ; entreprises.tests.test_views ;
+admin_dashboard.tests.test_views.
+Nouveaux tests : help_text HTML inoffensif ou malveillant rendu comme texte
+échappé ; aides simples toujours lisibles.
+Vérification :
+  python manage.py check
+  python manage.py test comptes.tests.test_views documents.tests.test_views entreprises.tests.test_views admin_dashboard.tests.test_views
+  python manage.py test
+Done : aucune donnée non vérifiée passée par safe ; rendu validé par test.
+Rollback : revert du template ; si HTML est réellement requis, ajouter une
+solution contrôlée séparément et couverte par tests.
+
+L1.7 — Imports CSV : dépendance Nginx et garde Content-Length
+STATUT : À VALIDER
+Priorité : P0. Dépend de : J0 et L1.3.
+Fichiers touchés : admin_dashboard/forms.py ; admin_dashboard/views.py ;
+admin_dashboard/import_csv.py ; entreprises/import_csv.py ;
+admin_dashboard/tests/test_views.py ; entreprises/tests/test_import.py ;
+docs/runbooks/staging.md (brouillon limité à Nginx créé en L1.7 afin de
+satisfaire le critère P0 ; runbook staging complet créé/finalisé en L4.2).
+Tests existants à préserver : admin_dashboard.tests.test_views ;
+entreprises.tests.test_import ; entreprises.tests.test_views.
+Nouveaux tests : garde applicative vérifiant Content-Length > 10 MiB rejeté
+avant toute lecture ; Content-Length sous la limite accepté et import valide
+traité ; valeur absente/non numérique gérée sans exception inattendue ; cas
+CSV mal formé/encodage invalide conservant le contrat d'erreurs ; aucun import
+partiel inattendu. Avant J1, vérifier le HTTP 413 au moyen d’un test ciblé
+du proxy de staging isolé, sans ouvrir les répétitions Phase 4 ; L4.2 répète
+le test dans le staging applicatif complet. L'application n'ajoute pas de
+plafond général au parsing CSV :
+la garde D7 est une vérification défensive de l'en-tête Content-Length, non une
+limite applicative fiable en l'absence de proxy.
+Vérification :
+  python manage.py check
+  python manage.py test admin_dashboard.tests.test_views entreprises.tests.test_import entreprises.tests.test_views
+  python manage.py test
+Avant J1, confirmer dans un proxy de staging isolé client_max_body_size 10m
+(ou valeur explicitement choisie), réponse 413 au-dessus, succès sous limite.
+Done : (a) le brouillon docs/runbooks/staging.md mentionne la directive et
+valeur ; (b) le staging proxy isolé confirme le 413 au-dessus de la limite ;
+(c) les tests
+applicatifs confirment la garde Content-Length au-dessus de 10 MiB avant lecture
+et le traitement sous la limite ; (d) risque résiduel documenté : sans Nginx ou
+avec proxy mal configuré, Content-Length peut manquer/être falsifié et les
+imports géants menacent les ressources ; vérifier cette hypothèse à chaque
+revue. Il n'existe pas de limite applicative générale de taille CSV.
+Rollback : revert de la garde si elle bloque des requêtes valides à cause d'un
+mauvais en-tête, après correction de la configuration proxy ; ne pas retirer
+Nginx sans décision/mesure de remplacement. Conserver les tests de comportement.
+
+Sortie de Phase 1 / J1
+Tous les lots P0 validés sont achevés, y compris le test ciblé du proxy
+isolé demandé par L1.7 ; CI check + tests PostgreSQL verte ; emails V2,
+uploads, exports, imports et help_text vérifiés ; .env.example cohérent.
+Le staging applicatif complet reste en L4.2. Revue humaine et GO avant Phase 2.
+J1 ouvre les répétitions Phase 4, pas avant.
+
+================================================================
+3. PHASE 2 — DOCUMENTER (P1) (estimation : 1 à 2 jours)
+================================================================
+
+Précondition : J1. Comparer toute affirmation de documentation au code et aux
+commandes réellement disponibles.
+
+L2.1 — README.md de prise en main V2
+STATUT : À VALIDER
+Priorité : P1. Dépend de : L1.1 et L1.5.
+Fichiers touchés : README.md ; .env.example uniquement si une clarification
+factuelle reste nécessaire.
+Tests existants à préserver : suite complète, surtout core.tests.test_settings.
+Nouveaux tests : aucun test métier ; revue manuelle des commandes/liens et
+installation ultérieure depuis un clone propre.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  python manage.py test
+Contrôler la cohérence du DSN dans .env.example avec
+postgresql://user:pass@localhost:5432/myjobpilot_v2_db.
+Done : README décrit but, stack, installation, PostgreSQL, .env, migrations,
+superuser, démarrage, tests, coverage, variables, rôles, documents et limites.
+Documenter le risque LocMemCache multi-worker (valeurs non partagées et
+invalidations non synchronisées) et la dette de cache partagé à ouvrir avant
+multi-worker en production. Aucune commande ne suppose SQLite ou des secrets.
+Rollback : revert du commit README ; garder seulement les informations
+antérieures qui restent exactes.
+
+L2.2 — Réécrire projet.txt comme référence V2 ancrée
+STATUT : À VALIDER
+Priorité : P1. Dépend de : L1.1, L1.5 et L2.1.
+Fichiers touchés : projet.txt.
+Tests existants à préserver : tous ; ciblé core.tests.test_settings puis suite.
+Nouveaux tests : aucun test métier ; revue des apps, modèles, routes, versions,
+migrations, tests, liens et SHA contre la branche.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  python manage.py test
+Comparer chaque affirmation structurante au code.
+Done : retirer le dépôt/domaine/tag V1 et Django 5.0.6 ; décrire V2 et les
+versions observées ; distinguer état présent, cible et information inconnue ;
+ne pas revendiquer conformité RGPD ou déploiement vérifiés. Inscrire le SHA
+final après commit, par mise à jour ultérieure si nécessaire.
+Rollback : revert du commit documentaire ; ne reprendre que les passages V1
+qui ont été revalidés.
+
+L2.3 — Baliser documents_app_old comme archive
+STATUT : À VALIDER
+Priorité : P1. Dépend de : L2.2 ; contribue à J2, sans en dépendre.
+Fichiers touchés : documents_app_old/README.md à créer ;
+documents_app_old/API_DOC.md ; documents_app_old/Architecture.txt ;
+documents_app_old/README_old.md ; documents_app_old/openapi.yaml.
+Tests existants à préserver : tous ; aucune suite métier spécifique.
+Nouveaux tests : aucun ; vérifier qu'aucun import/runtime ne dépend de
+documents_app_old et que les documents restent identifiés comme historiques.
+Vérification :
+  python manage.py check
+  rg -n 'documents_app_old' --glob '*.py' .
+  git diff --check
+  python manage.py test
+Done : README indique « archive V1 — référence historique seulement » ; en-têtes
+datés/versions uniquement si identifiables, sinon « À CONFIRMER — non fourni » ;
+aucune suppression sans revue.
+Rollback : revert des marqueurs documentaires ; conserver l'archive.
+
+L2.4 — Documenter les rapports d'audit et leur confidentialité
+STATUT : À VALIDER
+Priorité : P1. Dépend de : dossier docs/audits créé en Phase 0 et J0.
+Fichiers touchés : docs/audits/README.md à créer ; résumés expurgés L0.1-L0.4.
+Tests existants à préserver : tous ; aucun changement métier.
+Nouveaux tests : aucun ; contrôle de secrets/données personnelles dans les
+rapports avant commit.
+Vérification :
+  python manage.py check
+  git diff --check
+  python manage.py test
+Done : README précise périmètre, commit, résultats expurgés et interdiction
+d'archiver secrets ; les 4 mesures sont présentes et nettoyées.
+Rollback : revert du README ou résumé ; garder éléments sensibles hors dépôt.
+
+Sortie Phase 2 / J2
+README permet une installation propre ; projet.txt correspond au code ; archive
+balisée ; rapports expurgés ; revue humaine GO avant ouverture des lots Phase 3.
+J2 est une dépendance explicite de L3.3 et de l'ouverture du staging.
+
+================================================================
+4. PHASE 3 — DURCIR ET AMÉLIORER (P1 puis P2)
+================================================================
+
+Règle : terminer d'abord les P1 L3.1, L3.2, L3.3, L3.7 et L3.8. Les P2
+peuvent ensuite être réalisés dans l'ordre choisi ; ils ne bloquent pas le
+staging par défaut. L3.5 ne démarre qu'après le filet de tests IDOR L3.1.
+
+L3.1 — Tests d'autorisation IDOR et correction des écarts prouvés
+STATUT : À VALIDER
+Priorité : P1. Dépend de : J1, J2 et L1.3 ; résultat Phase 0 disponible.
+Fichiers touchés : tests comptes/tests, staff/tests, documents/tests,
+entreprises/tests, rgpd/tests, admin_dashboard/tests ; code de vue uniquement
+si un test prouve une fuite, fichier exact déterminé par le cas.
+Tests existants à préserver : comptes.tests.test_views ;
+staff.tests.test_scope_utils et staff.tests.test_views ;
+documents.tests.test_views ; entreprises.tests.test_api et
+entreprises.tests.test_views ; rgpd.tests.test_views ;
+admin_dashboard.tests.test_scopes et admin_dashboard.tests.test_views ;
+core.tests.test_external_apis.
+Nouveaux tests : matrice élève A/élève B/admin/superviseur dans et hors scope
+sur détails, modification/suppression, documents, exports RGPD, API et
+commentaires ; 403/404 selon contrat existant, sans fuite. Tester la
+minimisation du serializer entreprise pour email/téléphone selon rôles validés.
+Vérifier que La Bonne Alternance utilise l'URL fixe officielle et qu'aucune
+entrée utilisateur ne contrôle l'hôte.
+Vérification :
+  python manage.py check
+  python manage.py test comptes.tests.test_views staff.tests.test_scope_utils staff.tests.test_views documents.tests.test_views entreprises.tests.test_api entreprises.tests.test_views rgpd.tests.test_views admin_dashboard.tests.test_scopes admin_dashboard.tests.test_views core.tests.test_external_apis
+  python manage.py test
+Done : tests négatifs verts sur objets sensibles recensés ; décision d'accès
+aux coordonnées explicitée ; faille démontrée corrigée dans un commit séparé.
+Rollback : revert uniquement du correctif qui n'introduit pas de fuite ; ne
+jamais retirer ou affaiblir les tests de sécurité.
+
+L3.2 — Ajouter pip-audit en CI et traiter les avis
+STATUT : À VALIDER
+Priorité : P1. Dépend de : J2, L0.2 archivé et L1.3 CI active.
+Fichiers touchés : .github/workflows/ci.yml ; requirements.txt seulement pour
+une mise à jour séparément approuvée ; docs/audits/README.md.
+Tests existants à préserver : tous ; ciblé
+core.tests.test_settings et core.tests.test_external_apis.
+Nouveaux tests : job scanner sur absence d'avis et présence d'avis ; exceptions
+traçables et datées, aucun faux positif masqué implicitement.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings core.tests.test_external_apis
+  python manage.py test
+  pip-audit -r requirements.txt
+Done : scan automatisé visible en CI sur PR et selon fréquence définie ; chaque
+avis a une décision. Toute montée de version est un lot séparé avec tests.
+Rollback : revert du job scanner seulement ; aucune rétrogradation automatique
+vers une version vulnérable.
+
+L3.3 — Mesurer la couverture et fixer un seuil justifié
+STATUT : À VALIDER
+Priorité : P1. Dépend de : L0.1, L1.3 et J2.
+Fichiers touchés : .coveragerc ou pyproject.toml ; .github/workflows/ci.yml ;
+docs/audits/ avec baseline mise à jour si nécessaire.
+Tests existants à préserver : suite complète, sans suppression pour gonfler
+artificiellement le ratio.
+Nouveaux tests : combler d'abord lacunes de sécurité/chemins d'erreur de la
+baseline ; seuil défini uniquement après observation de L0.1.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test
+  coverage report -m
+  python manage.py test
+Done : rapport reproductible par app ; seuil déterminé à partir de L0.1 et des
+risques, documenté en CI ; pas de baisse silencieuse.
+Rollback : revert du seuil CI si faux blocage ; conserver les tests ajoutés.
+
+L3.4 — Profiler dashboards, points_total et imports CSV
+STATUT : À VALIDER
+Priorité : P2. Dépend de : L0.1, L1.7 et L3.1. Le profilage ne doit pas
+affaiblir les contrôles d'accès.
+Fichiers touchés : comptes/models.py ; core/stats.py ; entreprises/views.py ;
+entreprises/import_csv.py ; admin_dashboard/views.py ; tests ORM/performance
+dans les apps concernées ; myjobpilot/settings.py pour LocMemCache local.
+Tests existants à préserver : core.tests.test_dashboard_kpi ;
+core.tests.test_stats ; entreprises.tests.test_import ;
+entreprises.tests.test_progression_badges_dashboard ;
+staff.tests.test_views ; admin_dashboard.tests.test_views.
+Nouveaux tests : assertNumQueries sur pages représentatives ; points_total
+appelé en lot ; temps/requêtes d'import sur jeu synthétique ; mêmes résultats,
+permissions, tri et pagination. LocMemCache doit être configuré localement
+également en production selon D5 ; ne pas implémenter Redis/Memcached dans ce lot.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_dashboard_kpi core.tests.test_stats entreprises.tests.test_import entreprises.tests.test_progression_badges_dashboard staff.tests.test_views admin_dashboard.tests.test_views
+  python manage.py test
+Done : profil avant/après reproductible ; gains mesurés sans hausse significative
+des requêtes ou régression d'accès ; index uniquement si preuve et migration
+PostgreSQL réversible. Dette multi-worker documentée dans README.md et staging.md.
+Rollback : revert de l'optimisation ou de l'index ; conserver le backend cache
+décidé jusqu'à une décision future distincte.
+
+L3.5 — Découper les grandes vues après filet IDOR
+STATUT : À VALIDER
+Priorité : P2. Dépend de : L3.1 ; séquencer après L3.4 si profilage chevauché.
+Fichiers touchés : entreprises/views.py ; admin_dashboard/views.py ;
+core/views.py ; staff/views.py ; modules de service exacts À CONFIRMER au
+début du lot selon les fonctions réellement extraites.
+Tests existants à préserver : suites de ces apps ; entreprises.tests.test_views ;
+admin_dashboard.tests.test_views ; core.tests.test_navigation ;
+staff.tests.test_views.
+Nouveaux tests : tests de caractérisation pour branches non couvertes ; aucun
+changement de comportement, d'autorisation, transaction ou URL.
+Vérification :
+  python manage.py check
+  python manage.py test entreprises.tests.test_views admin_dashboard.tests.test_views core.tests.test_navigation staff.tests.test_views
+  python manage.py test
+Done : extraction pure, diff lisible, aucun changement de réponse/URL ; tests
+IDOR L3.1 verts ; modules plus faciles à maintenir.
+Rollback : revert par tranche fonctionnelle ; un thème de refactor par commit.
+
+L3.6 — Ruff, configuration Python, licence et contribution
+STATUT : À VALIDER
+Priorité : P2. Dépend de : L1.3 et baseline L0.1 ; ne bloque pas staging.
+Fichiers touchés : pyproject.toml à créer ; .github/workflows/ci.yml ;
+LICENSE seulement après décision ; CONTRIBUTING.md ; sources Python dans des
+commits de format séparés après mesure initiale.
+Dépendance d'outil : ajouter dans pyproject.toml le groupe
+[project.optional-dependencies] dev = ["ruff==X.Y.Z"], où X.Y.Z est une version
+choisie/pinnée après compatibilité vérifiée ; installer ce groupe en CI avant
+d'appeler Ruff. X.Y.Z est un emplacement à remplacer, pas une version choisie.
+Ne pas invoquer ruff check/format dans CI avant que l'installation et le pin
+soient inclus et validés.
+Tests existants à préserver : tous ; core.tests.test_settings ; suite complète
+après chaque changement de format.
+Nouveaux tests : aucun test métier ; CI doit démontrer l'installation du groupe
+dev et exécuter lint ; type checking uniquement après décision distincte.
+Vérification :
+  ruff check .
+  ruff format --check .
+  python manage.py check
+  python manage.py test core.tests.test_settings
+  python manage.py test
+Done : Ruff version épinglée et installée de façon reproductible ; lint CI
+ajouté après baseline et revue du volume de violations ; formatage incrémental
+sans diff métier. Licence ajoutée uniquement après décision propriétaire.
+À CONFIRMER — non fourni : choix de licence.
+Rollback : revert séparé du pyproject/workflow/format ; la licence ne doit pas
+être publiée sans accord préalable.
+
+L3.7 — Validation clean() lors des créations hors ModelForm
+STATUT : À VALIDER
+Priorité : P1. Dépend de : J1, J2 et L1.3.
+Fichiers touchés : comptes/models.py:143-160 ; chemins de création et imports
+identifiés dans comptes/, admin_dashboard/, staff/ ; tests correspondants,
+notamment comptes/tests/test_models.py et admin_dashboard/tests/test_views.py.
+Tests existants à préserver : comptes.tests.test_models ;
+comptes.tests.test_views ; admin_dashboard.tests.test_views ;
+tests d'import d'élèves si présents dans ces modules.
+Nouveaux tests : démontrer le comportement d'objects.create() direct avec
+données invalides ; couvrir chaque chemin d'import/service qui crée un
+Utilisateur hors ModelForm ; vérifier erreurs remontées de façon explicite et
+absence d'enregistrement invalide.
+Décision technique à prendre dans le lot : appeler full_clean() dans un service
+centralisé de création ou faire porter la validation par le service métier.
+Ne pas supposer que save() appelle clean(). Vérifier effets sur fixtures,
+migrations, signalements et opérations historiques avant d'ajouter full_clean()
+au modèle globalement.
+Vérification :
+  python manage.py check
+  python manage.py test comptes.tests.test_models comptes.tests.test_views admin_dashboard.tests.test_views
+  python manage.py test
+Done : chaque chemin de création directe sensible applique validation définie ;
+les cas invalides sont refusés ; flux valides et tests historiques passent ;
+décision full_clean/service consignée.
+Rollback : revert de la validation de service isolément ; ne pas revenir à une
+création non validée sans conserver le test qui démontre le risque.
+
+L3.8 — Vérifier rétention et purges RGPD
+STATUT : À VALIDER
+Priorité : P1. Dépend de : J1, J2 et L1.3.
+Fichiers touchés : myjobpilot/settings.py ; rgpd/models.py ;
+rgpd/management/commands/purge_rgpd.py ; rgpd/tests/test_purge_rgpd.py ;
+rgpd/tests/test_models.py ; templates/rgpd/confidentialite.html ; autres
+templates/notice uniquement si identifiés.
+Tests existants à préserver : rgpd.tests.test_purge_rgpd ;
+rgpd.tests.test_models ; rgpd.tests.test_views ; comptes.tests.test_purge_journal.
+Nouveaux tests : valeurs de durée de conservation ; dates limites calculées ;
+commande purge sur données synthétiques avec objets expirés/non expirés ;
+idempotence et compte rendu ; notice cohérente avec les durées confirmées.
+Décision réglementaire : aucune durée ne sera inventée. Propriétaire/responsable
+doit confirmer les durées et leur base juridique avant toute modification.
+Interdiction : n'exécuter aucune purge de vraies données dans ce lot ou pendant
+l'audit ; utiliser uniquement fixtures/base dédiée/synthétique.
+Vérification :
+  python manage.py check
+  python manage.py test rgpd.tests.test_purge_rgpd rgpd.tests.test_models rgpd.tests.test_views comptes.tests.test_purge_journal
+  python manage.py test
+Done : durées appliquées et notices documentées après décision ; tests vérifient
+valeurs et comportement de la commande sur données synthétiques ; aucune donnée
+réelle purgée.
+Rollback : revert code/texte en conservant la politique approuvée et les preuves ;
+ne pas restaurer des données réellement supprimées par ce lot.
+
+L3.9 — Décider SRI épinglé ou hébergement local des CDN
+STATUT : À VALIDER — LOT P2 REPORTÉ
+Priorité : P2. Décision D6 : reporté, non bloquant.
+Dépend de : J1 ; décision de traitement séparée si repris.
+Fichiers touchés : templates/base.html:31-32 et :311 ;
+templates/partials/_chart_scripts.html:1 ; tests statiques à créer si correction.
+Tests existants à préserver : suites de vues utilisant base.html et charts ;
+core.tests.test_navigation ; entreprises/admin dashboard tests.
+Nouveaux tests : vérifier toutes les ressources externes concernées, version
+pinnée et intégrité SRI valide, ou absence de dépendance CDN après copie locale.
+Aucune valeur de hash ne doit être devinée.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_navigation entreprises.tests.test_views admin_dashboard.tests.test_views
+  python manage.py test
+Done : choix documenté entre SRI (hash obtenu de source officielle pour version
+figée) ou hébergement local ; intégrité testée ; si différé, inscrire la
+justification et le risque supply chain dans le suivi. Ce lot ne bloque ni J3,
+ni J4, ni staging par défaut.
+Rollback : revenir aux URLs précédentes seulement si elles sont encore
+compatibles et après revue ; pour asset local, revert du commit d'asset et
+template ensemble.
+
+Sortie Phase 3 / J3
+Tous les P1 Phase 3 sont terminés ou explicitement bloqués avec décision de
+traitement ; couverture mesurée ; IDOR couverts ; pip-audit intégré ou avis
+pris en charge ; validation clean() et vérification RGPD traitées. Les P2 sont
+terminés ou différés avec justification ; aucun P2 ne bloque le staging par
+défaut. Revue humaine distincte GO/NO-GO vers Phase 4.
+
+================================================================
+5. PHASE 4 — RÉPÉTITION PRÉPRODUCTION (P1, prérequis de production)
+================================================================
+
+Cette phase vérifie sauvegarde/restauration, staging, migrations et procédures.
+Elle n'active aucun workflow VPS automatique. Hébergeur, hôte, DNS, stockage
+backup, comptes de service, secrets et commandes réelles : À CONFIRMER — non
+fourni. Toute répétition utilise une base synthétique ou anonymisée.
+
+Condition d'ouverture : J1 doit être atteint avant d'ouvrir les répétitions
+Phase 4. Aucune répétition staging/release ne commence avant fermeture de tous
+les P0. J4 constitue le HARD GATE de toute production.
+
+L4.1 — Procédure PostgreSQL de sauvegarde et restauration testée
+STATUT : À VALIDER
+Priorité : P1 — hard gate production via J4. Dépend de : J1 et L1.5.
+Fichiers touchés : docs/runbooks/backup_postgresql.md à créer ; configuration
+staging à confirmer ; aucun code applicatif par défaut.
+Tests existants à préserver :
+  python manage.py test core.tests.test_settings rgpd.tests.test_purge_rgpd
+Tous les tests PostgreSQL doivent rester verts après restauration isolée.
+Nouveaux tests : restaurer un dump synthétique dans une base distincte ;
+vérifier tables, migrations, données de contrôle et connexion ; mesurer durée
+et taille ; aucune donnée réelle d'élève sans procédure approuvée.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings rgpd.tests.test_purge_rgpd
+  python manage.py test
+Commandes PostgreSQL exactes à fournir après choix du rôle, stockage et
+chiffrement ; ne pas inventer chemins ni credentials.
+Done : fréquence, chiffrement, rétention, accès et responsable documentés ;
+restauration contrôlée/chronométrée réussie ; procédure accessible hors du
+serveur sauvegardé.
+Rollback : pas d'écriture production ; supprimer seulement base synthétique et
+rapports temporaires ; conserver intacte la source de sauvegarde.
+
+L4.2 — Installer et valider un staging V2 manuel
+STATUT : À VALIDER
+Priorité : P1 — hard gate production via J4. Dépend de : J1, J2, L1.3, L1.5,
+L2.1, L2.2 et L4.1.
+Fichiers touchés : docs/runbooks/staging.md à créer ; variables et fichiers
+d'infrastructure de staging À CONFIRMER — non fournis ; aucune action VPS auto.
+Tests existants à préserver :
+  python manage.py test core.tests.test_settings comptes.tests.test_emails documents.tests.test_views
+Suite complète sur staging avant recette.
+Nouveaux tests : smoke accueil, login/logout, élève, superviseur, admin, API,
+documents, emails capturés sans envoi externe, staticfiles, migrations, 404/500.
+Aucun compte ni mail réel. Test Nginx : client_max_body_size 10m (ou valeur
+décidée), un envoi au-dessus renvoie 413, un fichier sous la limite est traité.
+Documenter aussi LocMemCache : caches indépendants par processus, invalidation
+non partagée ; ouvrir un lot P2 Redis/Memcached avant multi-worker prod.
+Vérification :
+  python manage.py check
+  python manage.py test core.tests.test_settings comptes.tests.test_emails documents.tests.test_views
+  python manage.py test
+  python manage.py check --deploy
+Effectuer collectstatic et smoke tests manuels ; archiver les résultats sans
+secrets ni données personnelles.
+Done : environnement isolé et reproductible ; HTTPS/hosts/CSRF, PostgreSQL,
+static, cache local, email, permissions, limite Nginx et erreur 413 testés ;
+runbook décrit le risque des imports géants sans proxy/mal configuré et les
+risques multi-worker LocMemCache. J1 est prérequis incontournable.
+Rollback : arrêter staging, revenir au commit stable précédent et supprimer
+données synthétiques ; aucun impact main/production.
+
+L4.3 — Répéter migrations et procédure de release/retour arrière
+STATUT : À VALIDER
+Priorité : P1 — hard gate production via J4. Dépend de : J1, J3, L4.1 et L4.2.
+Aucune dépendance P2 ; L3.1 et les autres P1 Phase 3 doivent être pris en
+compte via J3.
+Fichiers touchés : docs/runbooks/release.md à créer ; migrations ajoutées par
+lots antérieurs ; réglages service À CONFIRMER.
+Tests existants à préserver : migrations des apps concernées, check et suite
+complète ; aucune migration non couverte acceptée.
+Tests ciblés exacts :
+  comptes.tests.test_models
+  core.tests.test_settings
+  entreprises.tests.test_models
+  documents.tests.test_models
+  rgpd.tests.test_models
+  staff.tests.test_models
+  admin_dashboard.tests.test_views
+Commande ciblée :
+  python manage.py test comptes.tests.test_models core.tests.test_settings entreprises.tests.test_models documents.tests.test_models rgpd.tests.test_models staff.tests.test_models admin_dashboard.tests.test_views
+Nouveaux tests : répétition upgrade depuis snapshot PostgreSQL de staging ;
+showmigrations, intégrité, données synthétiques ; séquence backup -> migrate ->
+collectstatic -> health check ; simuler retour code antérieur sur migration
+compatible. Ne jamais tester rollback SQL destructif sur seule copie.
+Vérification :
+  python manage.py check
+  python manage.py test comptes.tests.test_models core.tests.test_settings entreprises.tests.test_models documents.tests.test_models rgpd.tests.test_models staff.tests.test_models admin_dashboard.tests.test_views
+  python manage.py test
+  python manage.py check --deploy
+Puis répétition de staging complète.
+Done : ordre, critères d'arrêt, responsable, sauvegarde et retour documentés ;
+répétition staging réussie et revue humaine GO/NO-GO. Ce lot ne réalise pas
+lui-même un déploiement de production.
+Rollback : restaurer snapshot de staging et commit stable ; ne jamais supprimer
+ou réécrire une migration déjà appliquée sans plan de données dédié.
+
+Sortie Phase 4 / J4 — HARD GATE DE PRODUCTION
+Production BLOQUÉE tant que J4 n'est pas explicitement atteint, quel que soit
+le statut P1/P0 des lots Phase 4. Conditions cumulatives : backup restauré et
+vérifié ; staging isolé vert ; migrations répétées ; check --deploy sans
+avertissement bloquant inexpliqué ; collectstatic, permissions, emails,
+observabilité et smoke tests validés ; runbooks relus ; décision de release
+distincte donnée par le propriétaire. L'absence de preuve de sauvegarde,
+restauration, migrations ou smoke tests signifie PAS DE RELEASE. J4 n'autorise
+pas à lui seul l'automatisation VPS.
+
+================================================================
+6. CE QUE L'ON NE FAIT PAS ENCORE
+================================================================
+
+Workflow VPS / déploiement automatique
+Aucun workflow SSH, push VPS, migration ou restart automatique n'est introduit.
+Le staging, la sauvegarde, la restauration et le rollback ne sont pas éprouvés.
+Ne pas reprendre tel quel un workflow V1. Réouverture après J4 seulement, avec
+secrets dédiés, health check, procédure manuelle de secours et validation
+séparée d'un lot de déploiement.
+
+Découpage des grandes vues avant L3.1
+Pas de refactor global avant les tests IDOR qui verrouillent rôles et scopes.
+L3.5 demeure P2 et ne bloque pas une release après J4.
+
+Nouvelles fonctionnalités
+Aucune fonctionnalité produit dans ce plan : consolider sécurité, mesures,
+documentation et répétabilité avant extension.
+
+Migration du stockage documents hors PostgreSQL
+Pas de migration filesystem/objet dans L1.4 : Document.contenu reste BinaryField.
+Un changement de stockage nécessiterait un lot architecture séparé, migration,
+backup et approbation.
+
+Cache partagé
+Pas de Redis/Memcached dans L3.4 : LocMemCache partout est la décision actuelle.
+Avant plusieurs workers en production, ouvrir un futur lot P2 cache partagé et
+résoudre la cohérence/invalidation.
+
+SRI/CDN
+L3.9 est reporté P2 selon D6 et ne bloque pas par défaut le staging.
+
+================================================================
+7. JALONS
+================================================================
+
+J0 — Phase 0 terminée
+Conditions : les quatre mesures coverage, pip-audit, Gitleaks, check --deploy
+sont datées, reliées au commit, expurgées et archivées ; anomalies priorisées ;
+décision GO/NO-GO écrite. Aucun P0 applicatif avant J0.
+Date : à fixer par le propriétaire.
+
+J1 — Phase 1 terminée
+Conditions : tous les P0 approuvés terminés ; CI check + tests PostgreSQL
+verte ; email V2, uploads, exports, imports, help_text et .env.example validés.
+J1 ouvre les répétitions Phase 4.
+Date : estimation 3 à 5 jours ouvrés après J0, à confirmer.
+
+J2 — Phase 2 terminée
+Conditions : README exécutable depuis clone propre ; projet.txt ancré et exact ;
+documents_app_old balisé ; rapports expurgés. J2 est prérequis de L3.3 et du
+staging.
+Date : estimation 1 à 2 jours ouvrés après J1.
+
+J3 — Phase 3 terminée
+Conditions : P1 L3.1/L3.2/L3.3/L3.7/L3.8 terminés ou bloqués avec arbitrage
+documenté ; couverture mesurée ; IDOR couverts ; dépendances et RGPD traités.
+P2 terminés ou différés avec justification ; aucun P2 ne bloque le staging par
+défaut. Revue GO/NO-GO vers J4.
+Date : estimation initiale de 2 à 3 semaines après J2, à confirmer.
+
+J4 — Répétition préproduction terminée — HARD GATE
+Conditions : L4.1 à L4.3 terminés ; backup/restauration éprouvés ; staging
+isolé vert ; migrations répétées ; --deploy, static, emails, permissions,
+observabilité et smoke tests validés ; runbooks relus ; propriétaire donne une
+décision distincte de release. Si une seule preuve manque, aucune production.
+J4 ne déploie pas et ne déclenche pas de workflow VPS.
+Date : non planifiée, à fixer après J3 et disponibilité de l'infrastructure.
+
+================================================================
+8. RISQUES DU PLAN
+================================================================
+
+Risque : régression sécurité/configuration.
+Mitigation : tests avant/avec le changement ; lot isolé ; check, ciblé, complet ;
+revue diff ; staging ; rollback explicite. Aucun comportement modifié sans test.
+
+Risque : secret compromis dans Git ou un rapport.
+Mitigation : scan L0.3 expurgé ; rapport brut hors dépôt ; révocation/rotation
+immédiate d'un secret crédible ; historique nettoyé uniquement par procédure
+approuvée.
+
+Risque : mesures Phase 0 différentes de l'audit ou suite en échec.
+Mitigation : arrêt avant P0 ; identifier SHA, Python, PostgreSQL et variables ;
+reproduire dans environnement isolé puis ajuster priorités.
+
+Risque : seuil couverture arbitraire.
+Mitigation : le fixer après L0.1 ; viser d'abord les autorisations et erreurs ;
+ne pas supprimer les tests existants pour améliorer le ratio.
+
+Risque : format document refusé ou en-tête de téléchargement malformé.
+Mitigation : formats D1, signatures réelles, assainissement D2, tests de noms
+malveillants et compatibilité vérifiée en staging.
+
+Risque : import massif si Nginx absent, mal configuré ou Content-Length absent/
+falsifié.
+Mitigation : Nginx est le contrôle de taille principal ; garde D7 défensive ;
+test 413 en staging et succès sous limite ; revue de configuration à chaque
+release. Ne pas présenter la garde d'en-tête comme protection contre toutes les
+formes de corps géant/chunked.
+
+Risque : LocMemCache différent entre workers.
+Mitigation : expliciter le cache local dans README/staging ; ne pas augmenter le
+nombre de workers production sans décision ; ouvrir P2 Redis/Memcached avant ce
+passage.
+
+Risque : HSTS affecte des sous-domaines non prêts.
+Mitigation : ne pas activer includeSubDomains/preload avant inventaire et test
+TLS de tous les sous-domaines ; ces domaines sont À CONFIRMER.
+
+Risque : dérive vers workflow VPS prématuré.
+Mitigation : L1.3 n'exécute que CI ; J4 hard gate ; tout déploiement automatique
+est un futur lot séparé soumis à validation.
+
+Risque : fausse assurance par scores d'audit statiques.
+Mitigation : scores non mesurés ; Phase 0 et staging fournissent les preuves ;
+aucun score ne certifie disponibilité, sécurité ou conformité.
+
+Risque : perte de données migration/rollback.
+Mitigation : tests sur snapshot, backup restauré et migration compatible avant
+opération réelle ; aucune migration destructive par défaut ; J4 bloque release.
+
+================================================================
+9. TABLEAU DE SUIVI À REMPLIR À L'EXÉCUTION
+================================================================
+
+Lot   | Priorité | Dépend de                          | Statut
+------+----------+------------------------------------+-----------
+L0.1  | P0*      | —                                  | À VALIDER
+L0.2  | P0*      | —                                  | À VALIDER
+L0.3  | P0*      | —                                  | À VALIDER
+L0.4  | P0*      | —                                  | À VALIDER
+L1.1  | P0       | J0                                 | À VALIDER
+L1.2  | P0       | J0                                 | À VALIDER
+L1.3  | P0       | J0                                 | À VALIDER
+L1.4  | P0       | J0, L1.3                           | À VALIDER
+L1.5  | P0       | J0, L0.4, L1.1, L1.3              | À VALIDER
+L1.6  | P0       | J0                                 | À VALIDER
+L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | À VALIDER
+L2.1  | P1       | J1, L1.1, L1.5                     | À VALIDER
+L2.2  | P1       | J1, L2.1, L1.1, L1.5               | À VALIDER
+L2.3  | P1       | L2.2                               | À VALIDER
+L2.4  | P1       | J0, docs/audits/                    | À VALIDER
+L3.1  | P1       | J1, J2, L1.3                       | À VALIDER
+L3.2  | P1       | J2, L0.2, L1.3                     | À VALIDER
+L3.3  | P1       | J2, L0.1, L1.3                     | À VALIDER
+L3.4  | P2       | L0.1, L1.7, L3.1                   | À VALIDER
+L3.5  | P2       | L3.1 ; L3.4 si chevauchement       | À VALIDER
+L3.6  | P2       | L0.1, L1.3                         | À VALIDER
+L3.7  | P1       | J1, J2, L1.3                       | À VALIDER
+L3.8  | P1       | J1, J2, L1.3                       | À VALIDER
+L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
+L4.1  | P1       | J1, L1.5                           | À VALIDER
+L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | À VALIDER
+L4.3  | P1       | J1, J3, L4.1, L4.2                 | À VALIDER
+
+P0* = mesure préalable, aucune modification applicative.
+Statuts possibles : À VALIDER | VALIDÉ | EN COURS | FAIT | BLOQUÉ | ABANDONNÉ.
+Un changement de statut doit être décidé par le propriétaire. Renseigner date,
+commit, vérification et notes lors de l'exécution ; ne jamais y inscrire de
+secret. J4 est un hard gate de production même si les lots Phase 4 sont P1.
+
+================================================================
+10. PROCHAINES ÉTAPES IMMÉDIATES
+================================================================
+
+1. Valider le cadre corrigé ; chaque lot conserve le statut À VALIDER.
+2. Valider individuellement L0.1, L0.2, L0.3 et L0.4.
+3. Exécuter uniquement L0.1 à L0.4 après ces validations explicites.
+4. Interpréter et archiver les quatre mesures expurgées ; aucun P0 avant cela.
+5. Décider GO/NO-GO Phase 1 à partir des résultats.
+
+================================================================
+FIN DU PLAN CORRIGÉ — statut : VALIDÉ (cadre), NON EXÉCUTÉ
+================================================================

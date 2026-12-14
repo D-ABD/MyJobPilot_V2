@@ -1,0 +1,418 @@
+================================================================
+RAPPORT DE VÉRIFICATION DU PLAN D'ACTION
+Fichier vérifié : plan_action_myjobpilot_v2_20261213_23h38.txt
+Vérifié le     : 14/12/2026 à 00h21 (Europe/Rome, UTC+01:00)
+Branche        : main
+Commit         : 9d0aac30a67f428496789a68059a4e04d083832a
+Statut         : VÉRIFICATION EN LECTURE SEULE — plan non modifié, non exécuté
+================================================================
+
+PÉRIMÈTRE ET MÉTHODE
+Le plan a été lu depuis le fichier conservé dans la Library. L'arborescence et
+les fichiers concernés ont été consultés en lecture seule sur GitHub, branche
+main. Aucun test, commande Django, scan, script local ni changement de fichier
+du dépôt n'a été exécuté.
+
+Le commit courant 9d0aac3 est postérieur au commit de référence ea9089f. La
+lecture de son diff montre qu'il n'ajoute que
+Audit/audit_myjobpilot_v2_13dec_23H20.txt ; aucun code applicatif n'a changé
+dans ce commit. Les constats de code du plan restent donc comparables à
+ea9089f, mais l'en-tête du plan ne désigne plus le commit HEAD actuel.
+
+Règle de comptage : les 65 références de fichiers liées au dépôt sont
+dédoublonnées et normalisées lorsque le contexte du plan donne leur dossier.
+Elles comprennent les 24 fichiers de tests, le fichier `.env` cité comme
+fichier à ne pas committer et les fichiers prévus à créer. Les chemins
+temporaires `/tmp/...` sont évalués à part. Le plan lui-même est un document
+externe au dépôt, lu depuis la Library.
+
+1. SYNTHÈSE DE LA VÉRIFICATION
+
+- Références de fichiers liées au dépôt : 65 chemins uniques normalisés.
+- Chemins existant réellement dans le dépôt courant : 50/65.
+- Chemins absents : 15/65. Parmi eux, 14 sont explicitement prévus à créer dans
+  le plan ; `.env` est volontairement absent du dépôt et ne doit pas être ajouté.
+- Références de chemin écrites de façon incomplète/ambiguë : 5 mentions
+  (deux noms de tests sans leur dossier et trois noms d'archives sans leur
+  préfixe `documents_app_old/`). Une sixième référence, le nom de l'audit, ne
+  précise pas le dossier réel `Audit/`.
+- Modules de tests cités : 24/24 existent. Ils contiennent ensemble 232
+  définitions `def test_` dans le code courant. Ce chiffre n'est pas le total
+  de tests du dépôt et ne remplace pas l'exécution rapportée de 559 tests.
+- Références de code fichier:ligne : 1/1 référence existe exactement
+  (`admin_dashboard/views.py:341`). Pour montrer le point d'écriture CSV à
+  neutraliser, ajouter aussi les lignes 344 et 347.
+- Verdict global : OUI AVEC CORRECTIONS. Le fond du plan est utile et la plupart
+  des commandes de tests ciblées pointent vers des modules existants ; le plan
+  a cependant des incohérences dans son graphe de dépendances, une commande
+  check --deploy avec une clé fictive trop courte, et des décisions techniques
+  non résolues qui empêchent une exécution reproductible de certains lots.
+
+2. TABLEAU DE VÉRIFICATION DES CHEMINS DE FICHIERS
+
+Les chemins de la ligne `Fichiers touchés` sont vérifiés sur l'arbre GitHub
+courant. Les fichiers marqués « À CRÉER » sont des destinations proposées par
+le plan ; leur absence n'est pas une erreur de dépôt. Pour les fichiers
+temporaires, voir la note après le tableau.
+
+Chemin cité dans le plan                         | Existe ? | Chemin réel / constat                         | Lot(s)
+------------------------------------------------|----------|-----------------------------------------------|-----------------
+.env                                            | NON      | volontairement non versionné ; ignorer        | L0.3,L1.1,L1.5
+.env.example                                    | OUI      | même chemin                                    | L1.1,L1.5
+manage.py                                       | OUI      | même chemin                                    | L0.1-L0.4,L1-L4
+requirements.txt                                | OUI      | même chemin                                    | L0.2,L3.2
+myjobpilot/settings.py                          | OUI      | même chemin                                    | L1.1,L1.5,L3.4
+comptes/emails.py                               | OUI      | même chemin                                    | L1.1
+templates/partials/_form_field.html             | OUI      | même chemin                                    | L1.6
+entreprises/export.py                           | OUI      | même chemin                                    | L1.2
+entreprises/views.py                            | OUI      | même chemin                                    | L1.2,L3.4,L3.5
+admin_dashboard/views.py                         | OUI      | même chemin                                    | L1.2,L1.7,L3.4,L3.5
+.github/workflows/ci.yml                        | NON      | À CRÉER ; aucun workflow n'existe sur main    | L1.3,L3.2,L3.3,L3.6
+documents/forms.py                              | OUI      | même chemin                                    | L1.4
+documents/views.py                              | OUI      | même chemin                                    | L1.4
+documents/models.py                             | OUI      | même chemin                                    | L1.4
+admin_dashboard/forms.py                         | OUI      | même chemin                                    | L1.7
+admin_dashboard/import_csv.py                    | OUI      | même chemin                                    | L1.7
+entreprises/import_csv.py                        | OUI      | même chemin                                    | L1.7,L3.4
+projet.txt                                      | OUI      | même chemin                                    | L2.2
+documents_app_old/README.md                     | NON      | À CRÉER ; seul README_old.md est archivé      | L2.3
+documents_app_old/API_DOC.md                    | OUI      | même chemin                                    | L2.3
+Architecture.txt                               | NON tel quel | documents_app_old/Architecture.txt         | L2.3
+README_old.md                                   | NON tel quel | documents_app_old/README_old.md             | L2.3
+openapi.yaml                                    | NON tel quel | documents_app_old/openapi.yaml              | L2.3
+docs/audits/README.md                           | NON      | À CRÉER                                       | L2.4
+docs/audits/mesures_<date>_coverage.txt         | NON      | À CRÉER après mesure                          | L0.1
+docs/audits/mesures_<date>_pip_audit.txt        | NON      | À CRÉER après mesure                          | L0.2
+docs/audits/mesures_<date>_gitleaks.txt         | NON      | À CRÉER après mesure                          | L0.3
+docs/audits/mesures_<date>_check_deploy.txt     | NON      | À CRÉER après mesure                          | L0.4
+comptes/models.py                               | OUI      | même chemin                                    | L3.4
+core/stats.py                                   | OUI      | même chemin                                    | L3.4
+core/views.py                                   | OUI      | même chemin                                    | L3.5
+staff/views.py                                  | OUI      | même chemin                                    | L3.4,L3.5
+pyproject.toml                                  | NON      | À CRÉER ; configuration actuelle absente      | L3.3,L3.6
+.coveragerc                                     | NON      | À CRÉER si ce choix est retenu                | L3.3
+LICENSE                                         | NON      | À CRÉER après décision de licence             | L3.6
+CONTRIBUTING.md                                 | NON      | À CRÉER                                       | L3.6
+docs/runbooks/backup_postgresql.md              | NON      | À CRÉER                                       | L4.1
+docs/runbooks/staging.md                        | NON      | À CRÉER                                       | L4.2
+docs/runbooks/release.md                        | NON      | À CRÉER                                       | L4.3
+README.md                                       | OUI      | même chemin                                    | L2.1
+audit_myjobpilot_v2_13dec_23H20.txt             | NON tel quel | Audit/audit_myjobpilot_v2_13dec_23H20.txt | référence
+
+Les 24 chemins de tests sont détaillés individuellement à la section 3 ; tous
+existent. Les noms `test_quotas.py` et `test_views.py` cités sans dossier dans
+L1.4 ne sont pas des chemins complets. Les vrais fichiers sont
+documents/tests/test_quotas.py et documents/tests/test_views.py.
+
+Chemins temporaires cités dans les commandes, hors dépôt :
+- /tmp/myjobpilot_v2_coverage.json : pas d'artefact existant vérifié ; chemin
+  temporaire à créer au moment de la mesure.
+- /tmp/myjobpilot_v2_htmlcov : répertoire de rapport temporaire, à créer.
+- /tmp/myjobpilot-v2-pip-audit : environnement temporaire, à créer.
+- /tmp/myjobpilot-v2-pip-audit.json : rapport temporaire, à créer.
+- /tmp/myjobpilot-v2-gitleaks.json : rapport temporaire, à créer et expurger.
+
+Chemin du plan vérifié : plan_action_myjobpilot_v2_20261213_23h38.txt est
+présent dans la Library, mais absent de l'arbre GitHub main ; c'est un document
+externe au dépôt, pas une erreur de chemin pour un fichier de code.
+
+3. TABLEAU DE VÉRIFICATION DES TESTS CITÉS
+
+Les nombres ci-dessous comptent les définitions de méthode commençant par
+`def test_` dans chaque fichier, sans compter sous-tests, cas générés ni tests
+dupliqués par combinaison. Tous les modules ont été vérifiés dans la branche
+main actuelle.
+
+Module cité                                  | Fichier réel                                        | Existe ? | test_ | Lot(s)
+---------------------------------------------|-----------------------------------------------------|----------|-------|----------------------
+core.tests.test_settings                     | core/tests/test_settings.py                         | OUI      | 2     | L0.1,L0.2,L0.4,L1.1,L1.3,L1.5,L2.1,L2.2,L3.2,L3.3,L3.6,L4.1,L4.2
+core.tests.test_external_apis                | core/tests/test_external_apis.py                    | OUI      | 8     | L0.2,L3.1,L3.2
+comptes.tests.test_models                     | comptes/tests/test_models.py                        | OUI      | 17    | L0.3
+comptes.tests.test_utils                      | comptes/tests/test_utils.py                         | OUI      | 6     | L0.3
+comptes.tests.test_emails                     | comptes/tests/test_emails.py                        | OUI      | 8     | L1.1,L4.2
+comptes.tests.test_views                      | comptes/tests/test_views.py                         | OUI      | 12    | L1.1,L1.5,L1.6,L3.1
+rgpd.tests.test_views                         | rgpd/tests/test_views.py                            | OUI      | 4     | L1.1,L3.1
+entreprises.tests.test_export                 | entreprises/tests/test_export.py                   | OUI      | 11    | L1.2
+admin_dashboard.tests.test_exports            | admin_dashboard/tests/test_exports.py              | OUI      | 5     | L1.2
+documents.tests.test_models                   | documents/tests/test_models.py                     | OUI      | 2     | L1.4
+documents.tests.test_quotas                   | documents/tests/test_quotas.py                     | OUI      | 4     | L1.4
+documents.tests.test_views                    | documents/tests/test_views.py                      | OUI      | 12    | L1.4,L1.5,L1.6,L3.1,L4.2
+entreprises.tests.test_views                  | entreprises/tests/test_views.py                    | OUI      | 27    | L1.6,L1.7,L3.1,L3.5
+admin_dashboard.tests.test_views               | admin_dashboard/tests/test_views.py                | OUI      | 24    | L1.6,L1.7,L3.1,L3.4,L3.5
+entreprises.tests.test_import                 | entreprises/tests/test_import.py                   | OUI      | 9     | L1.7,L3.4
+staff.tests.test_scope_utils                  | staff/tests/test_scope_utils.py                    | OUI      | 16    | L3.1
+staff.tests.test_views                        | staff/tests/test_views.py                           | OUI      | 17    | L3.1,L3.4,L3.5
+entreprises.tests.test_api                    | entreprises/tests/test_api.py                      | OUI      | 5     | L3.1
+admin_dashboard.tests.test_scopes              | admin_dashboard/tests/test_scopes.py               | OUI      | 8     | L3.1
+core.tests.test_dashboard_kpi                 | core/tests/test_dashboard_kpi.py                   | OUI      | 21    | L3.4
+core.tests.test_stats                         | core/tests/test_stats.py                           | OUI      | 7     | L3.4
+entreprises.tests.test_progression_badges_dashboard | entreprises/tests/test_progression_badges_dashboard.py | OUI | 3 | L3.4
+core.tests.test_navigation                    | core/tests/test_navigation.py                     | OUI      | 1     | L3.5
+rgpd.tests.test_purge_rgpd                    | rgpd/tests/test_purge_rgpd.py                      | OUI      | 3     | L4.1
+
+Total vérifié : 24/24 modules, 232 méthodes test_ dans ces modules. Aucun
+module de test explicitement cité par une commande de test n'est introuvable.
+Le plan ne cite toutefois pas certains tests pertinents pour les lacunes
+signalées en section 8, dont comptes.tests.test_purge_journal et
+rgpd.tests.test_models.
+
+4. VÉRIFICATION DES CONSTATS DE L'AUDIT REPRIS DANS LE PLAN
+
+Constat                                         | Référence actuelle                 | Toujours vrai ? | Preuve / remarque                                             | Lot
+------------------------------------------------|------------------------------------|-----------------|---------------------------------------------------------------|------
+Domaine V1 dans les emails                      | comptes/emails.py:11               | OUI             | SITE_URL = "https://myjobpilot.adserv.fr"                    | L1.1
+Expéditeur et administrateur V1 codés en dur     | settings.py:183-189                | OUI             | DEFAULT_FROM_EMAIL contient myjobpilot.adserv.fr ; ADMINS fixe| L1.1,L1.5
+Filtre safe sur help_text                        | _form_field.html:22                | OUI             | `field.help_text|safe`                                        | L1.6
+Formule CSV possible dans l'export entreprises   | entreprises/export.py:25-37        | OUI             | writer.writerow reçoit directement les champs sans préfixage | L1.2
+Formules possibles dans les exports admin        | admin_dashboard/views.py:341-347   | OUI             | writer.writerow(entetes/lignes sans neutralisation           | L1.2
+MIME client enregistré sans validation réelle    | documents/forms.py:70              | OUI             | content_type=fichier.content_type ; pas de détection magique | L1.4
+Document stocké en BinaryField                   | documents/models.py:35             | OUI             | contenu = models.BinaryField("contenu")                       | L1.4
+Fichier limité par taille/quota seulement         | documents/forms.py:30-60,68-70     | OUI             | taille/quota vérifiés ; type MIME non validé                  | L1.4
+DEBUG=True dans l'exemple                         | .env.example:2                    | OUI             | DEBUG=True                                                     | L1.5
+SQLite en base par défaut/exemple                 | .env.example:4 ; settings.py:27-28 | OUI             | DATABASE_URL SQLite si variable absente                        | L1.5,L2.1
+README réduit au titre                            | README.md:1-2                     | OUI             | unique contenu visible : `# MyJobPilot_V2`                    | L2.1
+projet.txt décrit Django 5.0.6                    | projet.txt:27-29                  | OUI             | indique 5.0.6, alors que requirements.txt:1 fixe 5.2.20       | L2.2
+projet.txt référence l'ancien dépôt/domaine        | projet.txt:17-22                  | OUI             | D-ABD/MyJobPilot et myjobpilot.adserv.fr                       | L2.2
+Pas de workflow CI/VPS                            | arbre .github/workflows absent     | OUI             | aucun workflow présent sur main                               | L1.3
+Pas de limite de taille applicative pour CSV      | admin_dashboard/forms.py:116-125 ; entreprises/import_csv.py:64 | OUI | aucune taille max ; import entreprises lit tout le fichier | L1.7
+Cache partagé non configuré                       | myjobpilot/settings.py:1-193       | OUI             | aucune section CACHES observée ; backend final à décider       | L3.4
+points_total peut générer des requêtes répétées   | comptes/models.py:134-141          | OUI             | une agrégation par propriété/utilisateur                       | L3.4
+HSTS/proxy activés en configuration prod          | settings.py:112-123               | OUI             | réglages conditionnels ; leur sécurité dépend du proxy réel   | L1.5
+Moteur LBA utilise une URL fixe et timeout        | core/external_apis.py:11-37        | OUI             | BASE_URL fixe, timeout 8 s ; pas de cible HTTP usager          | L3.1
+Migrations applicatives existent                  | répertoires */migrations/         | OUI             | contenus versionnés ; état DB staging/prod non prouvé         | L4.3
+
+La citation admin_dashboard/views.py:341 est exacte comme début de fonction,
+mais le point d'écriture des cellules est plus précisément à :344 et :347.
+Le rapport de vérification ne relance pas le contrôle Django ni les tests ; les
+preuves sont le contenu du commit courant.
+
+Constats de l'audit qui restent vrais mais ne sont pas transformés en action
+assez précise dans le plan :
+- comptes/models.py:143-160 précise que `clean()` ne s'exécute pas sur un
+  `objects.create()` direct. Ajouter une vérification des chemins d'import et
+  création hors ModelForm ; le plan n'a pas de lot de correction dédié.
+- rgpd/views.py:131-189 et commandes de purge : l'audit demande de vérifier les
+  durées de conservation, la purge réelle et le contenu de la notice. L4.1
+  cite un test de purge mais ne définit pas la vérification des règles/délais.
+- templates/base.html:31-32,311 et templates/partials/_chart_scripts.html:1
+  chargent des bibliothèques via CDN sans SRI observé. Aucun lot ne décide entre
+  SRI versionné et hébergement local.
+- L'app `documents_app_old/` contient des documents hérités ; l'archive est
+  confirmée, mais le plan laisse les chemins d'archives incomplets (section 2).
+
+5. VÉRIFICATION DES COMMANDES DE VÉRIFICATION DU PLAN
+
+Les commandes `python manage.py check` et `python manage.py test` sont
+syntaxiquement disponibles ; manage.py existe. Le fait qu'elles soient
+disponibles ne vaut pas exécution ou résultat. Les commandes ciblées ci-dessous
+ont toutes leurs modules présents à l'exception de l'absence de cible exacte
+L4.3. Les commandes test sont regroupées par lot plutôt que répétées pour
+chaque occurrence identique.
+
+Commande ciblée citée (modules)                    | Modules existent ? | Lot(s)          | Remarque
+---------------------------------------------------|--------------------|-----------------|---------
+test core.tests.test_settings                     | OUI                | L0.1,L0.4,L1.3,L2.1,L2.2,L3.3,L3.6 | 2 méthodes
+test core.tests.test_settings + test_external_apis | OUI               | L0.2,L3.2        | les deux modules existent
+test comptes.tests.test_models + test_utils       | OUI                | L0.3             | les deux modules existent
+test comptes.tests.test_emails + comptes.views + rgpd.views + core.settings | OUI | L1.1 | tous présents
+test entreprises.tests.test_export + admin_dashboard.tests.test_exports | OUI | L1.2 | tous présents
+test documents.tests.test_models + test_quotas + test_views | OUI         | L1.4             | chemins complets sous documents/tests
+test core.settings + comptes.views + documents.views | OUI              | L1.5             | tous présents
+test comptes.views + documents.views + entreprises.views + admin_dashboard.views | OUI | L1.6 | tous présents
+test admin_dashboard.views + entreprises.import + entreprises.views | OUI     | L1.7             | tous présents
+test comptes.views + staff.scope_utils + staff.views + documents.views + entreprises.api/views + rgpd.views + admin_dashboard.scopes/views + core.external_apis | OUI | L3.1 | 10 modules présents
+test core.dashboard_kpi + core.stats + entreprises.import + progression_dashboard + staff.views + admin_dashboard.views | OUI | L3.4 | 6 modules présents
+test entreprises.views + admin_dashboard.views + core.navigation + staff.views | OUI | L3.5 | tous présents
+test core.settings + comptes.emails + documents.views | OUI           | L4.2             | tous présents
+test core.settings + rgpd.test_purge_rgpd | OUI     | L4.1             | tous présents
+L4.3 : « ciblé des apps ayant migrations, modules exacts À CONFIRMER » | NON | L4.3 | aucune commande ciblée exacte à exécuter n'est donnée
+
+Vérifications non test également citées :
+- `coverage ...` : coverage==7.5.4 est dans requirements.txt ; aucune
+  configuration coverage n'est présente à ce jour.
+- `pip-audit` et `gitleaks` : outils externes à installer dans l'environnement
+  temporaire comme prévu ; aucun module Python cible.
+- `ruff check .` et `ruff format --check .` : les commandes sont plausibles,
+  mais Ruff n'est pas dans requirements.txt. Le lot doit préciser l'installation
+  ou le groupe de dépendances et fixer la version avant de demander ces commandes.
+- `python manage.py check --deploy` : commande Django valide, mais la clé
+  donnée (`cle-factice-longue-pour-audit`) est trop courte pour satisfaire le
+  contrôle Django de secret fort (moins de 50 caractères). Cette commande risque
+  donc d'ajouter un avertissement artificiel W009 au rapport. Employer une clé
+  factice longue, aléatoire, non réutilisée et non affichée dans le rapport.
+- `git diff --check` et `rg` de L2.3/L2.4 sont des contrôles statiques, pas des
+  tests applicatifs ; la suite précise qu'il n'y a pas de test métier ciblé.
+- L0.1 exécute la suite entière sous coverage puis une seconde fois avec
+  `python manage.py test`. C'est valide, mais double approximativement le temps
+  de la baseline ; une seule suite sous coverage suffit pour les tests + mesure.
+
+6. VÉRIFICATION DES DÉCISIONS OUVERTES
+
+Décision                                      | Lot        | Impact si non tranchée                 | Proposition par défaut
+----------------------------------------------|------------|-----------------------------------------|----------------------
+Formats de documents autorisés                 | L1.4       | listes blanches/tests impossibles       | convenir d'une liste extension+signature ; démarrer par PDF si c'est conforme au besoin, à faire valider
+Stockage fichiers et usage de UUID              | L1.4       | risque de changer schéma/flux           | garder BinaryField PostgreSQL au premier déploiement ; UUID uniquement pour un nom de téléchargement opaque, si utile
+Extension du nom de téléchargement              | L1.4       | `TypeDocument` est une catégorie, pas une extension | dériver l'extension du fichier validé, jamais de CV/lettre/diplôme
+Taille et nombre max de lignes CSV              | L1.7       | DoS mémoire ou refus d'import légitime   | définir limites après échantillon d'import réel ; garder configuration explicite
+SITE_URL, SUPPORT_EMAIL et ADMINS               | L1.1       | mails V1 ou support incorrect            | utiliser variables d'environnement propres à V2, pas de domaine V1 par défaut
+DATABASE_URL local dans .env.example             | L1.5/L2.1  | risque de lancer SQLite par erreur       | préciser si PostgreSQL est la cible locale ; si oui, documenter DSN factice sans secret
+Hosts, CSRF, proxy, HSTS et domaines             | L1.5       | redirection TLS ou cookies mal réglés    | confirmer domaine V2, topologie proxy, tous sous-domaines avant preload
+Backend de cache partagé                         | L3.4       | caches non partagés entre processus      | confirmer si plusieurs workers/processus ; garder cache local uniquement en dev
+Seuil de coverage                               | L3.3       | seuil arbitraire ou couverture sans gate | le fixer après L0.1, cibler d'abord chemins d'autorisation
+Licence                                         | L3.6       | droits de réutilisation ambigus          | ne pas choisir une licence sans accord du propriétaire
+Version et lieu d'installation de Ruff           | L3.6       | commandes non reproductibles             | pinner version dans groupe dev/pyproject après baseline
+Rétention RGPD / date limite de purge            | à ajouter  | données conservées trop longtemps        | confirmer durées avec propriétaire/responsable ; tester les valeurs et la commande de purge sans données réelles
+SRI CDN ou ressources locales                    | à ajouter  | intégrité des assets externes non garantie | épingler versions et SRI valides, ou héberger les assets localement
+Hébergeur, hôte de staging, secrets, backup      | L4.1-L4.3  | runbooks restent abstraits               | inventorier l'infra réellement choisie ; aucune valeur n'est fournie dans l'audit
+Emplacement/chiffrement/rétention backup         | L4.1       | restauration impossible ou dump exposé   | stockage chiffré, accès restreint, restauration testée
+Commande cible test/migration L4.3               | L4.3       | lot non reproductible                    | proposer un label stable pour les apps migrées puis commande ciblée exacte
+Périmètre et taille des rapports `/tmp`          | L0.1-L0.3  | données inutiles ou alerte secrète copiée | les expurger, conserver résumé dans docs/audits, garder HTML brut hors Git
+
+Décision déjà assez claire : le code stocke les documents dans PostgreSQL via
+BinaryField. Le plan prévoit de conserver ce stockage dans L1.4 et de ne pas
+introduire une migration disque/objet. Il doit néanmoins préciser qu'un UUID de
+nom est un nom d'attachement de téléchargement, car le stockage actuel n'a pas
+de nom de fichier physique.
+
+7. INCOHÉRENCES INTERNES DU PLAN
+
+Incohérence | Lot | Détail | Correction proposée
+------------|-----|--------|--------------------
+SHA de référence périmé | en-tête | le HEAD main actuel est 9d0aac3 ; ea9089f est le commit antérieur avant ajout du rapport d'audit | garder ea9089f comme commit applicatif audité et inscrire aussi le HEAD actuel 9d0aac3 ; indiquer que le diff récent n'ajoute que l'audit
+Horodatage douteux | en-tête | le fichier Library du plan a été créé le 13/12 à 22:49:39 UTC (23:49 Europe/Rome), alors que son en-tête dit 23:38 | préciser « heure de rédaction estimée 23:38 » ou corriger les métadonnées à la prochaine version, sans réécrire silencieusement l'artefact actuel
+L2.2 dépendance du tableau incomplète | L2.2 | le corps dépend de L1.1, L1.5 et L2.1 ; tableau §9 ne liste que L2.1,L1.1 | ajouter L1.5 au tableau
+L3.3 dépendance du tableau incomplète | L3.3 | le corps dit « Phase 2/J2 » ; tableau §9 ne liste que L0.1,L1.3 | ajouter J2 à la colonne « Dépend de »
+L4.2 ne bloque pas sur tous les P0 | L4.2 | staging dépend de L1.3 et L1.5 mais pas de J1 ; d'autres P0 (L1.2,L1.4,L1.6,L1.7) peuvent rester ouverts | ajouter J1 comme prérequis, dans le corps et le tableau
+L4.3 ne bloque pas sur J1 | L4.3 | corps demande corrections P0 validées ; tableau ne liste pas J1 | ajouter J1 au corps/tableau et vérifier que la revue J3 est passée
+Cible de test L4.3 incomplète | L4.3 | cible déclarée « À CONFIRMER selon diff » sans commande test ciblée ; cela contrevient au format du plan | définir un label exact pour les apps concernées et la commande ciblée avant validation du lot
+Commande check --deploy fabrique un avertissement | L0.4 | secret factice court, le test Django peut signaler W009 | fournir un secret factice long/généré uniquement pour ce contrôle, et ne pas l'archiver
+Ruff sans installation/config reproductible | L3.6 | commandes ruff sont prescrites alors que Ruff n'est pas déclaré dans les dépendances ni dans un groupe dev défini | définir le groupe dev et pinner Ruff, puis appeler le binaire dans CI
+TypeDocument confondu avec extension | L1.4 | le plan évoque une extension « issue du type validé » ; `TypeDocument` désigne CV/lettre/diplôme/autre, pas PDF/DOCX | relier l'extension à la liste blanche et aux magic bytes vérifiés
+Priorité des répétitions opérationnelles ambiguë | L4.1-L4.3 | ces lots P1 sont pourtant dits « impératifs/avant production », alors que le plan définit P0 comme bloquant avant déploiement | marquer explicitement J4 comme hard gate de production ; soit garder P1 avec cette exception écrite, soit revoir priorité/dépendances sans faire dépendre un P0 de P1
+Le jalon J3 pourrait rendre les P2 bloquants | J3 | « P2 explicitement terminés ou marqués reportés » est acceptable seulement si le report suffit ; le texte peut être lu comme exigence de fin des P2 avant staging | écrire explicitement « terminés ou différés avec justification ; aucun P2 ne bloque le staging par défaut »
+
+8. LOTS À AJOUTER, FUSIONNER OU SUPPRIMER
+
+Action | Lot | Justification | Proposition
+-------|-----|---------------|------------
+Corriger les références incomplètes | L1.4,L2.3 | test_quotas.py, test_views.py, Architecture.txt, README_old.md et openapi.yaml n'ont pas leur chemin complet dans le champ concerné | utiliser documents/tests/... et documents_app_old/... partout
+Ajouter une tâche sur validation hors formulaire | à ajouter, P1 | comptes/models.py:143-160 précise que clean() n'est pas appelé par objects.create ; l'import et autres créations doivent être couverts | ajouter tests sur les chemins directs ; décider appel full_clean/validation de service dans un lot distinct
+Ajouter un lot de vérification des durées RGPD | à ajouter, P1 | l'audit demande la cohérence durées de conservation/notice/purge, mais le plan ne fait que préserver le test purge dans L4.1 | vérifier paramètres settings, commandes purge et tests RGPD ; n'exécuter aucune purge de vraies données
+Ajouter une décision SRI/CDN | à ajouter, P2 | l'audit note CDN sans SRI observé ; le plan ne prévoit pas de correction ni décision | lot optionnel pour pin SRI ou assets locaux et test statique des ressources externes
+Préciser l'intégration CSV admin | L1.2 | l'export admin est géré par helper dans admin_dashboard/views.py:341, writerows à :344/:347 | explicitement neutraliser aussi chaque export administratif, préserver colonnes/accès
+Réviser la stratégie de validation des imports | L1.7 | l'import entreprises lit le fichier complet (entreprises/import_csv.py:64-70) ; l'import élève est streamé, mais sans limite de taille/ligne | définir taille max avant parsing, nombre max de lignes et comportement partiel, puis tester les deux imports
+Garder/découper séparément les lots CSV | L1.2,L1.7 | exports formule et limites d'import sont deux risques différents, les lots les séparent déjà correctement | ne pas les fusionner ; conserver leurs tests/rollbacks indépendants
+Ne pas supprimer le lot upload | L1.4 | le code utilise BinaryField et ne vérifie pas le vrai format ; le lot traite un risque confirmé | garder le stockage BDD pour le premier passage ; ne pas ajouter de migration de stockage à ce lot
+Rendre optionnel le lot refactor | L3.5 | grand refactor après tests IDOR est pertinent mais n'est pas une condition au déploiement | maintenir P2 et ne le laisser bloquer ni J4 ni une préparation de release
+Compléter le contrôle de dépendances | L3.2 | pip-audit est demandé en CI ; la version ruff ne doit pas être ajoutée dans un commit non testé | mettre à jour chaque dépendance par lot dédié avec scan + tests ciblés/complets
+Ajouter le test API contact/SSRF aux commandes | L3.1 | core.tests.test_external_apis est cité comme à préserver mais omis de la commande ciblée de L3.1 | l'ajouter à la commande ciblée L3.1 (le module existe)
+Améliorer la mesure coverage | L0.1 | l'ensemble sous coverage est relancé ensuite une seconde fois sans coverage | supprimer l'exécution redondante `python manage.py test` ou expliquer la double exécution
+Clarifier le stockage réel et backup docs | L4.1 | base PostgreSQL annoncée, docs stockés en BDD, emplacement de sauvegarde inconnu | conserver le lot ; ne remplir rétention/lieu/commandes qu'après inventaire
+Ne pas ajouter Docker par défaut | aucun | l'audit a constaté l'absence de Docker ; ce n'est pas nécessaire si le déploiement cible reste un service VPS classique | n'ajouter Docker que si le propriétaire choisit une stratégie conteneur
+
+Lots inutiles à supprimer : aucun lot ne paraît inutile au vu de l'état actuel
+du code. Les absences CI, documentation, sécurité CSV/upload, tests IDOR,
+mesures, performance et staging sont toujours présentes. Le seul commit depuis
+ea9089f ajoute le rapport d'audit ; il ne corrige aucun constat applicatif.
+
+9. ORDRE DE PRIORITÉ : TOUJOURS VALIDE ?
+
+L'ordre général P0 -> P1 -> P2 reste pertinent : commencer par établir une
+baseline, sécuriser les données/utilisateurs et rendre les contrôles répétables,
+puis mettre la documentation au propre et enfin profiler/refactoriser. Les
+constats ne prouvent pas à eux seuls une exploitation en cours.
+
+Constat                                              | Sévérité proposée | Lot à créer/modifier | Justification
+-----------------------------------------------------|-------------------|----------------------|--------------
+Pas de CI actuelle                                  | P0                | L1.3                 | échec non détecté avant merge
+CSV formula injection                                | P0                | L1.2                 | champs contrôlés par les utilisateurs réémis tels quels dans CSV entreprise et admin
+Upload : MIME et contenu pas validés                 | P0                | L1.4                 | le serveur fait confiance au content_type du fichier ; BinaryField ne valide pas le contenu
+Secrets/historique Git non mesurés                   | P0 mesure          | L0.3                 | mesure avant décision de rotation/nettoyage
+Import CSV sans borne d'application                  | P1/P0 à arbitrer   | L1.7                 | fichiers lus sans limite explicite ; risque de consommation mémoire
+Validation model clean hors ModelForm               | P1                | nouveau lot          | création directe ne déclenche pas `clean()` automatiquement
+Rétention/purge RGPD à vérifier                      | P1                | nouveau lot          | échéances et purge non mesurées pendant cette vérification
+CDN sans SRI observé                                 | P2                | nouveau lot          | durcissement supply chain côté navigateur ; aucune preuve d'exploitation
+Réglages HSTS incl. subdomains/preload               | P0 configuration  | L1.5                 | ne pas activer sur sous-domaines non préparés ; valider proxy/TLS réel
+
+Le plan ne doit pas conclure automatiquement « prêt production » après les P0.
+La répétition J4 (backup restauré, staging, migrations, smoke tests) doit être
+un hard gate explicite avant toute release, quel que soit l'étiquetage P1/P0.
+
+10. CORRECTIONS À APPORTER AU PLAN
+
+N° | Section | Correction | Raison
+---|---------|------------|-------
+1 | en-tête | Garder ea9089f comme baseline d'audit mais ajouter HEAD vérifié 9d0aac3 ; indiquer que le seul changement ultérieur est le rapport Audit/... | métadonnée main actuelle
+2 | en-tête | Rectifier l'heure 23h38 ou expliquer qu'il s'agit de l'heure de mesure ; la création Library est horodatée à 23h49 Europe/Rome | date/heure de référence non cohérente
+3 | §2, L1.4, L2.3 | Remplacer les basenames par les chemins complets ; référencer l'audit sous Audit/ | commandes/revue reproductibles
+4 | L0.4 | Remplacer la SECRET_KEY courte par une valeur factice longue, générée et non conservée dans le rapport | éviter W009 artificiel
+5 | L1.4 | Décider formats autorisés ; contrôler extension + magic bytes ; ne pas déduire extension de TypeDocument ; spécifier UUID d'attachement | catégorie métier n'est pas format binaire
+6 | L1.5 | Décider si .env.example doit illustrer PostgreSQL local ou documenter le fallback SQLite ; ajouter un critère de done | écart avec environnement local annoncé
+7 | §9 | Ajouter L1.5 à la dépendance de L2.2 et J2 à L3.3 | aligner corps/tableau
+8 | §9/L4.2/L4.3 | Ajouter J1 à L4.2 et L4.3 ; faire de J1 condition d'ouverture des répétitions | tous les P0 doivent être fermés
+9 | L4.3 | Fournir module(s) de test ciblés exacts et commande, plutôt que « selon diff » | chaque lot doit être vérifiable avant exécution
+10 | L3.6 | Ajouter installation et pin de Ruff dans un groupe dev ; exécuter ruff check/format dans CI après baseline | commandes non reproductibles autrement
+11 | L1.2 | Citer lignes writerow 344/347 et imposer protection sur les exports admin concernés | la citation 341 pointe seulement le début de helper
+12 | Nouveau lot P1 | Ajouter test/traitement `clean()` sur création directe hors formulaire | validation business non appelée par create()
+13 | Nouveau lot P1 | Ajouter mesure concrète des durées de conservation et purges RGPD/notice | couverture manquante de l'audit
+14 | Nouveau lot P2 | Décider SRI épinglé ou hébergement local pour les CDN | constat audit non traité
+15 | L3.1 | Ajouter `core.tests.test_external_apis` à la commande ciblée | test mentionné mais omis de la commande réelle
+16 | L4.1-L4.3/J4 | Énoncer explicitement que J4 bloque tout déploiement de production | les sauvegardes/staging n'existent pas encore
+
+Corrections critiques avant validation : 1, 3, 4, 5, 7, 8, 9, 10, 16.
+Corrections importantes mais non bloquantes pour lire le plan : 2, 6, 11-15.
+
+11. VERDICT FINAL
+
+- Plan validable en l'état ? NON. Les lots ne doivent pas être approuvés tous
+  ensemble avant correction des dépendances et critères de vérification.
+- Corrections critiques : 9 points si l'on sépare chaque correction numérotée
+  bloquante ; corrections importantes : 7 points. Le total inclut les deux
+  nouveaux lots requis par les constats de validation indirecte/RGPD et la
+  décision CDN. La liste numérotée de la section 10 les expose séparément.
+- Recommandation : corriger d'abord les incohérences du document et compléter
+  les actions manquantes ; ensuite valider le cadre global puis approuver chaque
+  lot séparément. N'exécuter aucune Phase 0 avant validation explicite.
+- Aucune mesure, suite de tests, modification du dépôt ou exécution du plan n'a
+  eu lieu pendant cette vérification.
+
+12. CE QUE LE PLAN A BIEN FAIT
+
+1. Il sépare mesures de départ, corrections, documentation, durcissement et
+   répétition préproduction ; aucune phase ne prétend qu'un audit statique vaut
+   déploiement réussi.
+2. Il interdit explicitement l'exécution des P0 avant que la Phase 0 soit
+   archivée et revue.
+3. Les 24 modules de tests ciblés cités existent réellement ; ils couvrent
+   emails, réglages, exports, imports, uploads, scopes, API, dashboards et RGPD.
+4. Les tests de non-régression demandés pour les uploads et les rôles sont
+   alignés avec le modèle BinaryField et les helpers de scope du code actuel.
+5. L1.2 vise bien l'export entreprises, et son commentaire repère également
+   l'helper CSV admin ; la correction nécessaire est de pointer jusqu'aux lignes
+   d'écriture et de maintenir ce périmètre dans les tests.
+6. Il choisit de conserver le stockage documentaire actuel pour le lot de
+   sécurité et évite une migration backend non justifiée.
+7. La CI L1.3 est expressément sans déploiement ; l'ancien workflow VPS n'est
+   pas réintroduit par accident.
+8. Le plan demande des rapports secrets expurgés et garde les rapports bruts
+   temporaires hors Git.
+9. Il reporte raisonnablement le refactor des grandes vues jusqu'après les
+   tests IDOR et le laisse P2.
+10. La Phase 4 traite correctement comme livrables opérationnels la restauration
+    réelle de backup, le staging et la répétition des migrations ; il reste à
+    les rendre explicitement bloquants avant production.
+
+================================================================
+PROCHAINE ÉTAPE
+================================================================
+
+1. Corriger le tableau des dépendances, les chemins incomplets, la clé de test
+   de `check --deploy` et la cible de tests L4.3.
+2. Décider formats/UUID/stockage documents, limites CSV, URL email V2, cache,
+   licence, CDN/SRI et paramètres réels de staging/backup.
+3. Ajouter au plan les vérifications manquantes de validation directe `clean()`
+   et de rétention/purge RGPD, puis faire valider le plan corrigé lot par lot.
+
+================================================================
+FIN DU RAPPORT — vérification statique en lecture seule
+================================================================
