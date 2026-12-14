@@ -461,6 +461,25 @@ Rollback : revert de la garde si elle bloque des requêtes valides à cause d'un
 mauvais en-tête, après correction de la configuration proxy ; ne pas retirer
 Nginx sans décision/mesure de remplacement. Conserver les tests de comportement.
 
+L1.8 — Mettre à jour DRF et python-dotenv
+STATUT : À VALIDER
+Priorité : P0
+Dépend de : J0
+Effort : S — environ 30 minutes
+Fichiers touchés : requirements.txt — deux lignes uniquement.
+Tests existants à préserver : les 559 tests de la suite complète.
+Nouveaux tests : aucun test métier ; vérifier l'absence de régression avec
+  la suite complète.
+Vérification : installer les versions depuis requirements.txt, puis lancer
+  pip-audit -r requirements.txt (0 avis attendu), python manage.py check et
+  python manage.py test (559 tests attendus).
+Done : DRF 3.18.2 et python-dotenv 1.2.2 sont épinglés ; pip-audit ne signale
+  aucun avis ; les 559 tests passent ; aucun code applicatif n'est modifié.
+Rollback : revert du commit, puis pip install -r requirements.txt pour
+  réinstaller les versions précédentes.
+Justification : deux avis HIGH à impact réel touchent DRF et l'API ; le rapport
+  indique les versions correctives. Ce changement mineur ne devrait pas
+  introduire de breaking change, à confirmer par la suite complète.
 Sortie de Phase 1 / J1
 Tous les lots P0 validés sont achevés, y compris le test ciblé du proxy
 isolé demandé par L1.7 ; CI check + tests PostgreSQL verte ; emails V2,
@@ -1023,10 +1042,10 @@ opération réelle ; aucune migration destructive par défaut ; J4 bloque releas
 
 Lot   | Priorité | Dépend de                          | Statut
 ------+----------+------------------------------------+-----------
-L0.1  | P0*      | —                                  | VALIDÉ
-L0.2  | P0*      | —                                  | VALIDÉ
-L0.3  | P0*      | —                                  | VALIDÉ
-L0.4  | P0*      | —                                  | VALIDÉ
+L0.1  | P0*      | —                                  | FAIT
+L0.2  | P0*      | —                                  | FAIT
+L0.3  | P0*      | —                                  | FAIT
+L0.4  | P0*      | —                                  | FAIT
 L1.1  | P0       | J0                                 | À VALIDER
 L1.2  | P0       | J0                                 | À VALIDER
 L1.3  | P0       | J0                                 | À VALIDER
@@ -1034,6 +1053,7 @@ L1.4  | P0       | J0, L1.3                           | À VALIDER
 L1.5  | P0       | J0, L0.4, L1.1, L1.3              | À VALIDER
 L1.6  | P0       | J0                                 | À VALIDER
 L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | À VALIDER
+L1.8  | P0       | J0                                 | À VALIDER
 L2.1  | P1       | J1, L1.1, L1.5                     | À VALIDER
 L2.2  | P1       | J1, L2.1, L1.1, L1.5               | À VALIDER
 L2.3  | P1       | L2.2                               | À VALIDER
