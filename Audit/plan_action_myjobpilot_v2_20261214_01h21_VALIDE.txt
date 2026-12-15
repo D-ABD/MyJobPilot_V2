@@ -410,8 +410,8 @@ garder un accès console/SSH de secours. Ne jamais réactiver un secret révoqu�
 L1.6 — Retirer le filtre safe non justifié sur help_text
 STATUT : À VALIDER
 Priorité : P0. Dépend de : J0 GO ; indépendant des autres lots.
-Fichiers touchés : templates/partials/_form_field.html ; tests de rendu dans
-les suites vues concernées.
+Fichiers touchés : templates/partials/_form_field.html ;
+comptes/tests/test_form_help_text.py (tests de rendu dédiés).
 Tests existants à préserver : comptes.tests.test_views ;
 documents.tests.test_views ; entreprises.tests.test_views ;
 admin_dashboard.tests.test_views.
@@ -1053,7 +1053,7 @@ L1.2  | P0       | J0                                 | FAIT
 L1.3  | P0       | J0                                 | FAIT
 L1.4  | P0       | J0, L1.3                           | FAIT
 L1.5  | P0       | J0, L0.4, L1.1, L1.3              | À VALIDER
-L1.6  | P0       | J0                                 | À VALIDER
+L1.6  | P0       | J0                                 | FAIT
 L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | À VALIDER
 L1.8  | P0       | J0                                 | À VALIDER
 L2.1  | P1       | J1, L1.1, L1.5                     | À VALIDER
