@@ -1,11 +1,14 @@
 """Tests des exports CSV et JSON du référentiel, avec isolation par rôle."""
 import csv
 import io
+from datetime import date
+from types import SimpleNamespace
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from comptes.models import Centre, Formation, JournalAction, ScopeSuperviseur, Utilisateur
+from entreprises.export import exporter_entreprises_csv, neutralize_cell
 from entreprises.models import Entreprise, Prospection
 
 
@@ -198,3 +201,36 @@ class ExportEntreprisesTests(TestCase):
     def test_api_entreprises_non_authentifie(self):
         response = self.get_api()
         self.assertEqual(response.status_code, 403)
+
+
+class ExportCsvNeutralisationTests(SimpleTestCase):
+    def test_prefixe_les_formules_et_conserve_les_autres_types(self):
+        for valeur in ("=1+1", "+1", "-texte", "@nom", "\ttexte", "\rtexte", "\ntexte"):
+            with self.subTest(valeur=valeur):
+                self.assertEqual(neutralize_cell(valeur), "'" + valeur)
+        for valeur in ("Élodie", "", 0, -12, 12, None):
+            with self.subTest(valeur=valeur):
+                self.assertEqual(neutralize_cell(valeur), valeur)
+
+    def test_commentaire_hyperlink_ne_devient_pas_une_formule(self):
+        commentaire = '=HYPERLINK("https://example.test","clic")'
+        self.assertEqual(neutralize_cell(commentaire), "'" + commentaire)
+
+    def test_export_conserve_bom_unicode_guillemets_et_colonnes(self):
+        entreprise = SimpleNamespace(
+            nom="=1+1", secteur="+secteur", ville="-ville", code_postal="@75000",
+            site_web="\tsite", contact_nom="\rnom", contact_email="\nemail",
+            contact_telephone='Élodie, "Paris"', date_creation=date(2026, 12, 15),
+            nb_prospections=12,
+        )
+
+        contenu = exporter_entreprises_csv([entreprise])
+
+        self.assertTrue(contenu.startswith("\ufeff"))
+        lignes = list(csv.DictReader(io.StringIO(contenu[1:], newline="")))
+        self.assertEqual(lignes, [{
+            "nom": "'=1+1", "secteur": "'+secteur", "ville": "'-ville",
+            "code_postal": "'@75000", "site_web": "'\tsite", "contact_nom": "'\rnom",
+            "contact_email": "'\nemail", "contact_telephone": 'Élodie, "Paris"',
+            "date_creation": "2026-12-15", "nb_prospections": "12",
+        }])

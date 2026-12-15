@@ -1,9 +1,10 @@
 import csv
 import io
 
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from admin_dashboard.views import _csv_response
 from comptes.models import Centre, Formation, JournalAction, Utilisateur
 from entreprises.models import Entreprise, HistoriqueStatut, Prospection, Statut
 from rgpd.models import DemandeRGPD
@@ -72,3 +73,31 @@ class AdminExportsTests(TestCase):
         self.client.force_login(self.eleve)
         response = self.client.get(reverse("admin_dashboard:export_eleves"))
         self.assertEqual(response.status_code, 403)
+
+    def test_export_neutralise_les_cellules_et_preserve_le_format(self):
+        request = RequestFactory().get("/")
+        request.user = self.admin
+        valeurs = [
+            "=1+1", "+texte", "-texte", "@nom", "\ttexte", "\rtexte", "\ntexte",
+            'Élodie, "Paris"', -12, 42,
+        ]
+
+        response = _csv_response(request, "test", ["colonne"], [valeurs])
+
+        self.assertTrue(response.content.startswith(b"\xef\xbb\xbf"))
+        lignes = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"), newline="")))
+        self.assertEqual(lignes[0], ["colonne"])
+        self.assertEqual(lignes[1], ["'" + valeur for valeur in valeurs[:7]] + [
+            'Élodie, "Paris"', "-12", "42",
+        ])
+
+    def test_export_historique_neutralise_le_commentaire(self):
+        commentaire = '=HYPERLINK("https://example.test","clic")'
+        HistoriqueStatut.objects.filter(prospection=self.prospection).update(commentaire=commentaire)
+
+        lignes = self._csv("admin_dashboard:export_historique", [
+            "eleve_username", "entreprise_nom", "ancien_statut", "nouveau_statut",
+            "date_changement", "auteur_username", "commentaire", "date_associee",
+        ])
+
+        self.assertEqual(lignes[1][6], "'" + commentaire)

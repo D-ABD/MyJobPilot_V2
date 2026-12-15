@@ -36,6 +36,7 @@ from core.stats import (
 )
 from .import_csv import importer_eleves_csv
 from documents.models import Document
+from entreprises.export import neutralize_cell
 from entreprises.forms import ChangementStatutForm, CommentaireForm
 from entreprises.import_csv import importer_entreprises_csv
 from entreprises.models import Commentaire, HistoriqueStatut, Prospection, Relance, Statut, TypeContrat
@@ -341,10 +342,10 @@ def admin_demandes_rgpd_list(request):
 def _csv_response(request, nom, entetes, lignes):
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
-    writer.writerow(entetes)
+    writer.writerow(neutralize_cell(cellule) for cellule in entetes)
     count = 0
     for ligne in lignes:
-        writer.writerow(ligne)
+        writer.writerow(neutralize_cell(cellule) for cellule in ligne)
         count += 1
     response = HttpResponse(
         "\ufeff" + buffer.getvalue(),
