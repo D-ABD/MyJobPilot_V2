@@ -1,4 +1,6 @@
 """Tests des emails transactionnels et de la tolérance aux erreurs SMTP."""
+from datetime import date
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib import admin
@@ -10,6 +12,7 @@ from comptes.admin import UtilisateurAdmin
 from comptes.emails import (
     envoyer_email_accuse_rgpd,
     envoyer_email_refus,
+    envoyer_email_relance,
     envoyer_email_reponse_rgpd,
     envoyer_email_validation,
 )
@@ -17,7 +20,12 @@ from comptes.models import Centre, Utilisateur
 from rgpd.models import DemandeRGPD, StatutDemande, TypeDemande
 
 
-@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://v2.example.test",
+    DEFAULT_FROM_EMAIL="noreply@v2.example.test",
+    SUPPORT_EMAIL="support@v2.example.test",
+)
 class EmailsTransactionnelsTests(TestCase):
     def setUp(self):
         self.centre_paris, _ = Centre.objects.get_or_create(
@@ -54,8 +62,12 @@ class EmailsTransactionnelsTests(TestCase):
         self.assertEqual(mail.outbox[0].subject, "Votre compte MyJobPilot a été validé")
         self.assertEqual(mail.outbox[0].to, [self.eleve.email])
         self.assertIn(self.eleve.username, mail.outbox[0].body)
-        self.assertIn("/comptes/connexion/", mail.outbox[0].alternatives[0][0])
-        self.assertIn("/confidentialite/", mail.outbox[0].alternatives[0][0])
+        html = mail.outbox[0].alternatives[0][0]
+        self.assertEqual(mail.outbox[0].from_email, "noreply@v2.example.test")
+        self.assertIn("https://v2.example.test/comptes/connexion/", html)
+        self.assertIn("https://v2.example.test/confidentialite/", html)
+        self.assertIn("mailto:support@v2.example.test", html)
+        self.assertNotIn("adserv.fr", html)
 
     def test_email_refus_envoye(self):
         envoyer_email_refus(self.eleve, "Le centre indiqué ne correspond pas.")
@@ -151,3 +163,18 @@ class EmailsTransactionnelsTests(TestCase):
         demande.refresh_from_db()
         self.assertEqual(demande.statut, StatutDemande.TRAITEE)
         self.assertTrue(demande.date_traitement)
+
+    def test_email_relance_utilise_les_urls_absolues_v2(self):
+        prospection = SimpleNamespace(
+            eleve=self.eleve,
+            entreprise=SimpleNamespace(nom="Entreprise test", ville="Paris"),
+            date_relance=date(2026, 12, 15),
+        )
+
+        envoyer_email_relance(prospection)
+
+        html = mail.outbox[0].alternatives[0][0]
+        self.assertIn("https://v2.example.test/mes-relances/", html)
+        self.assertIn("https://v2.example.test/confidentialite/", html)
+        self.assertIn("mailto:support@v2.example.test", html)
+        self.assertNotIn("adserv.fr", html)

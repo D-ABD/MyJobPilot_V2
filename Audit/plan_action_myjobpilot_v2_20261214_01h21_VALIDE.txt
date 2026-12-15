@@ -277,7 +277,8 @@ L1.1 — Configurer domaine, expéditeur et contacts email V2
 STATUT : À VALIDER
 Priorité : P0. Dépend de : L0.1 à L0.4 archivés et J0 GO.
 Fichiers touchés : myjobpilot/settings.py ; comptes/emails.py ; .env.example ;
-comptes/tests/test_emails.py ; core/tests/test_settings.py.
+comptes/tests/test_emails.py ; core/tests/test_settings.py ;
+templates/emails/*.html (liens et contact V2).
 Tests existants à préserver : comptes.tests.test_emails ;
 comptes.tests.test_views ; rgpd.tests.test_views ; vérifications de liens déjà
 présentes.
@@ -1046,7 +1047,7 @@ L0.1  | P0*      | —                                  | FAIT
 L0.2  | P0*      | —                                  | FAIT
 L0.3  | P0*      | —                                  | FAIT
 L0.4  | P0*      | —                                  | FAIT
-L1.1  | P0       | J0                                 | À VALIDER
+L1.1  | P0       | J0                                 | FAIT
 L1.2  | P0       | J0                                 | À VALIDER
 L1.3  | P0       | J0                                 | FAIT
 L1.4  | P0       | J0, L1.3                           | À VALIDER

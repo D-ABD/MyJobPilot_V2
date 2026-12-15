@@ -18,6 +18,7 @@ DEBUG = os.getenv("DEBUG", "False").strip().lower() in {"1", "true", "yes", "on"
 # Cette détection couvre `manage.py test`, mais pas pytest qui n'ajoute pas "test" à sys.argv.
 TESTING = "test" in sys.argv
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
+SITE_URL = (os.getenv("SITE_URL") or "http://localhost:8000").rstrip("/")
 
 # CSRF : origines de confiance (Django 4+)
 CSRF_TRUSTED_ORIGINS = [
@@ -173,6 +174,22 @@ REST_FRAMEWORK = {
     ],
 }
 
+def _parse_admins(raw_value):
+    """Parse ADMINS au format « Nom:email,Autre nom:autre@email »."""
+    admins = []
+    for item in raw_value.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        name, separator, email = item.partition(":")
+        if not separator or not name.strip() or not email.strip():
+            raise ImproperlyConfigured(
+                "ADMINS doit contenir des entrées au format Nom:email."
+            )
+        admins.append((name.strip(), email.strip()))
+    return admins
+
+
 # Emails transactionnels (Brevo SMTP)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
@@ -180,12 +197,11 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv(
-    "DEFAULT_FROM_EMAIL", "noreply@myjobpilot.adserv.fr"
-)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or "noreply@example.com"
+SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL") or "support@example.com"
 
 # Alertes email en cas d'erreur 500
-ADMINS = [("ABD", "adserv.fr@gmail.com")]
+ADMINS = _parse_admins(os.getenv("ADMINS") or "")
 MANAGERS = ADMINS
 
 # Durée de session (7 jours)

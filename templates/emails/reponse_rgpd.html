@@ -9,6 +9,7 @@
     <p>Statut : <strong>{{ statut }}</strong>.</p>
     {% if est_refusee %}<p>Motif du refus : {{ motif_refus }}</p>{% endif %}
   </main>
-  <footer><p><a href="{{ lien_confidentialite }}">Politique de confidentialité</a></p><p>© 2026 MyJobPilot</p></footer>
+  <footer><p><a href="{{ lien_confidentialite }}">Politique de confidentialité</a></p><p>© 2026 MyJobPilot</p><p>Contact : <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+  </footer>
 </body>
 </html>

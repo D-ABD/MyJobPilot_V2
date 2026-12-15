@@ -8,9 +8,6 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 
 logger = logging.getLogger("comptes")
-SITE_URL = "https://myjobpilot.adserv.fr"
-
-
 def _envoyer(destinataire, sujet, template, contexte, type_email):
     email = getattr(destinataire, "email", "")
     if not email or not email.strip():
@@ -19,7 +16,8 @@ def _envoyer(destinataire, sujet, template, contexte, type_email):
 
     html_message = render_to_string(template, {
         **contexte,
-        "lien_confidentialite": f"{SITE_URL}/confidentialite/",
+        "lien_confidentialite": f"{settings.SITE_URL}/confidentialite/",
+        "support_email": settings.SUPPORT_EMAIL,
     })
     resultat = send_mail(
         sujet,
@@ -43,7 +41,7 @@ def envoyer_email_validation(user):
         {
             "nom": nom,
             "username": user.username,
-            "lien_connexion": f"{SITE_URL}/comptes/connexion/",
+            "lien_connexion": f"{settings.SITE_URL}/comptes/connexion/",
         },
         "validation de compte",
     )
@@ -103,7 +101,7 @@ def envoyer_email_relance(prospection):
             "nom": prospection.eleve.first_name or prospection.eleve.username,
             "entreprise": entreprise,
             "date_relance": prospection.date_relance,
-            "lien_relances": f"{SITE_URL}/mes-relances/",
+            "lien_relances": f"{settings.SITE_URL}/mes-relances/",
         },
         "relance de prospection",
     )
