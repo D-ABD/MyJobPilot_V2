@@ -1,3 +1,6 @@
+ARCHIVE V1 — référence historique seulement — ne pas utiliser pour V2
+Date/version : Version 0.9 ; date : À CONFIRMER — non fourni à l'audit
+
 # API et routes MyJobPilot
 
 Version 0.9 — application Django rendue côté serveur, avec une API JSON en lecture seule pour préparer une éventuelle intégration progressive. Aucun frontend React n'est inclus.

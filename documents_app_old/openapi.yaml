@@ -1,3 +1,6 @@
+# ARCHIVE V1 — référence historique seulement — ne pas utiliser pour V2
+# Date/version : Version 0.9.0 ; date : À CONFIRMER — non fourni à l'audit
+
 openapi: 3.0.3
 info:
   title: MyJobPilot JSON API

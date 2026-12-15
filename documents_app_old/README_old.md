@@ -1,3 +1,6 @@
+ARCHIVE V1 — référence historique seulement — ne pas utiliser pour V2
+Date/version : À CONFIRMER — non fourni à l'audit
+
 # MyJobPilot — Lots 1 à 4
 
 Application Django de prospection d'alternance. Le Lot 1 met en place la configuration, les comptes, l'inscription et la validation administrative. Le Lot 2 ajoute les entreprises, l'historique des statuts, les filtres et le dashboard élève.

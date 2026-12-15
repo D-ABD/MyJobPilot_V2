@@ -1,3 +1,6 @@
+ARCHIVE V1 — référence historique seulement — ne pas utiliser pour V2
+Date/version : 11/11/2026, tag v0.23.9-lot23g, commit 64417b6
+
 MyJobPilot — Architecture et référence technique
 État documenté : commit 64417b6e9854fbfa55cb5bc997a7b2121b865c4b (Lot 23g — Sidebar collapse + Tâches dashboard), tag v0.23.9-lot23g, daté du 11 novembre 2026.
 Tests : 559 tests exécutés et verts pour le Lot 23g.
