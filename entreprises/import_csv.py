@@ -67,7 +67,7 @@ def importer_entreprises_csv(fichier, auteur) -> dict:
     else:
         contenu = contenu.lstrip("\ufeff")
 
-    lecteur = csv.DictReader(io.StringIO(contenu, newline=""))
+    lecteur = csv.DictReader(io.StringIO(contenu, newline=""), strict=True)
     en_tetes = [entete.strip().lower() if entete else "" for entete in (lecteur.fieldnames or [])]
     if "nom" not in en_tetes:
         rapport = {

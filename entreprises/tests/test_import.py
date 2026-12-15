@@ -157,3 +157,36 @@ class ImportEntreprisesTests(TestCase):
         ])
         self.assertEqual(lignes[1][0], "ACME Corp")
         self.assertEqual(lignes[2][0], "Super Corp")
+
+    def test_import_sous_limite(self):
+        fichier = self.csv_file([["Import sous limite", "", "", "", "", "", ""]])
+        rapport = self.rapport(self.import_post(fichier))
+        self.assertEqual(rapport["crees"], 1)
+
+    def test_import_longueur_excessive(self):
+        self.client.force_login(self.admin)
+        fichier = self.csv_file([["Import refusé", "", "", "", "", "", ""]])
+        response = self.client.post(
+            reverse("admin_dashboard:import_entreprises"), {"fichier": fichier},
+            CONTENT_LENGTH=str(10 * 1024 * 1024 + 1),
+        )
+        self.assertEqual(response.status_code, 413)
+        self.assertFalse(Entreprise.objects.exists())
+
+    def test_import_csv_malforme_sans_creation_partielle(self):
+        fichier = SimpleUploadedFile(
+            "entreprises.csv", b'nom\nEntreprise temporaire\n"champ non termine',
+            content_type="text/csv",
+        )
+        response = self.import_post(fichier)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["erreur_fichier"])
+        self.assertFalse(Entreprise.objects.exists())
+        self.assertFalse(JournalAction.objects.filter(action=JournalAction.Action.IMPORT_CSV).exists())
+
+    def test_import_encodage_invalide(self):
+        fichier = SimpleUploadedFile("entreprises.csv", b"nom\n\xff", content_type="text/csv")
+        response = self.import_post(fichier)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["erreur_fichier"])
+        self.assertFalse(Entreprise.objects.exists())

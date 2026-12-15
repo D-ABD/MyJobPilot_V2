@@ -16,7 +16,7 @@ COLONNES_REQUISES = ("username", "email", "first_name", "last_name", "centre", "
 
 def importer_eleves_csv(fichier):
     texte = io.TextIOWrapper(fichier, encoding="utf-8-sig", newline="")
-    lecteur = csv.DictReader(texte)
+    lecteur = csv.DictReader(texte, strict=True)
     if not lecteur.fieldnames or any(col not in lecteur.fieldnames for col in COLONNES_REQUISES):
         return {"total": 0, "crees": 0, "rejetes": 0,
                 "erreurs": [{"ligne": 1, "message": "En-tête CSV invalide. Colonnes requises : " + ", ".join(COLONNES_REQUISES)}]}

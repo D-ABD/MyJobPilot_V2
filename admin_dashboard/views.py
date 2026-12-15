@@ -835,7 +835,19 @@ def admin_import_eleves_csv(request):
     form = ImportElevesCSVForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         fichier = form.cleaned_data["fichier"]
-        rapport = importer_eleves_csv(fichier)
+        try:
+            with transaction.atomic():
+                rapport = importer_eleves_csv(fichier)
+        except (UnicodeDecodeError, csv.Error):
+            form.add_error("fichier", "Le fichier n'est pas un CSV UTF-8 lisible.")
+            return render(request, "admin_dashboard/import_eleves.html", {
+                "form": form,
+                "rapport": None,
+                "breadcrumb_items": [
+                    ("Accueil", "/"), ("Dashboard admin", "/admin-dashboard/"),
+                    ("Import CSV élèves", ""),
+                ],
+            })
         log_action(
             JournalAction.Action.IMPORT_CSV,
             utilisateur=request.user,
@@ -875,7 +887,8 @@ def admin_import_entreprises_csv(request):
                 erreur_fichier = "Le fichier transmis est un PDF, pas un CSV."
             else:
                 try:
-                    rapport = importer_entreprises_csv(fichier, request.user)
+                    with transaction.atomic():
+                        rapport = importer_entreprises_csv(fichier, request.user)
                 except (UnicodeDecodeError, csv.Error):
                     erreur_fichier = "Le fichier n'est pas un CSV UTF-8 lisible."
 

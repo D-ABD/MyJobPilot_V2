@@ -286,3 +286,58 @@ class AdminDashboardViewsTests(TestCase):
             action=JournalAction.Action.COMMENTAIRE_CREE,
             details__prospection_id=prospection.pk,
         ).exists())
+
+    def test_imports_refusent_longueur_excessive_avant_csrf(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        for route in ("admin_dashboard:import_eleves", "admin_dashboard:import_entreprises"):
+            with self.subTest(route=route):
+                response = client.post(reverse(route), data=b"corps",
+                                       content_type="application/octet-stream",
+                                       CONTENT_LENGTH=str(10 * 1024 * 1024 + 1))
+                self.assertEqual(response.status_code, 413)
+
+    def test_garde_import_ne_lit_pas_le_corps(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from django.test import RequestFactory
+        from admin_dashboard.middleware import ImportCSVContentLengthMiddleware
+
+        middleware = ImportCSVContentLengthMiddleware(lambda request: None)
+        for longueur, statut in (
+            (str(10 * 1024 * 1024 + 1), 413),
+            (str(10 * 1024 * 1024), None), ("123", None),
+            (None, None), ("invalide", None),
+        ):
+            with self.subTest(longueur=longueur):
+                request = RequestFactory().post("/", data=b"", content_type="application/octet-stream")
+                request.resolver_match = SimpleNamespace(view_name="admin_dashboard:import_eleves")
+                if longueur is None:
+                    request.META.pop("CONTENT_LENGTH", None)
+                else:
+                    request.META["CONTENT_LENGTH"] = longueur
+                request.read = Mock(side_effect=AssertionError("Lecture prématurée"))
+                response = middleware.process_view(request, None, (), {})
+                self.assertEqual(response.status_code if response else None, statut)
+                request.read.assert_not_called()
+
+    def test_import_eleves_csv_malforme_sans_creation_partielle(self):
+        response = self._importer(
+            "username,email,first_name,last_name,centre,formation\n"
+            "import_rollback,rollback@example.com,A,B,Centre Paris,BTS Test\n"
+            '"champ non terminé'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_valid())
+        self.assertFalse(Utilisateur.objects.filter(username="import_rollback").exists())
+        self.assertFalse(JournalAction.objects.filter(action=JournalAction.Action.IMPORT_CSV).exists())
+
+    def test_import_eleves_encodage_invalide(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_login(self.admin)
+        fichier = SimpleUploadedFile("eleves.csv", b"username,email,first_name,last_name,centre,formation\n\xff")
+        response = self.client.post(reverse("admin_dashboard:import_eleves"), {"fichier": fichier})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_valid())

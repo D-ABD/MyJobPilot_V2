@@ -1054,7 +1054,7 @@ L1.3  | P0       | J0                                 | FAIT
 L1.4  | P0       | J0, L1.3                           | FAIT
 L1.5  | P0       | J0, L0.4, L1.1, L1.3              | FAIT
 L1.6  | P0       | J0                                 | FAIT
-L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | À VALIDER
+L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | FAIT
 L1.8  | P0       | J0                                 | À VALIDER
 L2.1  | P1       | J1, L1.1, L1.5                     | À VALIDER
 L2.2  | P1       | J1, L2.1, L1.1, L1.5               | À VALIDER
