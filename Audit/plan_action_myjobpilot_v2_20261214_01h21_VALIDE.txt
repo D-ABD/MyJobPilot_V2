@@ -462,7 +462,7 @@ mauvais en-tête, après correction de la configuration proxy ; ne pas retirer
 Nginx sans décision/mesure de remplacement. Conserver les tests de comportement.
 
 L1.8 — Mettre à jour DRF et python-dotenv
-STATUT : VALIDÉ
+STATUT :  FAIT
 Priorité : P0
 Dépend de : J0
 Effort : S — environ 30 minutes
