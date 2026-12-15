@@ -5,6 +5,7 @@ from django.test import TestCase
 from comptes.models import Centre, Formation, Utilisateur
 from documents.forms import DocumentUploadForm
 from documents.models import Document
+from documents.tests.fixtures import PDF_MINIMAL
 
 
 class DocumentQuotaTests(TestCase):
@@ -29,7 +30,7 @@ class DocumentQuotaTests(TestCase):
     def form(self, taille):
         fichier = SimpleUploadedFile(
             "document.pdf",
-            b"x" * taille,
+            PDF_MINIMAL[:-6] + b" " * (taille - len(PDF_MINIMAL)) + PDF_MINIMAL[-6:],
             content_type="application/pdf",
         )
         return DocumentUploadForm(
@@ -53,10 +54,10 @@ class DocumentQuotaTests(TestCase):
             eleve=self.eleve,
             nom="Déjà présent",
             contenu=b"x",
-            taille=quota - 10,
+            taille=quota - len(PDF_MINIMAL) + 1,
             content_type="application/octet-stream",
         )
-        form = self.form(11)
+        form = self.form(len(PDF_MINIMAL))
         self.assertFalse(form.is_valid())
         self.assertIn("Quota dépassé", str(form.errors))
         self.assertIn("reste", str(form.errors))
@@ -67,8 +68,8 @@ class DocumentQuotaTests(TestCase):
             eleve=self.eleve,
             nom="Déjà présent",
             contenu=b"x",
-            taille=quota - 10,
+            taille=quota - len(PDF_MINIMAL),
             content_type="application/octet-stream",
         )
-        form = self.form(10)
+        form = self.form(len(PDF_MINIMAL))
         self.assertTrue(form.is_valid(), form.errors)

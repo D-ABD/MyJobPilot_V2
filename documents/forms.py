@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Sum
 
 from .models import Document, TypeDocument
+from .validation import MIME_BY_EXTENSION, sanitize_filename, validate_upload
 
 
 MO_OCTETS = 1024 * 1024
@@ -15,7 +16,12 @@ def _mo(octets):
 
 
 class DocumentUploadForm(forms.Form):
-    nom = forms.CharField(label="Nom du document", max_length=200)
+    nom = forms.CharField(
+        label="Nom du document",
+        max_length=200,
+        required=False,
+        help_text="Sans nom, le nom du fichier sera utilisé.",
+    )
     type = forms.ChoiceField(
         label="Type de document",
         choices=TypeDocument.choices,
@@ -27,12 +33,22 @@ class DocumentUploadForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.eleve = eleve
 
+    def clean_nom(self):
+        nom = self.cleaned_data["nom"]
+        if not nom:
+            return ""
+        nom = sanitize_filename(nom)
+        if len(nom) > 200:
+            raise ValidationError("Le nom du document est trop long.")
+        return nom
+
     def clean_contenu(self):
         fichier = self.cleaned_data["contenu"]
         if fichier.size > settings.DOCUMENT_MAX_SIZE_BYTES:
             raise ValidationError(
                 "Le fichier dépasse la taille maximale autorisée de 5 Mo."
             )
+        self.document_extension = validate_upload(fichier)
         return fichier
 
     def clean(self):
@@ -63,11 +79,11 @@ class DocumentUploadForm(forms.Form):
         contenu = fichier.read()
         document = Document(
             eleve=self.eleve,
-            nom=self.cleaned_data["nom"],
+            nom=self.cleaned_data["nom"] or sanitize_filename(fichier.name)[:200],
             type=self.cleaned_data["type"],
             contenu=contenu,
             taille=len(contenu),
-            content_type=fichier.content_type or "application/octet-stream",
+            content_type=MIME_BY_EXTENSION[self.document_extension],
         )
         if commit:
             document.save()

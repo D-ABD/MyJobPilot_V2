@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import content_disposition_header
 
 from comptes.models import JournalAction, Utilisateur
 from comptes.scope_utils import superviser_eleve
@@ -15,6 +16,7 @@ from comptes.utils import log_action
 
 from .forms import DocumentUploadForm, MO_OCTETS
 from .models import Document
+from .validation import MIME_BY_EXTENSION, download_filename
 
 
 def _autoriser_document(request, document):
@@ -106,12 +108,20 @@ def document_download(request, pk):
         details={"document_id": document.pk, "nom": document.nom},
         request=request,
     )
-    return FileResponse(
+    nom_fichier = download_filename(document.nom, document.content_type, document.pk)
+    type_contenu = (
+        document.content_type
+        if document.content_type in MIME_BY_EXTENSION.values()
+        else "application/octet-stream"
+    )
+    response = FileResponse(
         BytesIO(document.contenu),
         as_attachment=True,
-        filename=document.nom,
-        content_type=document.content_type,
+        filename=nom_fichier,
+        content_type=type_contenu,
     )
+    response["Content-Disposition"] = content_disposition_header(True, nom_fichier)
+    return response
 
 
 @login_required

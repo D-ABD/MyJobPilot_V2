@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from comptes.models import Centre, Formation, JournalAction, ScopeSuperviseur, Utilisateur
 from documents.models import Document
+from documents.tests.fixtures import PDF_MINIMAL
 
 
 class DocumentViewsTests(TestCase):
@@ -86,14 +87,14 @@ class DocumentViewsTests(TestCase):
                 "type": "cv",
                 "contenu": SimpleUploadedFile(
                     "cv.pdf",
-                    b"%PDF-content",
+                    PDF_MINIMAL,
                     content_type="application/pdf",
                 ),
             },
         )
         self.assertEqual(response.status_code, 302)
         document = Document.objects.get(eleve=self.eleve, nom="CV Abd")
-        self.assertEqual(document.contenu, b"%PDF-content")
+        self.assertEqual(document.contenu, PDF_MINIMAL)
         self.assertTrue(
             JournalAction.objects.filter(
                 action=JournalAction.Action.DOCUMENT_UPLOAD,
@@ -205,3 +206,49 @@ class DocumentViewsTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["documents"]), [document])
+
+    def test_noms_identiques_ont_des_telechargements_distincts(self):
+        self.client.force_login(self.eleve)
+        for _ in range(2):
+            response = self.client.post(reverse("documents:upload"), {
+                "nom": "CV.pdf",
+                "type": "cv",
+                "contenu": SimpleUploadedFile("CV.pdf", PDF_MINIMAL),
+            })
+            self.assertEqual(response.status_code, 302)
+        documents = list(Document.objects.filter(eleve=self.eleve).order_by("pk"))
+        headers = [
+            self.client.get(reverse("documents:download", args=[document.pk]))["Content-Disposition"]
+            for document in documents
+        ]
+        self.assertEqual(len(headers), 2)
+        self.assertNotEqual(headers[0], headers[1])
+
+    def test_nom_de_telechargement_assaini_sans_injection_entete(self):
+        self.client.force_login(self.eleve)
+        response = self.client.post(reverse("documents:upload"), {
+            "nom": 'CV"<script>.pdf',
+            "type": "cv",
+            "contenu": SimpleUploadedFile("CV.pdf", PDF_MINIMAL),
+        })
+        self.assertEqual(response.status_code, 302)
+        document = Document.objects.get(eleve=self.eleve)
+        response = self.client.get(reverse("documents:download", args=[document.pk]))
+        header = response["Content-Disposition"]
+        self.assertTrue(header.startswith("attachment;"))
+        self.assertNotIn("<script>", header)
+        self.assertNotIn("\r", header)
+        self.assertNotIn("\n", header)
+
+    def test_nom_de_chemin_refuse(self):
+        self.client.force_login(self.eleve)
+        for nom in ("../../etc/passwd", ".cache", r"dir\CV.pdf"):
+            with self.subTest(nom=nom):
+                response = self.client.post(reverse("documents:upload"), {
+                    "nom": nom,
+                    "type": "cv",
+                    "contenu": SimpleUploadedFile("CV.pdf", PDF_MINIMAL),
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("nom", response.context["form"].errors)
+        self.assertFalse(Document.objects.filter(eleve=self.eleve).exists())

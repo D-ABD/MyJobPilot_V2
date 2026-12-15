@@ -340,10 +340,10 @@ GitHub Actions.
 L1.4 — Durcir les téléversements de documents sans changer le stockage
 STATUT : À VALIDER
 Priorité : P0. Dépend de : J0 GO et L1.3 pour lancer les nouveaux tests en CI.
-Fichiers touchés : documents/forms.py ; documents/views.py si requis ;
-documents/models.py seulement si changement de schéma indispensable et validé ;
-documents/tests/test_models.py ; documents/tests/test_quotas.py ;
-documents/tests/test_views.py.
+Fichiers touchés : documents/forms.py ; documents/views.py ;
+documents/validation.py ; documents/tests/test_quotas.py ;
+documents/tests/test_views.py ; documents/tests/test_upload_validation.py ;
+documents/tests/fixtures.py. Aucun changement de schéma.
 Point de conception : Document.contenu est un BinaryField. Conserver le stockage
 en base et le modèle tant qu'aucune migration séparée n'est approuvée. Le champ
 TypeDocument (CV/lettre/diplôme/autre) est une catégorie métier et ne définit
@@ -356,9 +356,10 @@ MIME client seul non fiable.
 Nom : conserver l'original après assainissement, avec préfixe UUID et limite de
 100 caractères ; rejeter tout nom contenant /, \ ou .. et tout nom commençant
 par un point. Échapper l'en-tête Content-Disposition avec
-django.utils.http.content_disposition_header(). Le comportement d'affichage
-du nom d'origine et le nom de téléchargement doivent rester cohérents et
-documentés.
+django.utils.http.content_disposition_header(). Le nom affiché reste celui
+saisi, ou celui du fichier si le champ est vide. Le téléchargement reçoit un
+préfixe UUID stable dérivé de l'identifiant du document et une extension issue
+du format vérifié. Le nom complet est limité à 100 caractères.
 Tests existants à préserver : documents.tests.test_models ;
 documents.tests.test_quotas ; documents.tests.test_views.
 Nouveaux tests : extensions/formats autorisés et refusés ; signature/magic bytes
@@ -1050,7 +1051,7 @@ L0.4  | P0*      | —                                  | FAIT
 L1.1  | P0       | J0                                 | FAIT
 L1.2  | P0       | J0                                 | FAIT
 L1.3  | P0       | J0                                 | FAIT
-L1.4  | P0       | J0, L1.3                           | À VALIDER
+L1.4  | P0       | J0, L1.3                           | FAIT
 L1.5  | P0       | J0, L0.4, L1.1, L1.3              | À VALIDER
 L1.6  | P0       | J0                                 | À VALIDER
 L1.7  | P0       | J0, L1.3 ; ingress isolé avant J1  | À VALIDER
