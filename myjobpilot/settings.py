@@ -14,16 +14,26 @@ SECRET_KEY = os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
     raise ImproperlyConfigured("La variable SECRET_KEY doit être définie dans .env ou dans l'environnement.")
 
-DEBUG = os.getenv("DEBUG", "False").strip().lower() in {"1", "true", "yes", "on"}
+def _env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_list(name, default=""):
+    return [value.strip() for value in os.getenv(name, default).split(",") if value.strip()]
+
+
+DEBUG = _env_bool("DEBUG")
 # Cette détection couvre `manage.py test`, mais pas pytest qui n'ajoute pas "test" à sys.argv.
 TESTING = "test" in sys.argv
-ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
+ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 SITE_URL = (os.getenv("SITE_URL") or "http://localhost:8000").rstrip("/")
 
-# CSRF : origines de confiance (Django 4+)
-CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}" for host in ALLOWED_HOSTS if host not in ("localhost", "127.0.0.1")
-]
+# Les origines explicites incluent le schéma HTTPS et, si nécessaire, le port.
+_default_csrf_origins = ",".join(
+    f"https://{host}" for host in ALLOWED_HOSTS
+    if host not in ("localhost", "127.0.0.1", "*")
+)
+CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS", _default_csrf_origins)
 
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
 DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
@@ -110,41 +120,55 @@ LOGIN_URL = "comptes:connexion"
 LOGIN_REDIRECT_URL = "comptes:redirection_apres_login"
 LOGOUT_REDIRECT_URL = "comptes:connexion"
 
-# Configuration de production (si DEBUG=False)
+# Les tests et le développement local restent utilisables en HTTP.
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+SECURE_SSL_REDIRECT = False
+SECURE_HSTS_SECONDS = 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+SECURE_PROXY_SSL_HEADER = None
+
 if not DEBUG and not TESTING:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31_536_000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "31536000"))
+    # Activer ces options seulement après validation TLS de tous les sous-domaines.
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS")
+    SECURE_HSTS_PRELOAD = _env_bool("SECURE_HSTS_PRELOAD")
+    if SECURE_HSTS_PRELOAD and (
+        not SECURE_HSTS_INCLUDE_SUBDOMAINS or SECURE_HSTS_SECONDS < 31536000
+    ):
+        raise ImproperlyConfigured("HSTS preload exige includeSubDomains et au moins un an.")
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # Activer uniquement si le proxy de confiance remplace l'en-tête fourni par le client.
+    if _env_bool("TRUST_PROXY_SSL_HEADER"):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_REFERRER_POLICY = "same-origin"
 
-# Logging
-LOG_DIR = BASE_DIR / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-
+# Les journaux vont sur la sortie standard d'erreur par défaut.
+# LOG_FILE est facultatif. Son répertoire doit déjà exister et être inscriptible.
 _LOG_FORMATTERS = {
     "standard": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
 }
 _LOG_HANDLERS = {
-    "console": {
-        "class": "logging.StreamHandler",
-        "formatter": "standard",
-    },
+    "console": {"class": "logging.StreamHandler", "formatter": "standard"},
 }
-_LOG_HANDLERS["file"] = {
+_LOG_FILE = (os.getenv("LOG_FILE") or "").strip()
+if _LOG_FILE:
+    _LOG_HANDLERS["file"] = {
         "class": "logging.handlers.RotatingFileHandler",
-        "filename": str(LOG_DIR / "app.log"),
-        "maxBytes": 5 * 1024 * 1024,
-        "backupCount": 3,
+        "filename": _LOG_FILE,
+        "maxBytes": int(os.getenv("LOG_MAX_BYTES", str(5 * 1024 * 1024))),
+        "backupCount": int(os.getenv("LOG_BACKUP_COUNT", "3")),
         "formatter": "standard",
         "encoding": "utf-8",
     }
-
-_ACTIVE_HANDLERS = ["console", "file"] if DEBUG else ["console"]
+_ACTIVE_HANDLERS = list(_LOG_HANDLERS)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -157,7 +181,7 @@ LOGGING = {
             "propagate": False,
         },
         "comptes": {
-            "handlers": ["console", "file"],
+            "handlers": _ACTIVE_HANDLERS,
             "level": "INFO",
             "propagate": False,
         },
