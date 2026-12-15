@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:18.1
+        env:
+          POSTGRES_DB: myjobpilot_ci
+          POSTGRES_USER: myjobpilot_ci
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U myjobpilot_ci -d myjobpilot_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SECRET_KEY: "ci-only-fake-secret-key-not-used-outside-tests-2026-MyJobPilot-V2"
+      DEBUG: "False"
+      DATABASE_URL: postgresql://myjobpilot_ci:ci-only-password@localhost:5432/myjobpilot_ci
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: Run test suite
+        run: python manage.py test

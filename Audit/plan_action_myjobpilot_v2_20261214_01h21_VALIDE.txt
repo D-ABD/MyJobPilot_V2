@@ -1048,7 +1048,7 @@ L0.3  | P0*      | —                                  | FAIT
 L0.4  | P0*      | —                                  | FAIT
 L1.1  | P0       | J0                                 | À VALIDER
 L1.2  | P0       | J0                                 | À VALIDER
-L1.3  | P0       | J0                                 | À VALIDER
+L1.3  | P0       | J0                                 | FAIT
 L1.4  | P0       | J0, L1.3                           | À VALIDER
 L1.5  | P0       | J0, L0.4, L1.1, L1.3              | À VALIDER
 L1.6  | P0       | J0                                 | À VALIDER
