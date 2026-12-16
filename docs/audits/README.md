@@ -18,3 +18,18 @@ de réexamen. Aucun avis n’est ignoré automatiquement.
 
 Les mesures historiques et les règles de confidentialité se trouvent dans
 [Audit/README.MD](../../Audit/README.MD).
+
+## Couverture en CI
+
+La configuration `.coveragerc` mesure les huit applications du projet et
+exclut les migrations, les tests et les fichiers `__init__.py`. La CI lance
+la suite avec coverage puis `coverage report`, qui échoue sous 88 %.
+
+L0.1 annonçait 95 % sur 8 508 instructions, en incluant les tests et les
+migrations. La somme des lignes du rapport historique donne environ 90,32 %
+sur 3 927 instructions après les exclusions ci-dessus. Le total des lignes
+non couvertes du rapport historique (380) diffère de son total annoncé (397).
+Cette estimation sert de point de départ, avec une marge de deux points
+environ. La première exécution CI mesurera la référence actuelle avec cette
+configuration. Réexaminer le seuil après cette mesure et augmenter la
+couverture des chemins sensibles avant de le relever.

@@ -1,0 +1,21 @@
+[run]
+source =
+    admin_dashboard
+    comptes
+    core
+    documents
+    entreprises
+    rgpd
+    staff
+    myjobpilot
+omit =
+    */migrations/*
+    */tests/*
+    */test_*.py
+    */tests.py
+    */__init__.py
+
+[report]
+show_missing = True
+precision = 2
+fail_under = 88

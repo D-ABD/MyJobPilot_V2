@@ -62,5 +62,7 @@ jobs:
         run: '"$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --strict -r requirements.txt'
       - name: Django system check
         run: python manage.py check
-      - name: Run test suite
-        run: python manage.py test
+      - name: Run test suite with coverage
+        run: python -m coverage run manage.py test
+      - name: Check coverage threshold
+        run: python -m coverage report
