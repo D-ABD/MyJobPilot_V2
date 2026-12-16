@@ -842,6 +842,10 @@ serveur sauvegardé.
 Rollback : pas d'écriture production ; supprimer seulement base synthétique et
 rapports temporaires ; conserver intacte la source de sauvegarde.
 
+Suivi L4.1 — procédure documentaire rédigée. L’exercice de restauration et
+l’accès hors serveur restent à vérifier par l’exploitant. J4 reste bloqué
+jusqu’à preuve d’une restauration isolée réussie et validation des accès.
+
 L4.2 — Installer et valider un staging V2 manuel
 STATUT : À VALIDER
 Priorité : P1 — hard gate production via J4. Dépend de : J1, J2, L1.3, L1.5,
@@ -1069,7 +1073,7 @@ L3.6  | P2       | L0.1, L1.3                         | À VALIDER
 L3.7  | P1       | J1, J2, L1.3                       | FAIT
 L3.8  | P1       | J1, J2, L1.3                       | FAIT
 L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
-L4.1  | P1       | J1, L1.5                           | À VALIDER
+L4.1  | P1       | J1, L1.5                           | FAIT
 L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | À VALIDER
 L4.3  | P1       | J1, J3, L4.1, L4.2                 | À VALIDER
 

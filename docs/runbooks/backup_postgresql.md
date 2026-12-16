@@ -1,0 +1,212 @@
+# Sauvegarde et restauration PostgreSQL
+
+## Portée et état
+
+Procédure proposée pour MyJobPilot V2. Le code lit `DATABASE_URL` dans
+`myjobpilot/settings.py`. PostgreSQL 18.1 est la version de référence locale
+et CI. Confirmer la version du serveur et utiliser des outils PostgreSQL
+compatibles, idéalement de la même version majeure.
+
+Le présent document décrit un exercice sur des données synthétiques.
+Aucune sauvegarde, restauration ni vérification d’infrastructure n’a été
+exécutée lors de sa rédaction. Le jalon J4 reste bloqué tant que la
+restauration réelle en environnement isolé et les autres contrôles requis
+n’ont pas été validés par le propriétaire.
+
+## Décisions et accès
+
+- Responsable de la sauvegarde et suppléant
+  À CONFIRMER — non fourni. Le responsable de traitement valide la durée de
+  conservation et les accès avec l’exploitant.
+- Fréquence proposée, à valider avant activation
+  Une sauvegarde logique quotidienne. Le risque de perte peut atteindre
+  l’intervalle entre deux sauvegardes réussies. RPO et RTO à confirmer.
+- Rétention proposée, à valider avant activation
+  30 jours pour les sauvegardes chiffrées. Définir la suppression à échéance,
+  la gestion des échecs et les éventuelles obligations de conservation.
+- Chiffrement proposé
+  Chiffrement côté opérateur avec age et destinataire public approuvé.
+  Confirmer l’outil, le stockage et la gestion des clés. Conserver la clé
+  privée de restauration dans un coffre distinct, accessible au suppléant.
+- Stockage hors serveur
+  Destination, transfert authentifié, contrôle d’intégrité et politique
+  d’accès À CONFIRMER — non fourni. Garder une copie chiffrée hors du serveur
+  source et vérifier sa disponibilité depuis un poste autorisé.
+- Accès PostgreSQL
+  Utiliser des services libpq configurés hors Git dans un fichier de services
+  protégé et, si nécessaire, un fichier de mots de passe de permissions 0600.
+  Le rôle de sauvegarde doit pouvoir lire les objets concernés. Le rôle de
+  restauration doit pouvoir créer la base isolée et ses objets. Confirmer
+  les permissions, extensions, règles RLS et rôles nécessaires avec le DBA.
+  Ne jamais inscrire de mot de passe ni de DSN réel dans le dépôt ou les logs.
+
+La sauvegarde logique couvre une base, y compris les documents stockés en
+BinaryField. Elle ne sauvegarde pas les rôles du cluster, la configuration
+serveur, les secrets ou les fichiers externes. Prévoir leur récupération par
+la procédure d’exploitation approuvée. Un besoin de restauration à un instant
+précis demanderait une stratégie distincte.
+
+## Sauvegarde logique chiffrée
+
+Exemple Bash à adapter et faire valider par l’exploitant. Définir
+`BACKUP_SERVICE` comme nom du service libpq source approuvé,
+`BACKUP_DB` comme nom de la base approuvée, `AGE_RECIPIENT` comme destinataire public age et `BACKUP_DEST` comme chemin
+de fichier chiffré unique sur le stockage approuvé. Utiliser un espace
+temporaire chiffré et protégé via `TMPDIR`, défini et exporté par
+l’exploitant. Vérifier l’identité de la source avant de lancer
+la sauvegarde. Ces variables ne doivent pas contenir de mot de passe.
+
+```bash
+(
+set -euo pipefail
+umask 077
+: "${TMPDIR:?À confirmer, volume temporaire chiffré}"
+: "${BACKUP_SERVICE:?À confirmer}"
+[[ "$BACKUP_SERVICE" =~ ^[a-zA-Z0-9_-]+$ ]]
+: "${BACKUP_DB:?À confirmer}"
+[[ "$BACKUP_DB" =~ ^[a-z][a-z0-9_]*$ ]]
+: "${AGE_RECIPIENT:?À confirmer}"
+: "${BACKUP_DEST:?À confirmer}"
+test ! -e "$BACKUP_DEST"
+workdir=$(mktemp -d)
+trap 'rm -rf -- "$workdir"' EXIT
+psql -X -v ON_ERROR_STOP=1 --dbname="service=$BACKUP_SERVICE dbname=$BACKUP_DB" \
+  -c 'SELECT current_database(), current_user, inet_server_addr(), inet_server_port();'
+pg_dump --dbname="service=$BACKUP_SERVICE dbname=$BACKUP_DB" --format=custom --file="$workdir/backup.dump"
+pg_restore --list "$workdir/backup.dump" > /dev/null
+age -r "$AGE_RECIPIENT" -o "$BACKUP_DEST" "$workdir/backup.dump"
+shasum -a 256 "$BACKUP_DEST"
+wc -c < "$BACKUP_DEST"
+)
+```
+
+La commande de contrôle affiche la source pour vérification humaine.
+Transférer ou vérifier la copie hors serveur avec le mécanisme approuvé.
+Déposer aussi une copie de ce runbook dans un espace accessible à l’équipe
+hors du serveur source et vérifier son accès depuis un poste de secours.
+Consigner date, taille, empreinte du fichier chiffré, résultat et responsable
+dans le registre sécurisé. En cas d’échec, alerter l’exploitant et conserver
+la dernière sauvegarde valide. Appliquer la politique de rétention seulement
+après validation de la copie et de son échéance.
+
+## Exercice sur données synthétiques
+
+Exécuter les blocs dans une même session Bash dédiée. Prévoir un `TMPDIR`
+exporté sur un volume chiffré et protégé. Préparer deux environnements isolés et vérifier leurs hôtes, ports et rôles
+avec le DBA. Ne jamais utiliser la base de production comme source de
+l’exercice. Préparer une base synthétique avec les migrations Django du commit
+à vérifier et uniquement des données fictives. Configurer hors Git
+`SYNTH_SOURCE_SERVICE`, `SYNTH_SOURCE_DB`, `RESTORE_SERVICE`,
+`RESTORE_MAINT_DB`, `RESTORE_DB`, `RESTORE_OWNER` et
+`AGE_IDENTITY_FILE`. Les noms de bases synthétique et de restauration
+doivent commencer respectivement par `myjobpilot_synth_` et
+`myjobpilot_restore_`. Le service de restauration doit viser un serveur isolé,
+avec le droit de créer une base et de prendre le rôle propriétaire.
+
+Dans la base synthétique uniquement, créer un témoin avant la sauvegarde.
+Vérifier au préalable le serveur et le nom de base affichés.
+
+```bash
+set -euo pipefail
+: "${SYNTH_SOURCE_SERVICE:?À confirmer}"
+: "${SYNTH_SOURCE_DB:?À confirmer}"
+[[ "$SYNTH_SOURCE_SERVICE" =~ ^[a-zA-Z0-9_-]+$ ]]
+[[ "$SYNTH_SOURCE_DB" =~ ^myjobpilot_synth_[a-z0-9_]+$ ]]
+source_conn="service=$SYNTH_SOURCE_SERVICE dbname=$SYNTH_SOURCE_DB"
+test "$(psql -X -v ON_ERROR_STOP=1 --dbname="$source_conn" -At -c 'SELECT current_database()')" = "$SYNTH_SOURCE_DB"
+psql -X -v ON_ERROR_STOP=1 --dbname="$source_conn" \
+  -c 'SELECT current_database(), current_user, inet_server_addr(), inet_server_port();'
+```
+
+Après validation de l’identité de la source synthétique, créer le témoin
+une seule fois sur cette base dédiée.
+
+```bash
+psql -X -v ON_ERROR_STOP=1 --dbname="$source_conn" -c \
+  "CREATE TABLE backup_restore_probe (id integer PRIMARY KEY, marker text NOT NULL);
+   INSERT INTO backup_restore_probe VALUES (1, 'synthetic-control');"
+```
+
+Exécuter la procédure de sauvegarde ci-dessus avec
+`BACKUP_SERVICE=$SYNTH_SOURCE_SERVICE`, `BACKUP_DB=$SYNTH_SOURCE_DB` et une
+destination réservée à l’exercice. Vérifier la connexion affichée avant de
+poursuivre.
+Définir `SYNTH_BACKUP_FILE` sur ce fichier chiffré. Vérifier son empreinte
+avec celle enregistrée. Conserver la sauvegarde chiffrée intacte.
+
+La restauration crée une base neuve. Elle échoue si le nom existe déjà.
+Vérifier l’identité du serveur de destination avant création. Ne pas utiliser
+`--clean` sur une base existante.
+
+```bash
+set -euo pipefail
+umask 077
+: "${TMPDIR:?À confirmer, volume temporaire chiffré}"
+export TMPDIR
+: "${RESTORE_SERVICE:?À confirmer}"
+: "${RESTORE_MAINT_DB:?À confirmer}"
+: "${RESTORE_DB:?À confirmer}"
+: "${RESTORE_OWNER:?À confirmer}"
+: "${SYNTH_BACKUP_FILE:?À confirmer}"
+: "${AGE_IDENTITY_FILE:?À confirmer}"
+[[ "$RESTORE_SERVICE" =~ ^[a-zA-Z0-9_-]+$ ]]
+[[ "$RESTORE_MAINT_DB" =~ ^[a-z][a-z0-9_]*$ ]]
+[[ "$RESTORE_DB" =~ ^myjobpilot_restore_[a-z0-9_]+$ ]]
+maintenance_conn="service=$RESTORE_SERVICE dbname=$RESTORE_MAINT_DB"
+restore_conn="service=$RESTORE_SERVICE dbname=$RESTORE_DB"
+psql -X -v ON_ERROR_STOP=1 --dbname="$maintenance_conn" \
+  -c 'SELECT current_database(), current_user, inet_server_addr(), inet_server_port();'
+```
+
+Après validation humaine de la destination isolée, déchiffrer et restaurer.
+
+```bash
+restore_workdir=$(mktemp -d)
+trap 'rm -rf -- "$restore_workdir"' EXIT
+age -d -i "$AGE_IDENTITY_FILE" -o "$restore_workdir/restore.dump" "$SYNTH_BACKUP_FILE"
+pg_restore --list "$restore_workdir/restore.dump" > /dev/null
+createdb --maintenance-db="$maintenance_conn" --owner="$RESTORE_OWNER" "$RESTORE_DB"
+started=$SECONDS
+pg_restore --dbname="$restore_conn" --role="$RESTORE_OWNER" --no-owner --no-acl \
+  --exit-on-error --single-transaction "$restore_workdir/restore.dump"
+printf 'Durée restauration en secondes : %s\n' "$((SECONDS - started))"
+wc -c < "$restore_workdir/restore.dump"
+```
+
+## Contrôles de restauration
+
+Dans la même session, comparer les tables publiques, l’historique des
+migrations et la donnée témoin. Une différence fait échouer le contrôle.
+
+```bash
+set -euo pipefail
+test "$(psql -X -v ON_ERROR_STOP=1 --dbname="$restore_conn" -At -c 'SELECT current_database()')" = "$RESTORE_DB"
+for query in \
+  "SELECT schemaname || '.' || tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1" \
+  "SELECT app || ':' || name FROM django_migrations ORDER BY 1" \
+  "SELECT id::text || ':' || marker FROM backup_restore_probe ORDER BY id"
+do
+  psql -X -v ON_ERROR_STOP=1 --dbname="$source_conn" -At -c "$query" > "$restore_workdir/source.txt"
+  psql -X -v ON_ERROR_STOP=1 --dbname="$restore_conn" -At -c "$query" > "$restore_workdir/restored.txt"
+  diff -u "$restore_workdir/source.txt" "$restore_workdir/restored.txt"
+done
+test "$(psql -X -v ON_ERROR_STOP=1 --dbname="$restore_conn" -At \
+  -c "SELECT marker FROM backup_restore_probe WHERE id = 1")" = "synthetic-control"
+psql -X -v ON_ERROR_STOP=1 --dbname="$restore_conn" -c 'SELECT current_user, 1;'
+rm -rf -- "$restore_workdir"
+trap - EXIT
+```
+
+Vérifier ensuite `python manage.py check`, `python manage.py showmigrations`
+et les tests PostgreSQL sur une configuration pointant explicitement vers
+la base isolée. Confirmer la connexion avant toute commande Django.
+Les tests Django utilisent normalement une base de test distincte.
+Consigner commit, versions, durée, taille, résultats des contrôles et décision
+GO/NO-GO dans un registre hors Git sans données personnelles.
+
+En cas d’échec, arrêter l’exercice, conserver la source chiffrée et informer
+le responsable. Après vérification des noms et de l’isolation, l’exploitant
+peut supprimer uniquement la base de restauration synthétique et les
+fichiers temporaires. Ne jamais supprimer la source ou une sauvegarde valide.
+Toute utilisation de données réelles d’élèves exige une procédure approuvée
+et des accès adaptés.
