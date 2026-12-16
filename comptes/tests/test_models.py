@@ -217,3 +217,21 @@ class CreationUtilisateurValideeTests(TestCase):
         self.assertEqual(comptes.count(), 4)
         for utilisateur in comptes:
             utilisateur.full_clean()
+
+
+class PointsTotalEnLotTests(TestCase):
+    def test_points_annotes_sans_requete_par_utilisateur(self):
+        from comptes.models import annoter_points_total
+        from core.models import Badge, BadgeObtenu
+
+        premier = Utilisateur.objects.create_user(username="points_a", role=Utilisateur.Role.ADMIN)
+        second = Utilisateur.objects.create_user(username="points_b", role=Utilisateur.Role.ADMIN)
+        badge = Badge.objects.create(slug="test-points-lot", valeur_points=17)
+        BadgeObtenu.objects.create(utilisateur=premier, badge=badge)
+
+        with self.assertNumQueries(1):
+            utilisateurs = list(annoter_points_total(
+                Utilisateur.objects.filter(pk__in=[premier.pk, second.pk]).order_by("username")
+            ))
+            self.assertEqual([u.points_total for u in utilisateurs], [17, 0])
+        self.assertEqual(premier.points_total, utilisateurs[0].points_total)

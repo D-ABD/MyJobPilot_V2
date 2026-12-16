@@ -46,18 +46,21 @@ def calculer_atteinte_objectif(objectif):
 
 
 def _semaines(queryset, champ_date="date_creation"):
-    """Retourne toujours les huit semaines complètes, de S-7 à cette semaine."""
+    """Retourne huit semaines, zéros inclus, en une agrégation."""
     aujourd_hui = timezone.localdate()
-    lundi_cette_semaine = aujourd_hui - timedelta(days=aujourd_hui.weekday())
-    labels = [f"S-{semaine}" for semaine in range(7, 0, -1)] + ["Cette semaine"]
-    valeurs = []
-    for decalage in range(7, -1, -1):
-        debut = lundi_cette_semaine - timedelta(weeks=decalage)
+    lundi = aujourd_hui - timedelta(days=aujourd_hui.weekday())
+    filtres = {}
+    for recul in range(7, -1, -1):
+        debut = lundi - timedelta(weeks=recul)
         fin = debut + timedelta(days=7)
-        valeurs.append(queryset.filter(
-            **{f"{champ_date}__date__gte": debut, f"{champ_date}__date__lt": fin}
-        ).count())
-    return {"labels": labels, "data": valeurs}
+        filtres[f"periode_{recul}"] = Count("pk", filter=Q(**{
+            f"{champ_date}__date__gte": debut, f"{champ_date}__date__lt": fin,
+        }))
+    comptes = queryset.aggregate(**filtres)
+    return {
+        "labels": [f"S-{recul}" for recul in range(7, 0, -1)] + ["Cette semaine"],
+        "data": [comptes[cle] for cle in filtres],
+    }
 
 
 def _repartition_statuts(queryset):
@@ -69,10 +72,11 @@ def _repartition_statuts(queryset):
 
 
 def _mois_12(queryset, champ_date):
-    """Comptes mensuels sur les douze derniers mois calendaires, zéros inclus."""
+    """Compte les douze mois calendaires en une agrégation."""
     aujourd_hui = timezone.localdate()
     mois_courant = date(aujourd_hui.year, aujourd_hui.month, 1)
-    mois = []
+    labels = []
+    filtres = {}
     for recul in range(11, -1, -1):
         index = mois_courant.year * 12 + mois_courant.month - 1 - recul
         annee, mois_numero_zero = divmod(index, 12)
@@ -81,12 +85,12 @@ def _mois_12(queryset, champ_date):
             fin = date(debut.year + 1, 1, 1)
         else:
             fin = date(debut.year, debut.month + 1, 1)
-        mois.append((debut, fin))
-    labels = [debut.strftime("%b %Y") for debut, _ in mois]
-    data = [queryset.filter(
-        **{f"{champ_date}__date__gte": debut, f"{champ_date}__date__lt": fin}
-    ).count() for debut, fin in mois]
-    return {"labels": labels, "data": data}
+        labels.append(debut.strftime("%b %Y"))
+        filtres[f"periode_{recul}"] = Count("pk", filter=Q(**{
+            f"{champ_date}__date__gte": debut, f"{champ_date}__date__lt": fin,
+        }))
+    comptes = queryset.aggregate(**filtres)
+    return {"labels": labels, "data": [comptes[cle] for cle in filtres]}
 
 
 def _chart(key, chart_type, title, labels, values):
@@ -217,9 +221,10 @@ def calculer_stats_superviseur(superviseur, eleves=None, periode="all"):
     valides = eleves.filter(is_valide=True).count()
     entretiens = prospections.filter(statut=Statut.ENTRETIEN_PROGRAMME).count()
     centres = list(Centre.objects.filter(pk__in=centres_ids, utilisateurs__in=eleves).distinct().order_by("nom"))
-    centres_chart = [
-        (centre.nom, eleves.filter(centre_id=centre.pk).count()) for centre in centres
-    ]
+    effectifs = dict(
+        eleves.values("centre_id").annotate(total=Count("pk")).values_list("centre_id", "total")
+    )
+    centres_chart = [(centre.nom, effectifs.get(centre.pk, 0)) for centre in centres]
     recent_cutoff = timezone.now() - timedelta(days=14)
     actifs_ids = prospections.filter(date_creation__gte=recent_cutoff).values_list(
         "eleve_id", flat=True

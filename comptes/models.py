@@ -2,7 +2,8 @@
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Sum
+from django.db.models import OuterRef, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from core.utils import _MOTIF_CODES_ROME, normaliser_codes_rome
@@ -78,6 +79,20 @@ class GestionnaireUtilisateur(UserManager):
         )
 
 
+def annoter_points_total(queryset):
+    """Ajoute les points par sous-requête sans multiplier les lignes du queryset."""
+    from core.models import BadgeObtenu
+
+    totaux = (
+        BadgeObtenu.objects.filter(utilisateur_id=OuterRef("pk"))
+        .order_by()
+        .values("utilisateur_id")
+        .annotate(total=Sum("badge__valeur_points"))
+        .values("total")
+    )
+    return queryset.annotate(_points_total_annote=Coalesce(Subquery(totaux), Value(0)))
+
+
 class Utilisateur(AbstractUser):
     """Compte MyJobPilot portant un rôle métier et ses rattachements.
 
@@ -142,6 +157,8 @@ class Utilisateur(AbstractUser):
     @property
     def points_total(self):
         """Total des points issus des badges obtenus."""
+        if "_points_total_annote" in self.__dict__:
+            return self._points_total_annote
         from core.models import BadgeObtenu
 
         return BadgeObtenu.objects.filter(utilisateur=self).aggregate(

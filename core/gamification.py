@@ -317,7 +317,7 @@ def resume_badges(utilisateur):
         .order_by("-date_obtention")
     )
     return {
-        "points_total": utilisateur.points_total,
+        "points_total": sum(obtenu.badge.valeur_points for obtenu in obtenus),
         "badges_obtenus": obtenus,
         "badges_obtenus_count": len(obtenus),
         "badges_total_count": Badge.objects.count(),

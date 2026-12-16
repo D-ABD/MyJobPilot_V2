@@ -127,3 +127,16 @@ class StatsCockpitsTests(TestCase):
         taux = next(kpi["value"] for kpi in stats["kpis"] if kpi["label"] == "Taux de réponse")
         self.assertEqual(taux, "50%")
 
+
+class RequetesGraphiquesTests(TestCase):
+    def test_series_hebdomadaire_et_mensuelle_une_requete(self):
+        from core.stats import _mois_12, _semaines
+
+        with self.assertNumQueries(1):
+            semaines = _semaines(Prospection.objects.all())
+        with self.assertNumQueries(1):
+            mois = _mois_12(Prospection.objects.all(), "date_creation")
+        self.assertEqual(len(semaines["data"]), 8)
+        self.assertEqual(len(mois["data"]), 12)
+        self.assertEqual(sum(semaines["data"]), 0)
+        self.assertEqual(sum(mois["data"]), 0)

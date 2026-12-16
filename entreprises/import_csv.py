@@ -61,14 +61,21 @@ def _valider_ligne(ligne):
 
 def importer_entreprises_csv(fichier, auteur) -> dict:
     """Importe les lignes valides et retourne le bilan avec les erreurs par ligne."""
-    contenu = fichier.read()
-    if isinstance(contenu, bytes):
-        contenu = contenu.decode("utf-8-sig")
-    else:
-        contenu = contenu.lstrip("\ufeff")
+    # Lire progressivement le flux, y compris les fichiers temporaires Django.
+    texte = fichier if isinstance(fichier, io.TextIOBase) else io.TextIOWrapper(
+        fichier, encoding="utf-8-sig", newline=""
+    )
+    try:
+        with transaction.atomic():
+            return _importer_entreprises_texte(texte, auteur)
+    finally:
+        if texte is not fichier:
+            texte.detach()
 
-    lecteur = csv.DictReader(io.StringIO(contenu, newline=""), strict=True)
-    en_tetes = [entete.strip().lower() if entete else "" for entete in (lecteur.fieldnames or [])]
+
+def _importer_entreprises_texte(texte, auteur):
+    lecteur = csv.DictReader(texte, strict=True)
+    en_tetes = [entete.lstrip("\ufeff").strip().lower() if entete else "" for entete in (lecteur.fieldnames or [])]
     if "nom" not in en_tetes:
         rapport = {
             "total": 0,

@@ -191,3 +191,21 @@ class VuesStaffTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.eleve_b.refresh_from_db()
         self.assertEqual(self.eleve_b.codes_rome, "")
+
+    def test_dashboard_requetes_stables_avec_plusieurs_eleves(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.ajouter_scope()
+        self.connecter()
+        with CaptureQueriesContext(connection) as avant:
+            reponse = self.client.get(reverse("staff:dashboard"))
+        self.assertEqual(reponse.status_code, 200)
+        for index in range(3):
+            self.creer_eleve(f"lot_perf_{index}", "Test", self.centre_a, self.formation_a)
+        with CaptureQueriesContext(connection) as apres:
+            reponse = self.client.get(reverse("staff:dashboard"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "lot_perf_0")
+        self.assertNotContains(reponse, "bob")
+        self.assertLessEqual(len(apres), len(avant) + 2)

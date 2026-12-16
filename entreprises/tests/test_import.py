@@ -190,3 +190,22 @@ class ImportEntreprisesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["erreur_fichier"])
         self.assertFalse(Entreprise.objects.exists())
+    def test_import_synthetique_budget_requetes(self):
+        from time import perf_counter
+
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        from entreprises.import_csv import importer_entreprises_csv
+
+        nombre = 5
+        fichier = self.csv_file([[f"Entreprise lot {i}"] for i in range(nombre)], headers=["nom"])
+        debut = perf_counter()
+        with CaptureQueriesContext(connection) as requetes:
+            rapport = importer_entreprises_csv(fichier, self.admin)
+        duree = perf_counter() - debut
+        self.assertEqual(rapport["crees"], nombre)
+        self.assertLessEqual(
+            len(requetes), 6 * nombre + 5,
+            f"{len(requetes)} requêtes en {duree:.3f}s pour {nombre} lignes",
+        )
