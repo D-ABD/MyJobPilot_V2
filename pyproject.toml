@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myjobpilot-v2-tools"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+dev = ["ruff==0.14.0"]
+
+# Ce projet de métadonnées installe les outils, sans empaqueter Django.
+[tool.setuptools]
+packages = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["**/migrations/**", ".venv", "staticfiles", "media"]
+
+[tool.ruff.lint]
+# Première étape bloquante limitée aux erreurs Python importantes.
+# Étendre à E, F et I après mesure et corrections séparées du code existant.
+select = ["E9", "F63", "F7", "F82"]
