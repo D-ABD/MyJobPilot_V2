@@ -1060,7 +1060,7 @@ L2.1  | P1       | J1, L1.1, L1.5                     | FAIT
 L2.2  | P1       | J1, L2.1, L1.1, L1.5               | FAIT
 L2.3  | P1       | L2.2                               | FAIT
 L2.4  | P1       | J0, docs/audits/                    | FAIT
-L3.1  | P1       | J1, J2, L1.3                       | À VALIDER
+L3.1  | P1       | J1, J2, L1.3                       | FAIT
 L3.2  | P1       | J2, L0.2, L1.3                     | À VALIDER
 L3.3  | P1       | J2, L0.1, L1.3                     | À VALIDER
 L3.4  | P2       | L0.1, L1.7, L3.1                   | À VALIDER

@@ -354,3 +354,104 @@ class VuesEntreprisesTests(TestCase):
         self.connecter()
         response = self.client.get(reverse("comptes:redirection_apres_login"))
         self.assertRedirects(response, reverse("entreprises:dashboard"))
+
+    def test_eleve_hors_propriete_ne_peut_pas_modifier_ni_supprimer(self):
+        prospection = self.creer_prospection(
+            self.autre_eleve, "Prospection privée", notes="NE_PAS_DIVULGUER",
+        )
+        self.connecter(self.eleve)
+
+        detail = self.client.get(reverse("entreprises:detail", args=[prospection.pk]))
+        modification = self.client.post(
+            reverse("entreprises:update", args=[prospection.pk]),
+            {"notes": "modification interdite", "statut": Statut.REFUS},
+        )
+        suppression = self.client.post(reverse("entreprises:delete", args=[prospection.pk]))
+
+        self.assertEqual(detail.status_code, 404)
+        self.assertNotContains(detail, "NE_PAS_DIVULGUER", status_code=404)
+        self.assertEqual(modification.status_code, 403)
+        self.assertEqual(suppression.status_code, 403)
+        prospection.refresh_from_db()
+        self.assertEqual(prospection.notes, "NE_PAS_DIVULGUER")
+        self.assertTrue(Prospection.objects.filter(pk=prospection.pk).exists())
+
+    def test_commentaires_refusent_les_prospections_hors_scope_et_auteur_tiers(self):
+        from entreprises.models import Commentaire
+
+        prospection = self.creer_prospection(
+            self.autre_eleve, "Prospection commentaire privée",
+        )
+        commentaire = Commentaire.objects.create(
+            auteur=self.autre_eleve,
+            prospection=prospection,
+            contenu="Commentaire confidentiel",
+        )
+        self.connecter(self.eleve)
+
+        ajout = self.client.post(
+            reverse("entreprises:commentaire_ajouter", args=[prospection.pk]),
+            {"contenu": "Tentative hors propriétaire"},
+        )
+        suppression = self.client.post(
+            reverse("entreprises:commentaire_supprimer", args=[commentaire.pk])
+        )
+
+        self.assertEqual(ajout.status_code, 403)
+        self.assertEqual(suppression.status_code, 403)
+        self.assertTrue(Prospection.objects.filter(pk=prospection.pk).exists())
+        self.assertTrue(Commentaire.objects.filter(pk=commentaire.pk).exists())
+        self.assertFalse(Commentaire.objects.filter(
+            contenu="Tentative hors propriétaire",
+        ).exists())
+
+    def test_superviseur_dans_le_scope_peut_commenter_et_admin_peut_supprimer(self):
+        from entreprises.models import Commentaire
+
+        superviseur = Utilisateur.objects.create_user(
+            username="superviseur_commentaire_scope", password="p",
+            role=Utilisateur.Role.SUPERVISEUR, centre=self.centre, is_valide=True,
+        )
+        ScopeSuperviseur.objects.create(
+            superviseur=superviseur, centre=self.centre, is_active=True,
+        )
+        prospection = self.creer_prospection(self.eleve, "Entreprise commentaire scope")
+        self.connecter(superviseur)
+        ajout = self.client.post(
+            reverse("entreprises:commentaire_ajouter", args=[prospection.pk]),
+            {"contenu": "Commentaire du superviseur autorisé"},
+        )
+        self.assertEqual(ajout.status_code, 302)
+        commentaire = Commentaire.objects.get(prospection=prospection)
+
+        admin = Utilisateur.objects.create_superuser(
+            username="admin_commentaire_scope",
+            email="admin-commentaire@example.test", password="p",
+        )
+        self.connecter(admin)
+        suppression = self.client.post(
+            reverse("entreprises:commentaire_supprimer", args=[commentaire.pk])
+        )
+        self.assertEqual(suppression.status_code, 302)
+        self.assertFalse(Commentaire.objects.filter(pk=commentaire.pk).exists())
+
+    def test_superviseur_dans_le_scope_ne_modifie_pas_prospection_via_route_eleve(self):
+        superviseur = Utilisateur.objects.create_user(
+            username="superviseur_update_scope", password="p",
+            role=Utilisateur.Role.SUPERVISEUR, centre=self.centre, is_valide=True,
+        )
+        ScopeSuperviseur.objects.create(
+            superviseur=superviseur, centre=self.centre, is_active=True,
+        )
+        prospection = self.creer_prospection(self.eleve, "Prospection supervisée", notes="Initial")
+        self.connecter(superviseur)
+
+        response = self.client.post(
+            reverse("entreprises:update", args=[prospection.pk]),
+            {"notes": "Modification interdite", "statut": Statut.REFUS},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        prospection.refresh_from_db()
+        self.assertEqual(prospection.notes, "Initial")
+        self.assertEqual(prospection.statut, Statut.A_CONTACTER)

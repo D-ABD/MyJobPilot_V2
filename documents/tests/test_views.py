@@ -252,3 +252,50 @@ class DocumentViewsTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("nom", response.context["form"].errors)
         self.assertFalse(Document.objects.filter(eleve=self.eleve).exists())
+
+    def test_document_hors_scope_ne_fuit_pas_et_ne_peut_pas_etre_supprime(self):
+        document = self.creer_document(self.autre_eleve, "Document confidentiel")
+        self.client.force_login(self.eleve)
+
+        telechargement = self.client.get(
+            reverse("documents:download", args=[document.pk])
+        )
+        suppression = self.client.post(
+            reverse("documents:delete", args=[document.pk])
+        )
+
+        self.assertEqual(telechargement.status_code, 403)
+        self.assertNotContains(telechargement, "Document confidentiel", status_code=403)
+        self.assertEqual(suppression.status_code, 403)
+        self.assertTrue(Document.objects.filter(pk=document.pk).exists())
+        self.assertFalse(JournalAction.objects.filter(
+            action__in=[
+                JournalAction.Action.DOCUMENT_DOWNLOAD,
+                JournalAction.Action.DOCUMENT_SUPPRIME,
+            ],
+            cible_id=str(document.pk),
+        ).exists())
+
+    def test_admin_liste_tous_les_documents_et_superviseur_seulement_son_scope(self):
+        document_eleve_a = self.creer_document(self.eleve, "Dans le scope")
+        document_eleve_b = self.creer_document(self.autre_eleve, "Hors scope")
+        ScopeSuperviseur.objects.create(
+            superviseur=self.superviseur, centre=self.centre, is_active=True,
+        )
+
+        self.client.force_login(self.superviseur)
+        response_superviseur = self.client.get(reverse("documents:list"))
+        self.assertEqual(response_superviseur.status_code, 403)
+        response_staff = self.client.get(
+            reverse("staff:documents_eleve", args=[self.eleve.pk])
+        )
+        self.assertEqual(response_staff.status_code, 200)
+        self.assertEqual(list(response_staff.context["documents"]), [document_eleve_a])
+
+        self.client.force_login(self.admin)
+        response_admin = self.client.get(reverse("documents:list"))
+        self.assertEqual(response_admin.status_code, 200)
+        self.assertCountEqual(
+            list(response_admin.context["documents"]),
+            [document_eleve_a, document_eleve_b],
+        )

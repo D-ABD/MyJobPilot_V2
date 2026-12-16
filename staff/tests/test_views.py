@@ -180,3 +180,14 @@ class VuesStaffTests(TestCase):
         self.connecter()
         response = self.client.get(reverse("comptes:redirection_apres_login"))
         self.assertRedirects(response, reverse("staff:dashboard"))
+
+    def test_superviseur_hors_scope_ne_peut_pas_modifier_le_profil_eleve(self):
+        self.ajouter_scope()
+        self.connecter()
+        response = self.client.post(
+            reverse("staff:modifier_codes_rome", args=[self.eleve_b.pk]),
+            {"codes_rome": "M1805"},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.eleve_b.refresh_from_db()
+        self.assertEqual(self.eleve_b.codes_rome, "")

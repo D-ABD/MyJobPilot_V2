@@ -131,3 +131,70 @@ class ProspectionsApiTests(TestCase):
     def test_utilisateur_non_authentifie_est_refuse(self):
         response = self.client.get(self.url)
         self.assertIn(response.status_code, (401, 403))
+
+    def test_api_entreprises_respecte_le_perimetre_et_limite_les_contacts_aux_objets_visibles(self):
+        entreprise_a = Entreprise.objects.create(
+            nom="Entreprise visible Alice",
+            contact_email="alice-contact@example.test",
+            contact_telephone="0101010101",
+        )
+        entreprise_b = Entreprise.objects.create(
+            nom="Entreprise privée Bob",
+            contact_email="bob-contact-secret@example.test",
+            contact_telephone="0202020202",
+        )
+        Prospection.objects.create(eleve=self.eleve, entreprise=entreprise_a)
+        Prospection.objects.create(eleve=self.autre_eleve, entreprise=entreprise_b)
+        url = reverse("api_entreprises")
+
+        self.client.force_login(self.eleve)
+        response_eleve = self.client.get(url)
+        self.assertEqual(response_eleve.status_code, 200)
+        resultats_eleve = response_eleve.json()
+        self.assertEqual(
+            {item["id"] for item in resultats_eleve},
+            {self.prospection_eleve.entreprise_id, entreprise_a.pk},
+        )
+        entreprise_visible = next(
+            item for item in resultats_eleve if item["id"] == entreprise_a.pk
+        )
+        self.assertEqual(entreprise_visible["contact_email"], "alice-contact@example.test")
+        self.assertEqual(entreprise_visible["contact_telephone"], "0101010101")
+        self.assertNotContains(response_eleve, "bob-contact-secret@example.test")
+
+        self.client.force_login(self.superviseur)
+        response_superviseur = self.client.get(url)
+        self.assertEqual(response_superviseur.status_code, 200)
+        self.assertEqual(
+            {item["id"] for item in response_superviseur.json()},
+            {self.prospection_superviseur.entreprise_id, entreprise_a.pk},
+        )
+        self.assertContains(response_superviseur, "alice-contact@example.test")
+        self.assertNotContains(response_superviseur, "bob-contact-secret@example.test")
+
+        self.client.force_login(self.admin)
+        response_admin = self.client.get(url)
+        self.assertEqual(response_admin.status_code, 200)
+        self.assertIn(entreprise_a.pk, {item["id"] for item in response_admin.json()})
+        self.assertIn(entreprise_b.pk, {item["id"] for item in response_admin.json()})
+        self.assertContains(response_admin, "bob-contact-secret@example.test")
+
+    def test_api_prospections_omet_email_et_telephone_dans_l_entreprise_imbriquee(self):
+        self.prospection_eleve.entreprise.contact_email = "contact-prive@example.test"
+        self.prospection_eleve.entreprise.contact_telephone = "0199999999"
+        self.prospection_eleve.entreprise.save(update_fields=["contact_email", "contact_telephone"])
+
+        for utilisateur in (self.eleve, self.superviseur, self.admin):
+            with self.subTest(role=utilisateur.role):
+                self.client.force_login(utilisateur)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, 200)
+                objets = response.json()
+                entreprise = next(
+                    item["entreprise"] for item in objets
+                    if item["entreprise"]["id"] == self.prospection_eleve.entreprise_id
+                )
+                self.assertEqual(set(entreprise), {"id", "nom", "ville"})
+                self.assertNotIn("contact_email", entreprise)
+                self.assertNotIn("contact_telephone", entreprise)
+                self.assertNotContains(response, "contact-prive@example.test")

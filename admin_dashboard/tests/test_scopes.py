@@ -90,3 +90,25 @@ class AdminScopesTests(TestCase):
         self.assertFalse(Utilisateur.objects.filter(pk=self.superviseur.pk).exists())
         self.assertFalse(ScopeSuperviseur.objects.filter(pk=self.scope.pk).exists())
         self.assertFalse(Session.objects.filter(session_key=session_key).exists())
+
+    def test_utilisateurs_non_admin_ne_peuvent_pas_lire_les_donnees_admin(self):
+        from comptes.models import Formation
+
+        eleve = Utilisateur.objects.create_user(
+            username="eleve_hors_admin", password="p", role=Utilisateur.Role.ELEVE,
+            centre=self.centre, formation=Formation.objects.create(
+                centre=self.centre, nom="Formation accès admin",
+            ), is_valide=True,
+        )
+        urls = (
+            reverse("admin_dashboard:eleve_detail", args=[eleve.pk]),
+            reverse("admin_dashboard:demandes_rgpd"),
+            reverse("admin_dashboard:export_demandes_rgpd"),
+        )
+        for utilisateur in (eleve, self.superviseur):
+            with self.subTest(role=utilisateur.role):
+                self.client.force_login(utilisateur)
+                for url in urls:
+                    with self.subTest(url=url):
+                        response = self.client.get(url)
+                        self.assertEqual(response.status_code, 403)

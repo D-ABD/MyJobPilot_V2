@@ -148,3 +148,23 @@ class VuesComptesTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(JournalAction.objects.filter(action=JournalAction.Action.LOGIN_FAILED).exists())
+
+    def test_profil_reste_limite_a_l_utilisateur_connecte(self):
+        proprietaire = Utilisateur.objects.create_user(
+            username="profil_proprietaire", email="proprietaire@example.com",
+            password="p", role=Utilisateur.Role.ELEVE,
+            centre=self.centre, formation=self.formation, is_valide=True,
+        )
+        autre = Utilisateur.objects.create_user(
+            username="profil_autre", email="autre@example.com",
+            password="p", role=Utilisateur.Role.ELEVE,
+            centre=self.autre_centre, formation=self.autre_formation, is_valide=True,
+        )
+        self.client.force_login(proprietaire)
+
+        response = self.client.get(reverse("comptes:mon_compte"), {"user_id": autre.pk})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["utilisateur"], proprietaire)
+        self.assertContains(response, "proprietaire@example.com")
+        self.assertNotContains(response, "autre@example.com")

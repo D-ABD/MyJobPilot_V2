@@ -167,3 +167,25 @@ class ExternalApisTests(TestCase):
                 self.assertEqual(params["entreprise_nom"], ["Entreprise Alpha"])
                 self.assertEqual(params["ville"], ["Paris"])
                 self.assertEqual(params["secteur"], ["Informatique"])
+
+    @patch("core.external_apis.requests.get")
+    def test_hote_lba_reste_fixe_et_une_url_fournie_par_utilisateur_est_rejetee(self, mock_get):
+        from core.external_apis import BASE_URL
+
+        self.assertEqual(BASE_URL, "https://api.apprentissage.beta.gouv.fr/api")
+        resultat = rechercher_offres_lba(
+            "M1805", "https://attacker.example/metadata", 20,
+        )
+        self.assertEqual(resultat, [])
+        mock_get.assert_not_called()
+
+        mock_get.side_effect = [self.geo_response(), self.opportunities_response()]
+        resultat = rechercher_offres_lba("M1805", "75001", 20)
+
+        self.assertTrue(resultat)
+        self.assertTrue(mock_get.called)
+        for appel in mock_get.call_args_list:
+            self.assertEqual(
+                urlparse(appel.args[0]).netloc,
+                "api.apprentissage.beta.gouv.fr",
+            )

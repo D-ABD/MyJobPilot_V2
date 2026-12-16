@@ -45,3 +45,66 @@ class DemandesRGPDViewsTests(TestCase):
         demande.refresh_from_db()
         self.assertEqual(demande.traitee_par, self.admin)
         self.assertTrue(timezone.is_aware(demande.date_traitement))
+
+    def test_export_rgpd_ne_contient_que_les_donnees_de_l_eleve_connecte(self):
+        from documents.models import Document
+        from entreprises.models import Commentaire, Entreprise, Prospection
+
+        autre = Utilisateur.objects.create_user(
+            username="rgpd_autre_eleve", email="autre-rgpd@example.test",
+            password="p", role=Utilisateur.Role.ELEVE,
+            centre=self.centre, formation=self.formation, is_valide=True,
+        )
+        entreprise_propre = Entreprise.objects.create(nom="Entreprise export propre")
+        entreprise_autre = Entreprise.objects.create(nom="Entreprise export tiers")
+        prospection_propre = Prospection.objects.create(
+            eleve=self.user, entreprise=entreprise_propre, notes="NOTE_PROPRE_EXPORT",
+        )
+        prospection_autre = Prospection.objects.create(
+            eleve=autre, entreprise=entreprise_autre, notes="NOTE_TIERS_CONFIDENTIELLE",
+        )
+        Commentaire.objects.create(
+            auteur=self.user, prospection=prospection_propre, contenu="COMMENTAIRE_PROPRE",
+        )
+        Commentaire.objects.create(
+            auteur=autre, prospection=prospection_autre, contenu="COMMENTAIRE_TIERS_CONFIDENTIEL",
+        )
+        Document.objects.create(
+            eleve=self.user, nom="document-propre.pdf", type="cv",
+            contenu=b"propre", taille=6, content_type="application/pdf",
+        )
+        Document.objects.create(
+            eleve=autre, nom="document-tiers-secret.pdf", type="cv",
+            contenu=b"tiers", taille=5, content_type="application/pdf",
+        )
+        DemandeRGPD.objects.create(
+            utilisateur=self.user, type="acces", description="DEMANDE_PROPRE",
+        )
+        DemandeRGPD.objects.create(
+            utilisateur=autre, type="acces", description="DEMANDE_TIERS_CONFIDENTIELLE",
+        )
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("rgpd:export_rgpd"))
+
+        self.assertEqual(response.status_code, 200)
+        contenu = response.content.decode("utf-8")
+        self.assertIn("NOTE_PROPRE_EXPORT", contenu)
+        self.assertIn("COMMENTAIRE_PROPRE", contenu)
+        self.assertIn("DEMANDE_PROPRE", contenu)
+        for valeur_tiers in (
+            "autre-rgpd@example.test",
+            "NOTE_TIERS_CONFIDENTIELLE",
+            "COMMENTAIRE_TIERS_CONFIDENTIEL",
+            "document-tiers-secret.pdf",
+            "DEMANDE_TIERS_CONFIDENTIELLE",
+            "Entreprise export tiers",
+        ):
+            self.assertNotIn(valeur_tiers, contenu)
+        self.assertTrue(Document.objects.filter(eleve=autre).exists())
+
+    def test_export_rgpd_est_refuse_aux_roles_non_eleve(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("rgpd:export_rgpd"))
+        self.assertEqual(response.status_code, 403)
+        self.assertNotContains(response, "rgpd_eleve", status_code=403)
