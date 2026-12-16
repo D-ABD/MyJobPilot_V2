@@ -43,6 +43,23 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Install pip-audit in an isolated environment
+        run: |
+          python -m venv "$RUNNER_TEMP/pip-audit-venv"
+          "$RUNNER_TEMP/pip-audit-venv/bin/python" -m pip install "pip-audit==2.10.1"
+      - name: Verify scanner detects a known advisory
+        run: |
+          printf '%s\n' 'python-dotenv==1.0.1' > "$RUNNER_TEMP/pip-audit-fixture.txt"
+          if "$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --strict --disable-pip --no-deps -r "$RUNNER_TEMP/pip-audit-fixture.txt" --format json --output "$RUNNER_TEMP/pip-audit-fixture.json"; then
+            echo "Expected pip-audit to report a vulnerability"
+            exit 1
+          else
+            status=$?
+          fi
+          test "$status" -eq 1
+          python -c 'import json, os; data = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "pip-audit-fixture.json"))); assert any(dep["name"] == "python-dotenv" and dep["vulns"] for dep in data["dependencies"])'
+      - name: Audit project dependencies
+        run: '"$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --strict -r requirements.txt'
       - name: Django system check
         run: python manage.py check
       - name: Run test suite
