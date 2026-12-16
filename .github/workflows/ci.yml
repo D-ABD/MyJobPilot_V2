@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:18.1
+        image: mirror.gcr.io/library/postgres:18.1
         env:
           POSTGRES_DB: myjobpilot_ci
           POSTGRES_USER: myjobpilot_ci
