@@ -167,7 +167,11 @@ class ProspectionsApiTests(TestCase):
         self.assertEqual(response_superviseur.status_code, 200)
         self.assertEqual(
             {item["id"] for item in response_superviseur.json()},
-            {self.prospection_superviseur.entreprise_id, entreprise_a.pk},
+            {
+                self.prospection_superviseur.entreprise_id,
+                self.prospection_eleve.entreprise_id,
+                entreprise_a.pk,
+            },
         )
         self.assertContains(response_superviseur, "alice-contact@example.test")
         self.assertNotContains(response_superviseur, "bob-contact-secret@example.test")
