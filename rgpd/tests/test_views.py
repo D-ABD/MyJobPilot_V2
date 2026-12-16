@@ -108,3 +108,11 @@ class DemandesRGPDViewsTests(TestCase):
         response = self.client.get(reverse("rgpd:export_rgpd"))
         self.assertEqual(response.status_code, 403)
         self.assertNotContains(response, "rgpd_eleve", status_code=403)
+
+    def test_notice_indique_les_delais_appliques(self):
+        response = self.client.get(reverse("rgpd:confidentialite"))
+        self.assertEqual(response.status_code, 200)
+        for texte in ("1 095 jours", "180 jours", "dernière connexion",
+                      "depuis leur création", "depuis leur enregistrement"):
+            with self.subTest(texte=texte):
+                self.assertContains(response, texte)

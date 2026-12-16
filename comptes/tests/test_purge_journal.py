@@ -21,3 +21,31 @@ class PurgeJournalTests(TestCase):
         JournalAction.objects.filter(pk=row.pk).update(date=timezone.now() - timedelta(days=1100))
         call_command("purge_journal", verbosity=0)
         self.assertFalse(JournalAction.objects.filter(pk=row.pk).exists())
+
+    def test_duree_et_limite_de_purge_du_journal(self):
+        from io import StringIO
+        from unittest.mock import patch
+        from django.conf import settings
+
+        self.assertEqual(settings.RETENTION_JOURNAL_JOURS, 1095)
+        now = timezone.now()
+        limite = now - timedelta(days=settings.RETENTION_JOURNAL_JOURS)
+        lignes = []
+        for date in (limite - timedelta(seconds=1), limite, limite + timedelta(seconds=1)):
+            ligne = JournalAction.objects.create(action=JournalAction.Action.LOGIN)
+            JournalAction.objects.filter(pk=ligne.pk).update(date=date)
+            lignes.append(ligne.pk)
+
+        with patch("comptes.management.commands.purge_journal.timezone.now", return_value=now):
+            simulation = StringIO()
+            call_command("purge_journal", dry_run=True, stdout=simulation, verbosity=0)
+            self.assertIn("1 entrée(s) seraient supprimées.", simulation.getvalue())
+            self.assertEqual(JournalAction.objects.filter(pk__in=lignes).count(), 3)
+            sortie = StringIO()
+            call_command("purge_journal", stdout=sortie, verbosity=0)
+            self.assertIn("1 entrée(s) supprimées.", sortie.getvalue())
+            self.assertFalse(JournalAction.objects.filter(pk=lignes[0]).exists())
+            self.assertEqual(JournalAction.objects.filter(pk__in=lignes[1:]).count(), 2)
+            seconde_purge = StringIO()
+            call_command("purge_journal", stdout=seconde_purge, verbosity=0)
+            self.assertIn("0 entrée(s) supprimées.", seconde_purge.getvalue())
