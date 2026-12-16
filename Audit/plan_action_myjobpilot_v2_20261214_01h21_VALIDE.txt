@@ -913,6 +913,10 @@ lui-même un déploiement de production.
 Rollback : restaurer snapshot de staging et commit stable ; ne jamais supprimer
 ou réécrire une migration déjà appliquée sans plan de données dédié.
 
+Suivi L4.3 — runbook rédigé. Répétition des migrations et du retour sur
+staging à effectuer et à consigner par l’exploitant. J4 reste bloqué sans
+preuves et décision explicite du propriétaire.
+
 Sortie Phase 4 / J4 — HARD GATE DE PRODUCTION
 Production BLOQUÉE tant que J4 n'est pas explicitement atteint, quel que soit
 le statut P1/P0 des lots Phase 4. Conditions cumulatives : backup restauré et
@@ -1078,7 +1082,7 @@ L3.8  | P1       | J1, J2, L1.3                       | FAIT
 L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
 L4.1  | P1       | J1, L1.5                           | FAIT
 L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | FAIT
-L4.3  | P1       | J1, J3, L4.1, L4.2                 | À VALIDER
+L4.3  | P1       | J1, J3, L4.1, L4.2                 | FAIT
 
 P0* = mesure préalable, aucune modification applicative.
 Statuts possibles : À VALIDER | VALIDÉ | EN COURS | FAIT | BLOQUÉ | ABANDONNÉ.
