@@ -1075,7 +1075,7 @@ L3.1  | P1       | J1, J2, L1.3                       | FAIT
 L3.2  | P1       | J2, L0.2, L1.3                     | FAIT
 L3.3  | P1       | J2, L0.1, L1.3                     | FAIT
 L3.4  | P2       | L0.1, L1.7, L3.1                   | FAIT
-L3.5  | P2       | L3.1 ; L3.4 si chevauchement       | À VALIDER
+L3.5  | P2       | L3.1 ; L3.4 si chevauchement       | FAIT
 L3.6  | P2       | L0.1, L1.3                         | FAIT
 L3.7  | P1       | J1, J2, L1.3                       | FAIT
 L3.8  | P1       | J1, J2, L1.3                       | FAIT
