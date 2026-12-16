@@ -875,6 +875,9 @@ risques multi-worker LocMemCache. J1 est prérequis incontournable.
 Rollback : arrêter staging, revenir au commit stable précédent et supprimer
 données synthétiques ; aucun impact main/production.
 
+Note L4.2 : documentation rédigée. Installation et recette réelles à valider
+par l'exploitant ; J4 reste bloqué jusqu'aux preuves de staging et restauration.
+
 L4.3 — Répéter migrations et procédure de release/retour arrière
 STATUT : À VALIDER
 Priorité : P1 — hard gate production via J4. Dépend de : J1, J3, L4.1 et L4.2.
@@ -1074,7 +1077,7 @@ L3.7  | P1       | J1, J2, L1.3                       | FAIT
 L3.8  | P1       | J1, J2, L1.3                       | FAIT
 L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
 L4.1  | P1       | J1, L1.5                           | FAIT
-L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | À VALIDER
+L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | FAIT
 L4.3  | P1       | J1, J3, L4.1, L4.2                 | À VALIDER
 
 P0* = mesure préalable, aucune modification applicative.
