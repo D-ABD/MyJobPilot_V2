@@ -33,3 +33,27 @@ Cette estimation sert de point de départ, avec une marge de deux points
 environ. La première exécution CI mesurera la référence actuelle avec cette
 configuration. Réexaminer le seuil après cette mesure et augmenter la
 couverture des chemins sensibles avant de le relever.
+
+## CDN et intégrité des ressources — L3.9 / D6
+
+Décision D6 maintenue. Le traitement SRI ou l'hébergement local est différé,
+en P2 non bloquant. Les versions sont fixées dans les URL, sans attribut
+integrity sur les ressources concernées.
+
+- templates/base.html charge Bootstrap CSS et le bundle JavaScript 5.3.3,
+  ainsi que Bootstrap Icons 1.11.3 depuis jsDelivr.
+- templates/partials/_chart_scripts.html charge Chart.js 4.4.1 depuis
+  jsDelivr.
+
+Une compromission du CDN ou de la chaîne de publication peut modifier le
+code exécuté par le navigateur. Une indisponibilité du CDN peut aussi
+affecter l'affichage ou les graphiques. Le verrouillage des versions dans
+les URL ne garantit pas l'intégrité des octets reçus.
+
+Lors de la reprise, vérifier les empreintes des fichiers exacts auprès des
+sources officielles et ajouter integrity et crossorigin pour les ressources
+compatibles, ou héberger les fichiers localement avec leurs licences et une
+procédure de mise à jour. Pour les polices chargées par CSS, examiner aussi
+les dépendances secondaires. Tester les pages, les graphiques et la
+navigation après changement. Aucun hash n'a été ajouté ni vérifié dans ce
+lot.
