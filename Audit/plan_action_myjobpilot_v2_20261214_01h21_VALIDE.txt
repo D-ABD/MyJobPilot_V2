@@ -777,7 +777,7 @@ Rollback : revert code/texte en conservant la politique approuvée et les preuve
 ne pas restaurer des données réellement supprimées par ce lot.
 
 L3.9 — Décider SRI épinglé ou hébergement local des CDN
-STATUT : À VALIDER — LOT P2 REPORTÉ
+STATUT : FAIT (différé) — décision D6 documentée
 Priorité : P2. Décision D6 : reporté, non bloquant.
 Dépend de : J1 ; décision de traitement séparée si repris.
 Fichiers touchés : templates/base.html:31-32 et :311 ;
@@ -798,6 +798,11 @@ ni J4, ni staging par défaut.
 Rollback : revenir aux URLs précédentes seulement si elles sont encore
 compatibles et après revue ; pour asset local, revert du commit d'asset et
 template ensemble.
+
+Suivi D6 : report confirmé. Les ressources externes restent sans SRI.
+Le risque de chaîne d'approvisionnement est documenté dans
+docs/audits/README.md. Reprendre sur décision distincte avec vérification
+des empreintes ou hébergement local. Aucun changement de template.
 
 Sortie Phase 3 / J3
 Tous les P1 Phase 3 sont terminés ou explicitement bloqués avec décision de
@@ -1079,7 +1084,7 @@ L3.5  | P2       | L3.1 ; L3.4 si chevauchement       | FAIT
 L3.6  | P2       | L0.1, L1.3                         | FAIT
 L3.7  | P1       | J1, J2, L1.3                       | FAIT
 L3.8  | P1       | J1, J2, L1.3                       | FAIT
-L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
+L3.9  | P2       | J1 ; reprise sur décision distincte| FAIT (différé)
 L4.1  | P1       | J1, L1.5                           | FAIT
 L4.2  | P1       | J1, J2, L1.3, L1.5, L2.1, L2.2, L4.1 | FAIT
 L4.3  | P1       | J1, J3, L4.1, L4.2                 | FAIT
