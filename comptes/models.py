@@ -64,10 +64,18 @@ class GestionnaireUtilisateur(UserManager):
     """Configure les comptes superutilisateurs comme administrateurs MyJobPilot."""
 
     def create_superuser(self, username, email=None, password=None, **extra_fields):
+        from .services import creer_utilisateur_valide
+
         extra_fields.setdefault("role", "admin")
         extra_fields.setdefault("is_valide", True)
         extra_fields.setdefault("date_validation", timezone.now())
-        return super().create_superuser(username, email, password, **extra_fields)
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        if extra_fields["is_staff"] is not True or extra_fields["is_superuser"] is not True:
+            raise ValueError("Un superutilisateur doit avoir les droits staff et superuser.")
+        return creer_utilisateur_valide(
+            username=username, email=email, password=password, using=self._db, **extra_fields,
+        )
 
 
 class Utilisateur(AbstractUser):

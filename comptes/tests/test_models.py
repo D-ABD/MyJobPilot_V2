@@ -162,3 +162,58 @@ class ModelesComptesTests(TestCase):
         self.assertEqual(journal.cible_id, str(scope.pk))
         self.assertEqual(journal.details["superviseur_id"], superviseur.pk)
         self.assertEqual(journal.details["centre_id"], self.centre.pk)
+
+class CreationUtilisateurValideeTests(TestCase):
+    def setUp(self):
+        self.centre = Centre.objects.create(nom="Centre validation", departement="75")
+        self.formation = Formation.objects.create(centre=self.centre, nom="Formation validation")
+
+    def test_create_direct_ne_declenche_pas_clean(self):
+        utilisateur = Utilisateur.objects.create(username="direct_invalide", role=Utilisateur.Role.ELEVE)
+        self.assertTrue(Utilisateur.objects.filter(pk=utilisateur.pk).exists())
+        with self.assertRaises(ValidationError):
+            utilisateur.full_clean()
+
+    def test_service_refuse_un_eleve_sans_rattachement(self):
+        from comptes.services import creer_utilisateur_valide
+
+        with self.assertRaises(ValidationError):
+            creer_utilisateur_valide(username="invalide", password="p", role=Utilisateur.Role.ELEVE)
+        self.assertFalse(Utilisateur.objects.filter(username="invalide").exists())
+
+    def test_service_normalise_et_enregistre_un_compte_valide(self):
+        from comptes.services import creer_utilisateur_valide
+
+        utilisateur = creer_utilisateur_valide(
+            username="eleve_valide", email="eleve@EXAMPLE.COM", password="p",
+            role=Utilisateur.Role.ELEVE, centre=self.centre, formation=self.formation,
+            codes_rome=" M1805 ",
+        )
+        utilisateur.refresh_from_db()
+        self.assertEqual(utilisateur.email, "eleve@example.com")
+        self.assertEqual(utilisateur.codes_rome, "M1805")
+        self.assertTrue(utilisateur.check_password("p"))
+
+    def test_create_superuser_refuse_un_rattachement_invalide(self):
+        with self.assertRaises(ValidationError):
+            Utilisateur.objects.create_superuser(
+                username="admin_invalide", password="p", role=Utilisateur.Role.ELEVE,
+            )
+        self.assertFalse(Utilisateur.objects.filter(username="admin_invalide").exists())
+
+    def test_commande_demo_cree_des_comptes_valides_et_reste_idempotente(self):
+        from io import StringIO
+        from unittest.mock import patch
+        from django.core.management import call_command
+
+        centre, _ = Centre.objects.get_or_create(nom="Centre Paris", defaults={"departement": "75"})
+        Formation.objects.get_or_create(centre=centre, nom="BTS SIO")
+        with patch.dict("os.environ", {"DEMO_PASSWORD": "mot-de-passe-demo"}):
+            call_command("creer_demo", stdout=StringIO())
+            call_command("creer_demo", stdout=StringIO())
+        comptes = Utilisateur.objects.filter(username__in=(
+            "admin_demo", "superviseur_demo", "eleve_demo", "eleve_attente_demo",
+        ))
+        self.assertEqual(comptes.count(), 4)
+        for utilisateur in comptes:
+            utilisateur.full_clean()

@@ -9,6 +9,7 @@ from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 
 from comptes.models import Centre, ConsentementRGPD, Formation, Utilisateur
+from comptes.services import creer_utilisateur_valide
 
 
 COLONNES_REQUISES = ("username", "email", "first_name", "last_name", "centre", "formation")
@@ -54,7 +55,7 @@ def importer_eleves_csv(fichier):
         mot_de_passe = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(12))
         try:
             with transaction.atomic():
-                eleve = Utilisateur.objects.create_user(
+                eleve = creer_utilisateur_valide(
                     username=valeurs["username"], email=valeurs["email"],
                     first_name=valeurs["first_name"], last_name=valeurs["last_name"],
                     password=mot_de_passe, role=Utilisateur.Role.ELEVE,
@@ -65,6 +66,8 @@ def importer_eleves_csv(fichier):
                     user_agent="import_csv",
                 )
             crees += 1
+        except ValidationError as exc:
+            erreurs.append({"ligne": numero, "message": " ; ".join(exc.messages)})
         except IntegrityError:
             erreurs.append({"ligne": numero, "message": "username déjà utilisé."})
 

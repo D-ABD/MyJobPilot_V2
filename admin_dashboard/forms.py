@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.db import transaction
 
 from comptes.models import Centre, ScopeSuperviseur
+from comptes.services import creer_utilisateur_valide
 
 Utilisateur = get_user_model()
 
@@ -18,8 +20,9 @@ class SuperviseurCreateForm(forms.Form):
             raise forms.ValidationError("Cet identifiant existe déjà.")
         return username
 
+    @transaction.atomic
     def save(self, auteur):
-        user = Utilisateur.objects.create_user(
+        user = creer_utilisateur_valide(
             username=self.cleaned_data["username"],
             email=self.cleaned_data["email"],
             password=self.cleaned_data["password"],

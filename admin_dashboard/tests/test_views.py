@@ -341,3 +341,26 @@ class AdminDashboardViewsTests(TestCase):
         response = self.client.post(reverse("admin_dashboard:import_eleves"), {"fichier": fichier})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.context["form"].is_valid())
+
+    def test_creation_superviseur_invalide_signalee_sans_enregistrement(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("admin_dashboard:superviseur_create"), {
+            "username": "nom invalide", "email": "sup@example.com",
+            "password": "MotDePasse2026!", "centre": self.centre.pk,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("username", response.context["form"].errors)
+        self.assertFalse(Utilisateur.objects.filter(username="nom invalide").exists())
+
+    def test_import_csv_refuse_un_identifiant_invalide_sans_creer_le_compte(self):
+        response = self._importer(
+            "username,email,first_name,last_name,centre,formation\n"
+            "nom invalide,bad@example.com,A,B,Centre Paris,BTS Test\n"
+            "import_valide,ok@example.com,A,B,Centre Paris,BTS Test\n"
+        )
+        rapport = response.context["rapport"]
+        self.assertEqual(rapport["crees"], 1)
+        self.assertEqual(rapport["rejetes"], 1)
+        self.assertTrue(rapport["erreurs"][0]["message"])
+        self.assertFalse(Utilisateur.objects.filter(username="nom invalide").exists())
+        self.assertTrue(Utilisateur.objects.filter(username="import_valide").exists())

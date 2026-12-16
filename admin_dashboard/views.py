@@ -5,14 +5,14 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
@@ -222,9 +222,19 @@ def admin_superviseurs_list(request):
 def admin_superviseur_create(request):
     form = SuperviseurCreateForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        superviseur = form.save(auteur=request.user)
-        messages.success(request, f"Le superviseur {superviseur.username} a été créé avec son premier scope.")
-        return redirect("admin_dashboard:superviseurs")
+        try:
+            superviseur = form.save(auteur=request.user)
+        except ValidationError as exc:
+            if hasattr(exc, "message_dict"):
+                for champ, erreurs in exc.message_dict.items():
+                    form.add_error(champ if champ in form.fields else None, erreurs)
+            else:
+                form.add_error(None, exc)
+        except IntegrityError:
+            form.add_error(None, "La création du superviseur a échoué. Vérifiez l’identifiant.")
+        else:
+            messages.success(request, f"Le superviseur {superviseur.username} a été créé avec son premier scope.")
+            return redirect("admin_dashboard:superviseurs")
     return render(request, "admin_dashboard/superviseur_form.html", {
         "form": form,
         "breadcrumb_items": [

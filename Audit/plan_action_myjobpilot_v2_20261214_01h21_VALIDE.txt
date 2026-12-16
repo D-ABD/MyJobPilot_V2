@@ -1066,7 +1066,7 @@ L3.3  | P1       | J2, L0.1, L1.3                     | FAIT
 L3.4  | P2       | L0.1, L1.7, L3.1                   | À VALIDER
 L3.5  | P2       | L3.1 ; L3.4 si chevauchement       | À VALIDER
 L3.6  | P2       | L0.1, L1.3                         | À VALIDER
-L3.7  | P1       | J1, J2, L1.3                       | À VALIDER
+L3.7  | P1       | J1, J2, L1.3                       | FAIT
 L3.8  | P1       | J1, J2, L1.3                       | À VALIDER
 L3.9  | P2       | J1 ; reprise sur décision distincte| À VALIDER
 L4.1  | P1       | J1, L1.5                           | À VALIDER

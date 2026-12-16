@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from comptes.models import Centre, Formation, Utilisateur
+from comptes.services import creer_utilisateur_valide
 
 
 class Command(BaseCommand):
@@ -95,13 +96,12 @@ class Command(BaseCommand):
             mot_de_passe = premier_saisie
 
         for config in comptes:
-            utilisateur, created = Utilisateur.objects.get_or_create(
-                username=config["username"],
-                defaults=config["defaults"],
-            )
-            if created:
-                utilisateur.set_password(mot_de_passe)
-                utilisateur.save(update_fields=("password",))
+            if not Utilisateur.objects.filter(username=config["username"]).exists():
+                creer_utilisateur_valide(
+                    username=config["username"],
+                    password=mot_de_passe,
+                    **config["defaults"],
+                )
 
         self.stdout.write(
             self.style.SUCCESS(
