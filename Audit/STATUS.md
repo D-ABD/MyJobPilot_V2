@@ -1,0 +1,226 @@
+# MyJobPilot V2 — État d'avancement
+
+**Dernière mise à jour** : 17/12/2026  
+**Commit HEAD de référence avant cette mise à jour** : 9e74d62024dad66d73e6ccc8c781ed00ad6da3ce  
+**CI** : [✅ Succès, exécution 33](https://github.com/D-ABD/MyJobPilot_V2/actions/runs/49930354166)  
+**Branche** : main
+
+La CI de référence a exécuté 626 tests avec succès, Ruff sans erreur et
+une couverture de 90,69 %. Ces résultats concernent le commit indiqué.
+Chaque nouveau commit doit être vérifié dans GitHub Actions.
+
+---
+
+## Vue d'ensemble
+
+| Phase | Statut | Jalon |
+|---|---|---|
+| Phase 0 — Mesures | ✅ Terminée | J0 |
+| Phase 1 — P0 | ✅ Terminée | J1 |
+| Phase 2 — Documentation | ✅ Terminée | J2 |
+| Phase 3 P1 — Durcissement | ✅ Terminée | J3 |
+| Phase 3 P2 — Nice-to-have | ✅ Traitée ou différée | — |
+| Phase 4 — Répétition préproduction | ⏸️ Documentaire terminé, staging réel en attente | J4 |
+| **J4 — Hard gate production** | ⏸️ **En attente du staging VPS** | — |
+
+---
+
+## Historique des lots
+
+### Phase 0 — Mesures
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L0.1 | Couverture historique 95 %, 559 tests | d462e99 | ✅ FAIT |
+| L0.2 | pip-audit, 5 entrées, 4 identifiants distincts, 2 HIGH à impact retenu | d462e99 | ✅ FAIT |
+| L0.3 | Gitleaks, 0 alerte sur 6 commits à la date du scan | d462e99 | ✅ FAIT |
+| L0.4 | check --deploy, 0 avertissement à la date de mesure | 2069cc3 | ✅ FAIT |
+
+Les mesures sont historiques. Le rapport de couverture initial inclut
+les tests et migrations. La configuration CI actuelle exclut ces éléments
+et applique un seuil de 88 %. Les avis identifiés ont conduit à L1.8 et
+à l'ajout du contrôle pip-audit en CI. Gitleaks ne garantit pas l'absence
+de tout secret dans les versions ultérieures.
+
+### Phase 1 — P0
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L1.1 | Emails V2 configurables | 7cd0d0c | ✅ FAIT |
+| L1.2 | Neutralisation CSV | 9fa59f3 | ✅ FAIT |
+| L1.3 | CI GitHub Actions | 477be98 | ✅ FAIT |
+| L1.4 | Upload documents | 855be7b | ✅ FAIT |
+| L1.5 | Paramètres production | a5cb46a | ✅ FAIT |
+| L1.6 | Retrait de `safe` sur help_text | 504ae07 | ✅ FAIT |
+| L1.7 | Imports CSV, garde Content-Length et procédure Nginx | a9e1274 | ✅ FAIT |
+| L1.8 | DRF 3.18.2 + python-dotenv 1.2.2 | c172536 | ✅ FAIT |
+
+Écart de traçabilité : la ligne L1.8 du tableau §9 du plan est encore
+« À VALIDER » malgré le commit de mise à jour c172536. À réconcilier lors
+d'une prochaine mise à jour du plan.
+
+### Phase 2 — Documentation
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L2.1 | README V2 | 9fc6145 | ✅ FAIT |
+| L2.2 | projet.txt V2 | a65fdf2 | ✅ FAIT |
+| L2.3 | documents_app_old balisé | 52f5a09 | ✅ FAIT |
+| L2.4 | Documentation des audits | 29c5780 | ✅ FAIT |
+
+### Phase 3 — P1
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L3.1 | Tests IDOR et correction de caractérisation du scope | 1b9458b + a0834d4 | ✅ FAIT |
+| L3.2 | pip-audit en CI | 36db9b5 | ✅ FAIT |
+| L3.3 | Seuil de couverture 88 % | 445d844 | ✅ FAIT |
+| L3.7 | clean() hors ModelForm | 58e9049 | ✅ FAIT |
+| L3.8 | RGPD rétention et purge | 2fe93da | ✅ FAIT |
+
+### Phase 3 — P2
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L3.4 | Agrégations, dashboards et imports CSV | f5a7a57 + 7fab717 | ✅ FAIT |
+| L3.5 | Découpage des vues et tests de caractérisation | 8f6adaa + 27d6f22 + 458f610 + a3ff3ab + 120459a + ab93c5e | ✅ FAIT |
+| L3.6 | Ruff et contribution | e10e5d7 + adc0d7d | ✅ FAIT |
+| L3.9 | SRI CDN, décision D6 | 770554c + 9e74d62 | ✅ FAIT (différé) |
+
+Pour L3.4, la réduction des requêtes est déduite du code et des tests
+ajoutés. Les temps avant/après sur des volumes représentatifs restent
+à mesurer en environnement autorisé.
+
+### Phase 4 — Documentation
+
+| Lot | Description | Commit | Statut |
+|---|---|---|---|
+| L4.1 | Runbook backup/restauration PostgreSQL | 2636d44 | ✅ FAIT (documentaire) |
+| L4.2 | Runbook staging V2 manuel | a82899c | ✅ FAIT (documentaire) |
+| L4.3 | Runbook release/rollback | d1def88 | ✅ FAIT (documentaire) |
+
+Les procédures sont rédigées. La sauvegarde restaurée, les migrations,
+la recette et le retour arrière sur staging réel restent à éprouver.
+Aucun déploiement de production n'est autorisé par ces statuts.
+
+---
+
+## Dettes techniques restantes
+
+| Dette | Priorité | Effort estimé | Statut |
+|---|---|---|---|
+| Cache partagé Redis/Memcached | Avant multi-worker production | M | ⏳ À ouvrir avant multi-worker |
+| HSTS includeSubDomains/preload | Conditionnel au TLS | S | ⏳ Décision après validation des sous-domaines |
+| Licence | Décision propriétaire | S | ⏳ Non choisie |
+| CDN SRI ou hébergement local | P2, D6 | S/M | ⏸️ Différé |
+| Couverture de certains chemins (creer_demo, seed_badges, forms, rgpd) | P2 | S/M | ⏳ À réévaluer sur le rapport courant |
+| Logs, chemin et droits utilisateur | Exploitation | S/M | ⏳ À vérifier sur staging |
+
+LocMemCache est indépendant par processus. Ouvrir un lot de cache partagé
+avant tout passage en multi-worker en production. Les efforts sont des
+estimations indicatives.
+
+---
+
+## Prochaine étape
+
+- [ ] Confirmer l'infrastructure et les accès de staging isolé.
+- [ ] Exécuter et consigner la sauvegarde et la restauration synthétiques.
+- [ ] Répéter migrations, collectstatic, contrôles de santé et rollback compatible.
+- [ ] Valider les smoke tests, Nginx 413, permissions, emails capturés et logs.
+- [ ] Décider J4 avec preuves et GO/NO-GO explicite du propriétaire.
+- [ ] Prioriser les dettes restantes et les nouvelles fonctionnalités.
+
+**Production bloquée** jusqu'à validation de J4 et décision de release
+distincte. La V1 sur le VPS doit rester isolée du staging V2.
+
+---
+
+## Jalons
+
+| Jalon | Date | Condition |
+|---|---|---|
+| J0 | 14/12/2026 | Quatre mesures archivées |
+| J1 | 15/12/2026 | P0 réalisés, recette Nginx réelle à confirmer |
+| J2 | 16/12/2026 | Documentation V2 rédigée |
+| J3 | 16/12/2026 | P1 de durcissement terminés |
+| J4 | ⏳ En attente | Staging réel, restauration, migrations, smoke tests et validation humaine |
+
+Les dates de jalons reflètent le suivi du plan. Les preuves d'exploitation
+restent à fournir par l'exploitant.
+
+---
+
+## Liens utiles
+
+- [Plan d'action](plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt)
+- [Audit initial](audit_myjobpilot_v2_13dec_23H20.txt)
+- [Rapport de vérification](rapport_verification_plan_myjobpilot_v2_20261214_00h21.txt)
+- Mesures Phase 0 : `Audit/mesures_20261214_*.txt`
+- [README audit](README.MD)
+- [Backup PostgreSQL](../docs/runbooks/backup_postgresql.md)
+- [Staging](../docs/runbooks/staging.md)
+- [Release et rollback](../docs/runbooks/release.md)
+- [README V2](../README.md) et [projet.txt](../projet.txt)
+
+---
+
+## Historique des mises à jour
+
+Historique Git observé avant la création de ce fichier, dates Europe/Rome.
+Les liens pointent vers les commits de référence.
+
+| Date | Commit | Événement |
+|---|---|---|
+| 17/12/2026 00:19 | [9e74d62](https://github.com/D-ABD/MyJobPilot_V2/commit/9e74d62024dad66d73e6ccc8c781ed00ad6da3ce) | docs(plan): L3.9 — report D6 documenté |
+| 17/12/2026 00:19 | [770554c](https://github.com/D-ABD/MyJobPilot_V2/commit/770554c896e586067de9792007836aaee8ad1485) | docs(audit): L3.9 — risque CDN et report D6 |
+| 17/12/2026 00:10 | [ab93c5e](https://github.com/D-ABD/MyJobPilot_V2/commit/ab93c5e7d4f88bf46b8a35d9e01764eb1b263d14) | docs(plan): L3.5 — découpage des vues à FAIT |
+| 17/12/2026 00:10 | [120459a](https://github.com/D-ABD/MyJobPilot_V2/commit/120459aaa9358b75120200a72098b50f43a89df2) | refactor(staff): L3.5 — extraction des helpers de vues |
+| 17/12/2026 00:10 | [a3ff3ab](https://github.com/D-ABD/MyJobPilot_V2/commit/a3ff3abca3d89515443e9b07f6846aad89db9c2a) | refactor(admin): L3.5 — extraction des helpers de vues |
+| 17/12/2026 00:09 | [458f610](https://github.com/D-ABD/MyJobPilot_V2/commit/458f61010765e8797f6817355a6bf04a258400b1) | refactor(core): L3.5 — extraction des helpers de vues |
+| 17/12/2026 00:09 | [27d6f22](https://github.com/D-ABD/MyJobPilot_V2/commit/27d6f22ffd035e24f0a83f925b45647ada378e64) | refactor(entreprises): L3.5 — extraction des helpers de vues |
+| 17/12/2026 00:08 | [8f6adaa](https://github.com/D-ABD/MyJobPilot_V2/commit/8f6adaae834b2fc80a998d9aee411468f7f02313) | test(views): L3.5 — caractériser les helpers avant extraction |
+| 16/12/2026 23:57 | [7fab717](https://github.com/D-ABD/MyJobPilot_V2/commit/7fab717e7f302e72dbc4108816eac09829f839b3) | docs(plan): L3.4 — optimisations à FAIT |
+| 16/12/2026 23:56 | [f5a7a57](https://github.com/D-ABD/MyJobPilot_V2/commit/f5a7a57dc9ede3475462c6952eaa5d8ca7466e05) | perf(dashboard): L3.4 — agrégations et imports CSV |
+| 16/12/2026 23:50 | [adc0d7d](https://github.com/D-ABD/MyJobPilot_V2/commit/adc0d7d4616ea5f4e265af2f31c7d21267cc8028) | docs(plan): L3.6 — passage à FAIT dans le tableau §9 |
+| 16/12/2026 23:37 | [e10e5d7](https://github.com/D-ABD/MyJobPilot_V2/commit/e10e5d7ee6868a18c602829eb18dcb0179aad68b) | chore(lint): L3.6 — Ruff, configuration Python et contribution |
+| 16/12/2026 23:26 | [d1def88](https://github.com/D-ABD/MyJobPilot_V2/commit/d1def885424e40a8d3fd5460245fffd43cb42ca9) | docs(runbook): L4.3 — répétition migrations et release/rollback |
+| 16/12/2026 22:56 | [a82899c](https://github.com/D-ABD/MyJobPilot_V2/commit/a82899c2f5ef1fe84967615e4ded009fb95ed941) | docs(runbook): L4.2 — staging V2 manuel |
+| 16/12/2026 22:22 | [779ac36](https://github.com/D-ABD/MyJobPilot_V2/commit/779ac3663ade517da4b3eaeafefc987eebbd0c03) | ci: utiliser le miroir GCR pour PostgreSQL 18.1 |
+| 16/12/2026 22:07 | [2636d44](https://github.com/D-ABD/MyJobPilot_V2/commit/2636d44c967e1d8322380d08c07be2b83bb89abe) | docs(runbook): L4.1 — sauvegarde et restauration PostgreSQL |
+| 16/12/2026 21:11 | [2fe93da](https://github.com/D-ABD/MyJobPilot_V2/commit/2fe93da125dd6968c372e80b072c7cec83e6a435) | test(rgpd): L3.8 — rétention et purges RGPD |
+| 16/12/2026 21:01 | [58e9049](https://github.com/D-ABD/MyJobPilot_V2/commit/58e9049eadda6e3a76b5243748375f652ed9b55a) | fix(validation): L3.7 — validation des comptes hors ModelForm |
+| 16/12/2026 20:22 | [445d844](https://github.com/D-ABD/MyJobPilot_V2/commit/445d844bdfdd54088d373482e4d5c76f27e20304) | ci(coverage): L3.3 — seuil de couverture en CI |
+| 16/12/2026 20:12 | [36db9b5](https://github.com/D-ABD/MyJobPilot_V2/commit/36db9b5151c133480300153ebf98656cb8c54015) | ci(security): L3.2 — pip-audit en CI |
+| 16/12/2026 19:46 | [a0834d4](https://github.com/D-ABD/MyJobPilot_V2/commit/a0834d4580790ffe6a4275097900ea7b28086afc) | test(security): corrige le périmètre attendu du superviseur |
+| 16/12/2026 01:50 | [1b9458b](https://github.com/D-ABD/MyJobPilot_V2/commit/1b9458bb11ef2ec2f630ec8e4596cb8dd73fada3) | test(security): L3.1 — tests IDOR et correction des écarts |
+| 16/12/2026 01:32 | [29c5780](https://github.com/D-ABD/MyJobPilot_V2/commit/29c5780d01ed6286e86051b96dd7373e701fda08) | docs(audit): L2.4 — README d'audit et confidentialité |
+| 15/12/2026 23:26 | [52f5a09](https://github.com/D-ABD/MyJobPilot_V2/commit/52f5a09b7802d023b6b6e13198a002e947d2e096) | docs(archive): L2.3 — documents_app_old balisé comme archive V1 |
+| 15/12/2026 23:13 | [a65fdf2](https://github.com/D-ABD/MyJobPilot_V2/commit/a65fdf29109b55039688b38dfa0067a05f79d252) | docs(projet): L2.2 — projet.txt réécrit pour V2 |
+| 15/12/2026 23:03 | [9fc6145](https://github.com/D-ABD/MyJobPilot_V2/commit/9fc61450af3bb6b847e51c348e46cbca2f884ce0) | docs(readme): L2.1 — README.md de prise en main V2 |
+| 15/12/2026 22:45 | [a9e1274](https://github.com/D-ABD/MyJobPilot_V2/commit/a9e127435ebcda6546918fb8ffcb5e02a83db6e4) | fix(imports): L1.7 — garde Content-Length et runbook Nginx |
+| 15/12/2026 22:13 | [a5cb46a](https://github.com/D-ABD/MyJobPilot_V2/commit/a5cb46ab9d6f91c4b96556b66d10ef4c0683a2ae) | fix(settings): L1.5 — paramètres production explicites |
+| 15/12/2026 20:53 | [504ae07](https://github.com/D-ABD/MyJobPilot_V2/commit/504ae07ab89cc434a264f65c7603bf55544a87c6) | fix(templates): L1.6 — retrait du filtre safe sur help_text |
+| 15/12/2026 20:45 | [855be7b](https://github.com/D-ABD/MyJobPilot_V2/commit/855be7b9bb4e891004c0b876288e3ceb17ad5373) | fix(documents): L1.4 — durcissement des téléversements |
+| 15/12/2026 20:22 | [9fa59f3](https://github.com/D-ABD/MyJobPilot_V2/commit/9fa59f3e1e4d6c3c3523b4c3a84546a106b5878d) | fix(export): L1.2 — neutralisation des formules CSV |
+| 15/12/2026 01:35 | [7cd0d0c](https://github.com/D-ABD/MyJobPilot_V2/commit/7cd0d0c87a73ba2fb2f2a8bee59acea497c18ba4) | feat(emails): L1.1 — domaine, expéditeur et contacts email V2 |
+| 15/12/2026 01:15 | [477be98](https://github.com/D-ABD/MyJobPilot_V2/commit/477be98a0721675fcce20efbe555158242792768) | ci: L1.3 — CI GitHub Actions minimale (check + tests PostgreSQL) |
+| 15/12/2026 01:09 | [c172536](https://github.com/D-ABD/MyJobPilot_V2/commit/c1725365fa64099904d9cc0b14e7e31282f40996) | feat(deps): L1.8 — mise à jour DRF 3.18.2 + python-dotenv 1.2.2 |
+| 15/12/2026 00:41 | [b05e9bc](https://github.com/D-ABD/MyJobPilot_V2/commit/b05e9bcce99516433c7c32896a079f74c8122ce0) | docs(plan): valide L1.8 (mise à jour DRF 3.18.2 + python-dotenv 1.2.2) |
+| 14/12/2026 23:29 | [e0cbcdb](https://github.com/D-ABD/MyJobPilot_V2/commit/e0cbcdb47758f1c2e3a8279e93f54ebb93887893) | docs(plan): Phase 0 terminée — L0.1-L0.4 FAIT, ajout L1.8 |
+| 14/12/2026 20:53 | [2069cc3](https://github.com/D-ABD/MyJobPilot_V2/commit/2069cc3f87018b2727ad7c34cfeedb210e933d78) | docs(audit): Phase 0 — mesure L0.4 check --deploy archivée |
+| 14/12/2026 20:50 | [d089803](https://github.com/D-ABD/MyJobPilot_V2/commit/d089803c1984a8d9d3b03c8b598a2b213def2da4) | docs(audit): corrige métadonnées des résumés Phase 0 |
+| 14/12/2026 20:01 | [d462e99](https://github.com/D-ABD/MyJobPilot_V2/commit/d462e9933b6838c4d9fe1467cf18ee0ba0174351) | docs(audit): Phase 0 — mesures L0.1, L0.2, L0.3 archivées |
+| 14/12/2026 19:07 | [f5d7e47](https://github.com/D-ABD/MyJobPilot_V2/commit/f5d7e475285634556d9bcb53f7af342d343699db) | docs(plan): valide L0.1 à L0.4 (Phase 0 — mesures préalables) |
+| 14/12/2026 13:55 | [fc1fddd](https://github.com/D-ABD/MyJobPilot_V2/commit/fc1fddda798d4d08f436357c8b7c7bc73614de3c) | docs(audit): ajoute le plan corrigé et sa vérification |
+| 13/12/2026 23:31 | [9d0aac3](https://github.com/D-ABD/MyJobPilot_V2/commit/9d0aac30a67f428496789a68059a4e04d083832a) | Add technical audit report |
+| 13/12/2026 21:56 | [ea9089f](https://github.com/D-ABD/MyJobPilot_V2/commit/ea9089f0661caa9f0689ef6b7cfccf97eef5039f) | Merge pull request #1 from D-ABD/upgrade-django-5-2 |
+| 13/12/2026 21:49 | [d023cb8](https://github.com/D-ABD/MyJobPilot_V2/commit/d023cb8e2664c4c53a1f15bafd67b4b529c739f0) | Upgrade Django to 5.2.20 |
+| 13/12/2026 14:38 | [d4f88ce](https://github.com/D-ABD/MyJobPilot_V2/commit/d4f88ce427488f365df08711a7bfcdf619a16d9f) | Import de la base MyJobPilot pour la V2 |
+| 13/12/2026 11:59 | [0467720](https://github.com/D-ABD/MyJobPilot_V2/commit/0467720fc204c758d73d94a89115f5d252b82bd7) | first commit |
+
+---
+
+**Note** : mettre ce fichier à jour après chaque lot. Le plan conserve les
+conditions de validation détaillées. Une CI verte ne constitue pas une
+preuve de recette sur le VPS.
