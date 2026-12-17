@@ -3,6 +3,8 @@ import logging
 
 from django.shortcuts import redirect
 
+from myjobpilot.logging_utils import safe_request_path
+
 logger = logging.getLogger("comptes")
 
 
@@ -39,9 +41,7 @@ class ValidationCompteMiddleware:
         user = getattr(request, "user", None)
         user_id = getattr(user, "pk", None) if user and user.is_authenticated else None
         logger.error(
-            "Erreur serveur request.path=%s user.id=%s",
-            request.path,
-            user_id,
-            exc_info=(type(exception), exception, exception.__traceback__),
+            "Erreur serveur request.path=%s user.id=%s type=%s",
+            safe_request_path(request), user_id, type(exception).__name__,
         )
         return None

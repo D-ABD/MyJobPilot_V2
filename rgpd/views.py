@@ -51,10 +51,10 @@ def demande_rgpd_create(request):
         )
         try:
             envoyer_email_accuse_rgpd(demande)
-        except Exception:
-            logger.exception(
-                "Échec de l'envoi de l'accusé RGPD pour la demande %s",
-                demande.pk,
+        except Exception as exc:
+            logger.error(
+                "Échec de l'envoi de l'accusé RGPD pour la demande %s type=%s",
+                demande.pk, type(exc).__name__,
             )
         messages.success(request, "Votre demande RGPD a été enregistrée.")
         return redirect("rgpd:demandes_rgpd_list")
@@ -110,10 +110,10 @@ def admin_demande_rgpd_traiter(request, pk):
             )
         try:
             envoyer_email_reponse_rgpd(demande)
-        except Exception:
-            logger.exception(
-                "Échec de l'envoi de la réponse RGPD pour la demande %s",
-                demande.pk,
+        except Exception as exc:
+            logger.error(
+                "Échec de l'envoi de la réponse RGPD pour la demande %s type=%s",
+                demande.pk, type(exc).__name__,
             )
         messages.success(request, "La demande a été mise à jour.")
         return redirect("rgpd:admin_demandes_rgpd_list")

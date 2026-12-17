@@ -73,10 +73,10 @@ class UtilisateurAdmin(UserAdmin):
             )
             try:
                 envoyer_email_validation(utilisateur)
-            except Exception:
-                logger.exception(
-                    "Échec de l'envoi de l'email de validation pour %s",
-                    utilisateur.username,
+            except Exception as exc:
+                logger.error(
+                    "Échec de l'envoi de l'email de validation pour user.id=%s type=%s",
+                    utilisateur.pk, type(exc).__name__,
                 )
 
     @admin.action(description="Refuser les comptes sélectionnés")
@@ -101,10 +101,10 @@ class UtilisateurAdmin(UserAdmin):
             )
             try:
                 envoyer_email_refus(utilisateur, utilisateur.motif_refus)
-            except Exception:
-                logger.exception(
-                    "Échec de l'envoi de l'email de refus pour %s",
-                    utilisateur.username,
+            except Exception as exc:
+                logger.error(
+                    "Échec de l'envoi de l'email de refus pour user.id=%s type=%s",
+                    utilisateur.pk, type(exc).__name__,
                 )
             nombre_refuses += 1
         nombre_sans_motif = queryset.count() - nombre_refuses

@@ -27,7 +27,7 @@ def _envoyer(destinataire, sujet, template, contexte, type_email):
         fail_silently=False,
         html_message=html_message,
     )
-    logger.info("Email %s envoyé à %s.", type_email, email.strip())
+    logger.info("Email %s envoyé.", type_email)
     return resultat
 
 

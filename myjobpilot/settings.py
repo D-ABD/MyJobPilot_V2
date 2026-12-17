@@ -162,21 +162,28 @@ _LOG_HANDLERS = {
 _LOG_FILE = (os.getenv("LOG_FILE") or "").strip()
 if _LOG_FILE:
     _LOG_HANDLERS["file"] = {
-        "class": "logging.handlers.RotatingFileHandler",
+        "class": "myjobpilot.logging_utils.PrivateRotatingFileHandler",
         "filename": _LOG_FILE,
         "maxBytes": int(os.getenv("LOG_MAX_BYTES", str(5 * 1024 * 1024))),
         "backupCount": int(os.getenv("LOG_BACKUP_COUNT", "3")),
         "formatter": "standard",
         "encoding": "utf-8",
     }
+# La rotation doit rester active lorsque LOG_FILE est configuré.
+if _LOG_FILE and (
+    _LOG_HANDLERS["file"]["maxBytes"] <= 0 or _LOG_HANDLERS["file"]["backupCount"] <= 0
+):
+    raise ImproperlyConfigured("LOG_MAX_BYTES et LOG_BACKUP_COUNT doivent être positifs.")
 _ACTIVE_HANDLERS = list(_LOG_HANDLERS)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": _LOG_FORMATTERS,
+    "filters": {"safe_request": {"()": "myjobpilot.logging_utils.SafeRequestFilter"}},
     "handlers": _LOG_HANDLERS,
     "loggers": {
         "django.request": {
+            "filters": ["safe_request"],
             "handlers": _ACTIVE_HANDLERS,
             "level": "ERROR",
             "propagate": False,
