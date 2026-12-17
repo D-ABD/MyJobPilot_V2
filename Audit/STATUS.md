@@ -1,13 +1,13 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 17/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 9e74d62024dad66d73e6ccc8c781ed00ad6da3ce  
-**CI** : [✅ Succès, exécution 33](https://github.com/D-ABD/MyJobPilot_V2/actions/runs/49930354166)  
+**Commit HEAD de référence avant cette mise à jour** : d3df58cff33b54e605fd0d5ceb80f2003455ac54  
+**CI** : en attente de vérification pour les nouveaux tests
 **Branche** : main
 
-La CI de référence a exécuté 626 tests avec succès, Ruff sans erreur et
-une couverture de 90,69 %. Ces résultats concernent le commit indiqué.
-Chaque nouveau commit doit être vérifié dans GitHub Actions.
+La CI précédente a exécuté 626 tests avec succès, Ruff sans erreur et
+une couverture de 90,69 %. Les tests ajoutés pour le groupe 1 restent à
+vérifier dans GitHub Actions.
 
 ---
 
@@ -113,7 +113,7 @@ Aucun déploiement de production n'est autorisé par ces statuts.
 | HSTS includeSubDomains/preload | Conditionnel au TLS | S | ⏳ Décision après validation des sous-domaines |
 | Licence | Décision propriétaire | S | ⏳ Non choisie |
 | CDN SRI ou hébergement local | P2, D6 | S/M | ⏸️ Différé |
-| Couverture de certains chemins (creer_demo, seed_badges, forms, rgpd) | P2 | S/M | ⏳ À réévaluer sur le rapport courant |
+| Mesure après tests Groupe 1 | P2 | S | ⏳ Vérifier le rapport CI |
 | Logs, chemin et droits utilisateur | Exploitation | S/M | ⏳ À vérifier sur staging |
 
 LocMemCache est indépendant par processus. Ouvrir un lot de cache partagé
@@ -172,6 +172,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 17/12/2026 | [d3df58c](https://github.com/D-ABD/MyJobPilot_V2/commit/d3df58cff33b54e605fd0d5ceb80f2003455ac54) | Tests Groupe 1 : commande démo, seed badges, formulaires admin et RGPD ; CI à vérifier |
 | 17/12/2026 00:19 | [9e74d62](https://github.com/D-ABD/MyJobPilot_V2/commit/9e74d62024dad66d73e6ccc8c781ed00ad6da3ce) | docs(plan): L3.9 — report D6 documenté |
 | 17/12/2026 00:19 | [770554c](https://github.com/D-ABD/MyJobPilot_V2/commit/770554c896e586067de9792007836aaee8ad1485) | docs(audit): L3.9 — risque CDN et report D6 |
 | 17/12/2026 00:10 | [ab93c5e](https://github.com/D-ABD/MyJobPilot_V2/commit/ab93c5e7d4f88bf46b8a35d9e01764eb1b263d14) | docs(plan): L3.5 — découpage des vues à FAIT |
