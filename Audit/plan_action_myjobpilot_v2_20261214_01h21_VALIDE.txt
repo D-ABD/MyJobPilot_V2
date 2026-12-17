@@ -1,3 +1,5 @@
+Note de suivi : voir Audit/STATUS.md pour l'état d'avancement.
+
 ================================================================
 PLAN D'ACTION MYJOBPILOT V2 — VERSION CORRIGÉE
 Fichier              : plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt
