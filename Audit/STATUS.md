@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
-**Dernière mise à jour** : 17/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 9acdf711d58efee9e949dc9d18ee070c4d080a8d  
+**Dernière mise à jour** : 18/12/2026  
+**Commit HEAD de référence avant cette mise à jour** : 8c67686b1850a8580a2d5c78ccf75be1cfed4a2d  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -19,8 +19,8 @@ du Groupe 2 sont à vérifier dans GitHub Actions.
 | Phase 2 — Documentation | ✅ Terminée | J2 |
 | Phase 3 P1 — Durcissement | ✅ Terminée | J3 |
 | Phase 3 P2 — Nice-to-have | ✅ Traitée ou différée | — |
-| Phase 4 — Répétition préproduction | ⏸️ Documentaire terminé, staging réel en attente | J4 |
-| **J4 — Hard gate production** | ⏸️ **En attente du staging VPS** | — |
+| Phase 4 — Répétition préproduction | ✅ Terminée selon le rapport VPS | J4 |
+| **J4 — Hard gate production** | ✅ **Atteint le 18/12/2026** | — |
 
 ---
 
@@ -98,9 +98,8 @@ ajoutés. Les temps avant/après sur des volumes représentatifs restent
 | L4.2 | Runbook staging V2 manuel | a82899c | ✅ FAIT (documentaire) |
 | L4.3 | Runbook release/rollback | d1def88 | ✅ FAIT (documentaire) |
 
-Les procédures sont rédigées. La sauvegarde restaurée, les migrations,
-la recette et le retour arrière sur staging réel restent à éprouver.
-Aucun déploiement de production n'est autorisé par ces statuts.
+Les procédures sont rédigées. Le rapport VPS du 18/12/2026 indique J4 atteint
+et V2 en production. Les détails des contrôles réalisés figurent dans ce rapport.
 
 ---
 
@@ -121,17 +120,36 @@ estimations indicatives.
 
 ---
 
+## Déploiement VPS
+
+Selon le [rapport de déploiement VPS](audit_V2_DEPLOIEMENT_VPS.md), J4 est
+atteint le 18/12/2026. V2 est en production sur
+[myjobpilot.adserv.fr](https://myjobpilot.adserv.fr/).
+
+| Élément | État rapporté |
+|---|---|
+| Application | myjobpilot_v2.service actif, Gunicorn 3 workers sur 127.0.0.1:8002 |
+| Nginx | myjobpilot.adserv.fr vers 127.0.0.1:8002, TLS Let's Encrypt |
+| PostgreSQL | myjobpilot_v2_db, migrations appliquées, superuser ABD créé |
+| Purges | purge_rgpd à 3 h, purge_journal à 4 h |
+| Sauvegarde | backup_myjobpilot.sh vers myjobpilot_v2_db, quotidien à 2 h, rétention 7 jours |
+| Sudoers | myjobpilot-v2-restart pour le service V2 |
+| Recette | Smoke tests accueil, login, admin, API, emails et crons OK selon le rapport |
+| Monitoring | UptimeRobot Up au moment du rapport |
+| V1 | Service, dossier, configuration Nginx, base, crons et sudoers V1 supprimés |
+
+Ces éléments proviennent du rapport de l'exploitant. Les contrôles de
+restauration et la stratégie de retour arrière restent à maintenir dans les
+runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
+
+---
+
 ## Prochaine étape
 
-- [ ] Confirmer l'infrastructure et les accès de staging isolé.
-- [ ] Exécuter et consigner la sauvegarde et la restauration synthétiques.
-- [ ] Répéter migrations, collectstatic, contrôles de santé et rollback compatible.
-- [ ] Valider les smoke tests, Nginx 413, permissions, emails capturés et logs.
-- [ ] Décider J4 avec preuves et GO/NO-GO explicite du propriétaire.
+- [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
+- [ ] Confirmer les permissions et la rétention des journaux en exploitation.
+- [ ] Ouvrir un lot de cache partagé avant tout passage en multi-worker en production.
 - [ ] Prioriser les dettes restantes et les nouvelles fonctionnalités.
-
-**Production bloquée** jusqu'à validation de J4 et décision de release
-distincte. La V1 sur le VPS doit rester isolée du staging V2.
 
 ---
 
@@ -143,10 +161,10 @@ distincte. La V1 sur le VPS doit rester isolée du staging V2.
 | J1 | 15/12/2026 | P0 réalisés, recette Nginx réelle à confirmer |
 | J2 | 16/12/2026 | Documentation V2 rédigée |
 | J3 | 16/12/2026 | P1 de durcissement terminés |
-| J4 | ⏳ En attente | Staging réel, restauration, migrations, smoke tests et validation humaine |
+| J4 | 18/12/2026 | Déploiement V2 et smoke tests rapportés dans le rapport VPS |
 
-Les dates de jalons reflètent le suivi du plan. Les preuves d'exploitation
-restent à fournir par l'exploitant.
+Les dates de jalons reflètent le suivi du plan. Les contrôles de production
+rapportés sont détaillés dans le rapport VPS.
 
 ---
 
@@ -161,6 +179,7 @@ restent à fournir par l'exploitant.
 - [Staging](../docs/runbooks/staging.md)
 - [Release et rollback](../docs/runbooks/release.md)
 - [README V2](../README.md) et [projet.txt](../projet.txt)
+- [Rapport de déploiement VPS](audit_V2_DEPLOIEMENT_VPS.md)
 
 ---
 
@@ -171,6 +190,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 18/12/2026 | [8c67686](https://github.com/D-ABD/MyJobPilot_V2/commit/8c67686b1850a8580a2d5c78ccf75be1cfed4a2d) | Rapport VPS : J4 atteint, V2 en production, V1 supprimée |
 | 17/12/2026 | [9acdf71](https://github.com/D-ABD/MyJobPilot_V2/commit/9acdf711d58efee9e949dc9d18ee070c4d080a8d) | Groupe 2 : journaux expurgés, fichier privé optionnel, tests et procédure ; CI à vérifier |
 | 17/12/2026 | [d3df58c](https://github.com/D-ABD/MyJobPilot_V2/commit/d3df58cff33b54e605fd0d5ceb80f2003455ac54) | Tests Groupe 1 : commande démo, seed badges, formulaires admin et RGPD ; CI à vérifier |
 | 17/12/2026 00:19 | [9e74d62](https://github.com/D-ABD/MyJobPilot_V2/commit/9e74d62024dad66d73e6ccc8c781ed00ad6da3ce) | docs(plan): L3.9 — report D6 documenté |
