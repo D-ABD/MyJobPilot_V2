@@ -1,0 +1,113 @@
+name: Déploiement V2
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_compatible:
+        description: "Le code précédent est compatible avec le schéma après migration"
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: myjobpilot-v2-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Vérifier autorisation et CI du commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          test "$DEPLOY_ENABLED" = "true" || { echo "Déploiement désactivé"; exit 1; }
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.workflow_runs | length')
+          test "$count" -gt 0 || { echo "CI push réussie requise pour ce SHA"; exit 1; }
+      - name: Déployer le commit vérifié par SSH
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          ROLLBACK_COMPATIBLE: ${{ inputs.rollback_compatible }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          test -n "$SSH_KEY" && test -n "$SSH_KNOWN_HOSTS"
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$GITHUB_SHA" "$ROLLBACK_COMPATIBLE" <<'REMOTE'
+          set -Eeuo pipefail
+          target="$1"
+          compatible="$2"
+          [[ "$target" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$compatible" = true || "$compatible" = false ]]
+          cd /home/myjobpilot/MyJobPilot_V2
+          python="$PWD/venv/bin/python"
+          test -x "$python"
+          git diff --quiet
+          git diff --cached --quiet
+          previous=$(git rev-parse HEAD)
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse origin/main)" = "$target" || { echo "main a avancé, relancer sur le dernier SHA"; exit 1; }
+          if [ "$previous" = "$target" ]; then
+            echo "Commit déjà installé"
+            exit 0
+          fi
+          stage=backup
+          recover() {
+            code=$?
+            trap - ERR
+            echo "Échec à l'étape $stage. Version précédente : $previous" >&2
+            if [ "$stage" = post_migration ] && [ "$compatible" = true ]; then
+              echo "Retour au code précédent, schéma conservé." >&2
+              if git checkout --detach "$previous" &&
+                 "$python" -m pip install -r requirements.txt &&
+                 "$python" manage.py collectstatic --noinput &&
+                 sudo -n /usr/bin/systemctl restart myjobpilot_v2; then
+                echo "Retour du code effectué, vérifier la santé du site." >&2
+              else
+                echo "Retour incomplet : intervention opérateur requise." >&2
+              fi
+            else
+              echo "Intervention opérateur requise, aucune restauration SQL automatique." >&2
+            fi
+            exit "$code"
+          }
+          trap recover ERR
+          sudo -n /usr/local/sbin/myjobpilot-v2-backup
+          stage=pre_migration
+          git checkout --detach "$target"
+          "$python" -m pip install -r requirements.txt
+          "$python" manage.py check
+          "$python" manage.py migrate --plan
+          stage=migration
+          "$python" manage.py migrate --noinput
+          stage=post_migration
+          "$python" manage.py collectstatic --noinput
+          sudo -n /usr/bin/systemctl restart myjobpilot_v2
+          sudo -n /usr/bin/systemctl is-active --quiet myjobpilot_v2
+          status=$(curl --silent --show-error --max-time 20 --retry 3 --retry-delay 3 --output /dev/null --write-out '%{http_code}' https://myjobpilot.adserv.fr/)
+          test "$status" = 200
+          trap - ERR
+          echo "Déploiement vérifié : $target"
+          REMOTE

@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 18/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : a7d89faeb66d5b6238f0c17dd1e8d6f8358ab289  
+**Commit HEAD de référence avant cette mise à jour** : 5085c8cc6eb4bd4dc0288eb7061c2965a2562bf4  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -174,9 +174,14 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 
 - **Effort** : 1-2 h
 - **Priorité** : Haute
-- **Description** : Workflow deploy.yml, clé SSH dédiée, secrets GitHub, health check, rollback
+- **Description** : Workflow deploy.yml déclenché manuellement, contrôle CI,
+  sauvegarde, migrations, collectstatic, redémarrage, health check et retour
+  du code conditionnel à la compatibilité du schéma.
 - **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
-- **Statut** : ⏳ À faire
+- **Statut** : ⏳ Préparé, configuration VPS/GitHub et répétition staging à valider
+- **Sécurité** : désactivé par défaut. Clé dédiée, empreinte hôte, approbateurs
+  et wrapper de sauvegarde à configurer par l'exploitant. Aucun déploiement
+  de production exécuté pour ce lot.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
@@ -241,6 +246,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 18/12/2026 | — | Lot 2 après J4 : workflow et procédure préparés, validation exploitation en attente |
 | 18/12/2026 | — | Lot 1 après J4 : alerte email systemd configurée et test manuel réussi |
 | 18/12/2026 | cbbe5ad | J4 atteint, V2 en production |
 | 18/12/2026 | [8c67686](https://github.com/D-ABD/MyJobPilot_V2/commit/8c67686b1850a8580a2d5c78ccf75be1cfed4a2d) | Rapport VPS : J4 atteint, V2 en production, V1 supprimée |
