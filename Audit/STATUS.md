@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 18/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : cbbe5ada5041b3468e2e02721d05d216b68b91b6  
+**Commit HEAD de référence avant cette mise à jour** : a7d89faeb66d5b6238f0c17dd1e8d6f8358ab289  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -159,9 +159,16 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 
 - **Effort** : 15 min
 - **Priorité** : Haute
-- **Description** : Script sendmail, service template et OnFailure= sur myjobpilot_v2.service
+- **Description** : Script systemd-email.sh, service template et OnFailure= sur myjobpilot_v2.service
 - **Fichiers** : /usr/local/bin/systemd-email.sh, /etc/systemd/system/status_email_user@.service
-- **Statut** : ⏳ À faire
+- **Statut** : ✅ FAIT
+- **Date** : 18/12/2026
+- **Utilisateur** : abd
+- **SMTP** : Brevo via msmtp, configuration /home/abd/.msmtprc
+- **Vérifications** : envoi de test réussi, service chargé (LoadState=loaded),
+  User=abd et OnFailure lié à status_email_user@myjobpilot_v2.service.service.
+- **Déclenchement réel** : configuration vérifiée sans interrompre le site.
+  Le parcours lors d'une panne réelle reste à observer.
 
 ### 2. Déploiement automatique V2 (GitHub Actions + SSH)
 
@@ -234,6 +241,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 18/12/2026 | — | Lot 1 après J4 : alerte email systemd configurée et test manuel réussi |
 | 18/12/2026 | cbbe5ad | J4 atteint, V2 en production |
 | 18/12/2026 | [8c67686](https://github.com/D-ABD/MyJobPilot_V2/commit/8c67686b1850a8580a2d5c78ccf75be1cfed4a2d) | Rapport VPS : J4 atteint, V2 en production, V1 supprimée |
 | 17/12/2026 | [9acdf71](https://github.com/D-ABD/MyJobPilot_V2/commit/9acdf711d58efee9e949dc9d18ee070c4d080a8d) | Groupe 2 : journaux expurgés, fichier privé optionnel, tests et procédure ; CI à vérifier |
