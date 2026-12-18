@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 18/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 8c67686b1850a8580a2d5c78ccf75be1cfed4a2d  
+**Commit HEAD de référence avant cette mise à jour** : cbbe5ada5041b3468e2e02721d05d216b68b91b6  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -107,16 +107,16 @@ et V2 en production. Les détails des contrôles réalisés figurent dans ce rap
 
 | Dette | Priorité | Effort estimé | Statut |
 |---|---|---|---|
-| Cache partagé Redis/Memcached | Avant multi-worker production | M | ⏳ À ouvrir avant multi-worker |
+| Cache partagé Redis/Memcached | Haute, 3 workers en production | M | ⏳ À faire |
 | HSTS includeSubDomains/preload | Conditionnel au TLS | S | ⏳ Décision après validation des sous-domaines |
 | Licence | Décision propriétaire | S | ⏳ Non choisie |
 | CDN SRI ou hébergement local | P2, D6 | S/M | ⏸️ Différé |
 | Mesure après tests Groupe 1 | P2 | S | ⏳ Vérifier le rapport CI |
 | Journaux en exploitation | Exploitation | S/M | ⏳ Contrôles staging dans docs/runbooks/logging.md |
 
-LocMemCache est indépendant par processus. Ouvrir un lot de cache partagé
-avant tout passage en multi-worker en production. Les efforts sont des
-estimations indicatives.
+LocMemCache est indépendant par processus. Le rapport VPS indique déjà trois
+workers en production. Évaluer le besoin de partage et d'invalidation avant
+la prochaine évolution concernée. Les efforts sont des estimations indicatives.
 
 ---
 
@@ -148,8 +148,52 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
 - [ ] Confirmer les permissions et la rétention des journaux en exploitation.
-- [ ] Ouvrir un lot de cache partagé avant tout passage en multi-worker en production.
+- [ ] Prioriser les [lots optionnels après J4](#après-j4--lots-optionnels).
 - [ ] Prioriser les dettes restantes et les nouvelles fonctionnalités.
+
+---
+
+## APRÈS J4 — LOTS OPTIONNELS
+
+### 1. Alerte email sur crash (systemd OnFailure=)
+
+- **Effort** : 15 min
+- **Priorité** : Haute
+- **Description** : Script sendmail, service template et OnFailure= sur myjobpilot_v2.service
+- **Fichiers** : /usr/local/bin/systemd-email.sh, /etc/systemd/system/status_email_user@.service
+- **Statut** : ⏳ À faire
+
+### 2. Déploiement automatique V2 (GitHub Actions + SSH)
+
+- **Effort** : 1-2 h
+- **Priorité** : Haute
+- **Description** : Workflow deploy.yml, clé SSH dédiée, secrets GitHub, health check, rollback
+- **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
+- **Statut** : ⏳ À faire
+
+### 3. Cache partagé Redis (Groupe 4)
+
+- **Effort** : 1-2 h
+- **Priorité** : Haute
+- **Description** : Installer Redis, django-redis, section CACHES configurable, CACHE_URL
+- **Fichiers** : myjobpilot/settings.py, requirements.txt, .env.example, docs/runbooks/redis.md
+- **Statut** : ⏳ À faire
+
+### 4. Monitoring avancé
+
+- **Effort** : 2-3 h
+- **Priorité** : Moyenne
+- **Description** : Script bash + cron (CPU/RAM/disque/service), ou django-o11y (Prometheus)
+- **Fichiers** : /home/abd/monitor_myjobpilot.sh, crontab
+- **Statut** : ⏳ À faire
+
+### 5. HSTS sous-domaines (conditionnel TLS)
+
+- **Effort** : 30 min
+- **Priorité** : Basse
+- **Description** : Audit DNS et TLS des sous-domaines, activer SECURE_HSTS_INCLUDE_SUBDOMAINS si sûr
+- **Fichiers** : myjobpilot/settings.py
+- **Statut** : ⏳ Conditionnel (après audit DNS et validation TLS)
 
 ---
 
@@ -190,6 +234,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 18/12/2026 | cbbe5ad | J4 atteint, V2 en production |
 | 18/12/2026 | [8c67686](https://github.com/D-ABD/MyJobPilot_V2/commit/8c67686b1850a8580a2d5c78ccf75be1cfed4a2d) | Rapport VPS : J4 atteint, V2 en production, V1 supprimée |
 | 17/12/2026 | [9acdf71](https://github.com/D-ABD/MyJobPilot_V2/commit/9acdf711d58efee9e949dc9d18ee070c4d080a8d) | Groupe 2 : journaux expurgés, fichier privé optionnel, tests et procédure ; CI à vérifier |
 | 17/12/2026 | [d3df58c](https://github.com/D-ABD/MyJobPilot_V2/commit/d3df58cff33b54e605fd0d5ceb80f2003455ac54) | Tests Groupe 1 : commande démo, seed badges, formulaires admin et RGPD ; CI à vérifier |
