@@ -178,19 +178,20 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   sauvegarde, migrations, collectstatic, redémarrage, health check et retour
   du code conditionnel à la compatibilité du schéma.
 - **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
-- **Statut** : ⏳ Premier dump chiffré réalisé selon le rapport VPS ; restauration,
-  transfert externe, configuration GitHub et répétition staging à valider
+- **Statut** : ⏳ Premier dump chiffré copié sur le Mac selon les sorties fournies ;
+  restauration, transfert récurrent, configuration GitHub et staging à valider
 - **Sécurité** : workflow désactivé par défaut. Clé dédiée, empreinte hôte et
   approbateurs restent à confirmer. Aucun déploiement exécuté pour ce lot.
 - **Installation rapportée** : wrapper /usr/local/sbin/myjobpilot-v2-backup
   root:root 750 ; configuration age root:root 600 ; répertoires privés 700 ;
   verrou stable root:root 600. age 1.1.1 installé depuis Ubuntu.
 - **Contrôles rapportés** : bash -n et visudo -c réussis ; autorisation sudo
-  limitée au wrapper sans argument pour myjobpilot. Wrapper non exécuté.
+  limitée au wrapper sans argument pour myjobpilot. Wrapper ensuite testé une fois.
 - **Premier test rapporté le 19/12/2026** : archive chiffrée de 106506 octets
   dans /var/backups/myjobpilot-v2/myjobpilot-v2_20261219T165344Z/.
-  Contrôles SHA-256 avant et après publication : OK.
-- **À valider** : restauration isolée, transfert hors serveur, rétention et
+  Contrôles SHA-256 avant et après publication : OK. Copie sur le Mac réussie,
+  SHA-256 également OK sur le Mac selon la sortie fournie.
+- **À valider** : restauration isolée, transfert récurrent hors serveur, rétention et
   répétition du déploiement. Une somme valide ne prouve pas la restauration.
   Sauvegardes historiques et droits de abd conservés selon le rapport.
 - **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
@@ -268,6 +269,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : copie chiffrée sur Mac, SHA-256 OK selon le terminal ; restauration à tester |
 | 19/12/2026 | — | Lot 2 : premier dump chiffré rapporté, SHA-256 OK ; restauration isolée à tester |
 | 19/12/2026 | — | Lot 2 : wrapper age installé selon le rapport VPS, syntaxe et sudoers validés ; restauration et activation en attente |
 | 19/12/2026 | — | Lot 2 : umask 077 confirmé dans le script de sauvegarde |
