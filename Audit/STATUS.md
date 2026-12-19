@@ -178,8 +178,8 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   sauvegarde, migrations, collectstatic, redémarrage, health check et retour
   du code conditionnel à la compatibilité du schéma.
 - **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
-- **Statut** : ⏳ Premier dump chiffré copié sur le Mac selon les sorties fournies ;
-  restauration, transfert récurrent, configuration GitHub et staging à valider
+- **Statut** : ⏳ Restauration technique isolée réussie sur Mac selon la sortie
+  fournie ; transfert récurrent, configuration GitHub et staging à valider
 - **Sécurité** : workflow désactivé par défaut. Clé dédiée, empreinte hôte et
   approbateurs restent à confirmer. Aucun déploiement exécuté pour ce lot.
 - **Installation rapportée** : wrapper /usr/local/sbin/myjobpilot-v2-backup
@@ -191,8 +191,12 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   dans /var/backups/myjobpilot-v2/myjobpilot-v2_20261219T165344Z/.
   Contrôles SHA-256 avant et après publication : OK. Copie sur le Mac réussie,
   SHA-256 également OK sur le Mac selon la sortie fournie.
-- **À valider** : restauration isolée, transfert récurrent hors serveur, rétention et
-  répétition du déploiement. Une somme valide ne prouve pas la restauration.
+- **Restauration rapportée le 19/12/2026** : instance temporaire PostgreSQL 18.1
+  sur Mac, socket privé sans écoute réseau, restauration sans propriétaires ni ACL.
+  Lecture de django_migrations : 46 lignes. Instance arrêtée et supprimée.
+  Avertissement age sur le risque quantique futur de la clé classique ; test réussi.
+- **À valider** : transfert récurrent hors serveur, rétention, contrôles métier,
+  rôles/ACL et répétition du déploiement. Le test ne valide pas toute la recette.
   Sauvegardes historiques et droits de abd conservés selon le rapport.
 - **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
   service sous myjobpilot, sudo systemctl limité au service V2. Wrapper de
@@ -203,7 +207,7 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   en 600. Le fichier manuel appartient à root, les autres à abd.
 - **Configuration rapportée** : umask 077 présent à la ligne 2 du script.
 - **À vérifier** : droits du prochain fichier créé par le cron, identité de la
-  base des anciens dumps et restauration isolée. Aucun wrapper root
+  base des anciens dumps et restauration avec les rôles/ACL réels. Aucun wrapper root
   ne doit exécuter un script modifiable par un compte non privilégié.
 
 ### 3. Cache partagé Redis (Groupe 4)
@@ -269,6 +273,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : restauration isolée sur Mac réussie selon le terminal, 46 migrations lues, instance supprimée |
 | 19/12/2026 | — | Lot 2 : copie chiffrée sur Mac, SHA-256 OK selon le terminal ; restauration à tester |
 | 19/12/2026 | — | Lot 2 : premier dump chiffré rapporté, SHA-256 OK ; restauration isolée à tester |
 | 19/12/2026 | — | Lot 2 : wrapper age installé selon le rapport VPS, syntaxe et sudoers validés ; restauration et activation en attente |
