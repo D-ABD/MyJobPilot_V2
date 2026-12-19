@@ -219,6 +219,11 @@ reste en place. Aucun email envoyé lors de ce test. Envoi hebdomadaire,
 bascule et transfert hors serveur à valider. Le cron historique produit
 encore des dumps non chiffrés avec purge après sept jours.
 
+**Test SMTP du 19/12/2026** : échec rapporté de msmtp (code 77).
+Aucun envoi confirmé, aucun nouvel essai. Timers désactivés, cron historique
+conservé et archive chiffrée avec SHA-256 valide. Diagnostic SMTP à poursuivre
+avant toute bascule.
+
 ### 3. Cache partagé Redis (Groupe 4)
 
 - **Effort** : 1-2 h
@@ -282,6 +287,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Test SMTP échoué (77) selon le rapport VPS ; bascule suspendue |
 | 19/12/2026 | — | Lot 2 : unités de sauvegarde et mail installées ; test manuel de sauvegarde chiffrée et SHA-256 réussis selon le rapport VPS ; timers désactivés |
 | 19/12/2026 | — | Lot 2 : restauration isolée sur Mac réussie selon le terminal, 46 migrations lues, instance supprimée |
 | 19/12/2026 | — | Lot 2 : copie chiffrée sur Mac, SHA-256 OK selon le terminal ; restauration à tester |
