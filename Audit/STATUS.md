@@ -189,7 +189,8 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   18h04 valide. Répertoire backups en 775, parent en 755.
 - **Droits corrigés selon l'exploitant** : fichiers myjobpilot_*.sql.gz existants
   en 600. Le fichier manuel appartient à root, les autres à abd.
-- **À vérifier** : umask 077 pour les prochaines sauvegardes, identité de la
+- **Configuration rapportée** : umask 077 présent à la ligne 2 du script.
+- **À vérifier** : droits du prochain fichier créé par le cron, identité de la
   base des anciens dumps et restauration isolée. Aucun wrapper root
   ne doit exécuter un script modifiable par un compte non privilégié.
 
@@ -256,6 +257,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : umask 077 confirmé dans le script de sauvegarde |
 | 19/12/2026 | — | Lot 2 : droits 600 rapportés pour les sauvegardes MyJobPilot existantes |
 | 19/12/2026 | — | Lot 2 : compression du dump vérifiée, droits de sauvegarde à resserrer |
 | 19/12/2026 | — | Lot 2 : inventaire VPS de la sauvegarde et des permissions, configuration en attente |
