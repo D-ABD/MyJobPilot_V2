@@ -221,9 +221,11 @@ encore des dumps non chiffrés avec purge après sept jours.
 
 **Test SMTP du 19/12/2026** : échec rapporté de msmtp (code 77).
 Un test de diagnostic ultérieur a reçu SMTP 535, authentification rejetée.
-Aucun succès SMTP confirmé. Timers désactivés, cron historique conservé et
-archive chiffrée avec SHA-256 valide. Vérifier les identifiants SMTP Brevo
-avant toute bascule.
+Aucun succès SMTP confirmé. Selon la comparaison VPS, Django utilise SMTP
+et le couple identifiant/clé diffère de celui de msmtp. La validité du couple
+Django auprès de Brevo reste à confirmer. Timers désactivés, cron historique
+conservé et archive chiffrée avec SHA-256 valide. Synchronisation éventuelle
+et test SMTP restent à autoriser.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
