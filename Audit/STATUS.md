@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 19/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 3b13df1feb7cc2cbf582339daa7720501303b6d4  
+**Commit HEAD de référence avant cette mise à jour** : 4f426d0429a400a2fd1cbe3eabd591fd5cb25a63  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -187,8 +187,10 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   sauvegarde absent. Script existant détenu par abd, mode 755.
 - **Contrôle rapporté** : PostgreSQL 16.16, compression du dump du 18/12 à
   18h04 valide. Répertoire backups en 775, parent en 755.
-- **À vérifier** : confidentialité des sauvegardes (fichiers 664 et 644),
-  identité de la base du dump et restauration isolée. Aucun wrapper root
+- **Droits corrigés selon l'exploitant** : fichiers myjobpilot_*.sql.gz existants
+  en 600. Le fichier manuel appartient à root, les autres à abd.
+- **À vérifier** : umask 077 pour les prochaines sauvegardes, identité de la
+  base des anciens dumps et restauration isolée. Aucun wrapper root
   ne doit exécuter un script modifiable par un compte non privilégié.
 
 ### 3. Cache partagé Redis (Groupe 4)
@@ -254,6 +256,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : droits 600 rapportés pour les sauvegardes MyJobPilot existantes |
 | 19/12/2026 | — | Lot 2 : compression du dump vérifiée, droits de sauvegarde à resserrer |
 | 19/12/2026 | — | Lot 2 : inventaire VPS de la sauvegarde et des permissions, configuration en attente |
 | 18/12/2026 | — | Lot 2 après J4 : workflow et procédure préparés, validation exploitation en attente |
