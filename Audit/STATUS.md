@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 19/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 4f426d0429a400a2fd1cbe3eabd591fd5cb25a63  
+**Référence précédente** : 4f426d0429a400a2fd1cbe3eabd591fd5cb25a63  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -210,6 +210,15 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   base des anciens dumps et restauration avec les rôles/ACL réels. Aucun wrapper root
   ne doit exécuter un script modifiable par un compte non privilégié.
 
+**Planification des sauvegardes chiffrées, 19/12/2026** : helper mail et
+unités systemd installés selon le rapport VPS. Syntaxe Python et unités
+validées. Test manuel de myjobpilot-v2-backup.service réussi :
+archive de 106506 octets, permissions 600, SHA-256 OK.
+Les timers restent désactivés et inactifs ; le cron historique de 02 h
+reste en place. Aucun email envoyé lors de ce test. Envoi hebdomadaire,
+bascule et transfert hors serveur à valider. Le cron historique produit
+encore des dumps non chiffrés avec purge après sept jours.
+
 ### 3. Cache partagé Redis (Groupe 4)
 
 - **Effort** : 1-2 h
@@ -273,6 +282,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : unités de sauvegarde et mail installées ; test manuel de sauvegarde chiffrée et SHA-256 réussis selon le rapport VPS ; timers désactivés |
 | 19/12/2026 | — | Lot 2 : restauration isolée sur Mac réussie selon le terminal, 46 migrations lues, instance supprimée |
 | 19/12/2026 | — | Lot 2 : copie chiffrée sur Mac, SHA-256 OK selon le terminal ; restauration à tester |
 | 19/12/2026 | — | Lot 2 : premier dump chiffré rapporté, SHA-256 OK ; restauration isolée à tester |
