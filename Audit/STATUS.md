@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
-**Dernière mise à jour** : 18/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 5085c8cc6eb4bd4dc0288eb7061c2965a2562bf4  
+**Dernière mise à jour** : 19/12/2026  
+**Commit HEAD de référence avant cette mise à jour** : 4b9961972d1f194ff7f194dcc8b2f60c2d9b8fc5  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -182,6 +182,12 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 - **Sécurité** : désactivé par défaut. Clé dédiée, empreinte hôte, approbateurs
   et wrapper de sauvegarde à configurer par l'exploitant. Aucun déploiement
   de production exécuté pour ce lot.
+- **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
+  service sous myjobpilot, sudo systemctl limité au service V2. Wrapper de
+  sauvegarde absent. Script existant détenu par abd, mode 755.
+- **À vérifier** : accès aux sauvegardes et confidentialité des fichiers
+  (modes observés 664 et 644), intégrité et restauration. Aucun wrapper root
+  ne doit exécuter un script modifiable par un compte non privilégié.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
@@ -246,6 +252,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : inventaire VPS de la sauvegarde et des permissions, configuration en attente |
 | 18/12/2026 | — | Lot 2 après J4 : workflow et procédure préparés, validation exploitation en attente |
 | 18/12/2026 | — | Lot 1 après J4 : alerte email systemd configurée et test manuel réussi |
 | 18/12/2026 | cbbe5ad | J4 atteint, V2 en production |
