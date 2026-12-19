@@ -178,8 +178,8 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   sauvegarde, migrations, collectstatic, redémarrage, health check et retour
   du code conditionnel à la compatibilité du schéma.
 - **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
-- **Statut** : ⏳ Wrapper installé selon le rapport VPS ; sauvegarde, restauration,
-  configuration GitHub et répétition staging à valider
+- **Statut** : ⏳ Premier dump chiffré réalisé selon le rapport VPS ; restauration,
+  transfert externe, configuration GitHub et répétition staging à valider
 - **Sécurité** : workflow désactivé par défaut. Clé dédiée, empreinte hôte et
   approbateurs restent à confirmer. Aucun déploiement exécuté pour ce lot.
 - **Installation rapportée** : wrapper /usr/local/sbin/myjobpilot-v2-backup
@@ -187,9 +187,12 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   verrou stable root:root 600. age 1.1.1 installé depuis Ubuntu.
 - **Contrôles rapportés** : bash -n et visudo -c réussis ; autorisation sudo
   limitée au wrapper sans argument pour myjobpilot. Wrapper non exécuté.
-- **À valider** : premier dump chiffré, transfert hors serveur, rétention,
-  restauration isolée et répétition du déploiement. Sauvegardes historiques
-  et droits de abd conservés selon le rapport.
+- **Premier test rapporté le 19/12/2026** : archive chiffrée de 106506 octets
+  dans /var/backups/myjobpilot-v2/myjobpilot-v2_20261219T165344Z/.
+  Contrôles SHA-256 avant et après publication : OK.
+- **À valider** : restauration isolée, transfert hors serveur, rétention et
+  répétition du déploiement. Une somme valide ne prouve pas la restauration.
+  Sauvegardes historiques et droits de abd conservés selon le rapport.
 - **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
   service sous myjobpilot, sudo systemctl limité au service V2. Wrapper de
   sauvegarde alors absent. Script existant détenu par abd, mode 755.
@@ -265,6 +268,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : premier dump chiffré rapporté, SHA-256 OK ; restauration isolée à tester |
 | 19/12/2026 | — | Lot 2 : wrapper age installé selon le rapport VPS, syntaxe et sudoers validés ; restauration et activation en attente |
 | 19/12/2026 | — | Lot 2 : umask 077 confirmé dans le script de sauvegarde |
 | 19/12/2026 | — | Lot 2 : droits 600 rapportés pour les sauvegardes MyJobPilot existantes |
