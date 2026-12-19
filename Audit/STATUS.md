@@ -178,13 +178,21 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
   sauvegarde, migrations, collectstatic, redémarrage, health check et retour
   du code conditionnel à la compatibilité du schéma.
 - **Fichiers** : .github/workflows/deploy.yml, docs/runbooks/deploy.md
-- **Statut** : ⏳ Préparé, configuration VPS/GitHub et répétition staging à valider
-- **Sécurité** : désactivé par défaut. Clé dédiée, empreinte hôte, approbateurs
-  et wrapper de sauvegarde à configurer par l'exploitant. Aucun déploiement
-  de production exécuté pour ce lot.
+- **Statut** : ⏳ Wrapper installé selon le rapport VPS ; sauvegarde, restauration,
+  configuration GitHub et répétition staging à valider
+- **Sécurité** : workflow désactivé par défaut. Clé dédiée, empreinte hôte et
+  approbateurs restent à confirmer. Aucun déploiement exécuté pour ce lot.
+- **Installation rapportée** : wrapper /usr/local/sbin/myjobpilot-v2-backup
+  root:root 750 ; configuration age root:root 600 ; répertoires privés 700 ;
+  verrou stable root:root 600. age 1.1.1 installé depuis Ubuntu.
+- **Contrôles rapportés** : bash -n et visudo -c réussis ; autorisation sudo
+  limitée au wrapper sans argument pour myjobpilot. Wrapper non exécuté.
+- **À valider** : premier dump chiffré, transfert hors serveur, rétention,
+  restauration isolée et répétition du déploiement. Sauvegardes historiques
+  et droits de abd conservés selon le rapport.
 - **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
   service sous myjobpilot, sudo systemctl limité au service V2. Wrapper de
-  sauvegarde absent. Script existant détenu par abd, mode 755.
+  sauvegarde alors absent. Script existant détenu par abd, mode 755.
 - **Contrôle rapporté** : PostgreSQL 16.16, compression du dump du 18/12 à
   18h04 valide. Répertoire backups en 775, parent en 755.
 - **Droits corrigés selon l'exploitant** : fichiers myjobpilot_*.sql.gz existants
@@ -257,6 +265,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : wrapper age installé selon le rapport VPS, syntaxe et sudoers validés ; restauration et activation en attente |
 | 19/12/2026 | — | Lot 2 : umask 077 confirmé dans le script de sauvegarde |
 | 19/12/2026 | — | Lot 2 : droits 600 rapportés pour les sauvegardes MyJobPilot existantes |
 | 19/12/2026 | — | Lot 2 : compression du dump vérifiée, droits de sauvegarde à resserrer |
