@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 19/12/2026  
-**Commit HEAD de référence avant cette mise à jour** : 4b9961972d1f194ff7f194dcc8b2f60c2d9b8fc5  
+**Commit HEAD de référence avant cette mise à jour** : 3b13df1feb7cc2cbf582339daa7720501303b6d4  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -185,8 +185,10 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 - **Vérifications VPS rapportées le 19/12** : dépôt propre, HEAD d188ce6,
   service sous myjobpilot, sudo systemctl limité au service V2. Wrapper de
   sauvegarde absent. Script existant détenu par abd, mode 755.
-- **À vérifier** : accès aux sauvegardes et confidentialité des fichiers
-  (modes observés 664 et 644), intégrité et restauration. Aucun wrapper root
+- **Contrôle rapporté** : PostgreSQL 16.16, compression du dump du 18/12 à
+  18h04 valide. Répertoire backups en 775, parent en 755.
+- **À vérifier** : confidentialité des sauvegardes (fichiers 664 et 644),
+  identité de la base du dump et restauration isolée. Aucun wrapper root
   ne doit exécuter un script modifiable par un compte non privilégié.
 
 ### 3. Cache partagé Redis (Groupe 4)
@@ -252,6 +254,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 19/12/2026 | — | Lot 2 : compression du dump vérifiée, droits de sauvegarde à resserrer |
 | 19/12/2026 | — | Lot 2 : inventaire VPS de la sauvegarde et des permissions, configuration en attente |
 | 18/12/2026 | — | Lot 2 après J4 : workflow et procédure préparés, validation exploitation en attente |
 | 18/12/2026 | — | Lot 1 après J4 : alerte email systemd configurée et test manuel réussi |
