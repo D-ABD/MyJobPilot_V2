@@ -220,8 +220,9 @@ bascule et transfert hors serveur à valider. Le cron historique produit
 encore des dumps non chiffrés avec purge après sept jours.
 
 **Test SMTP du 19/12/2026** : échec rapporté de msmtp (code 77).
-Aucun envoi confirmé, aucun nouvel essai. Timers désactivés, cron historique
-conservé et archive chiffrée avec SHA-256 valide. Diagnostic SMTP à poursuivre
+Un test de diagnostic ultérieur a reçu SMTP 535, authentification rejetée.
+Aucun succès SMTP confirmé. Timers désactivés, cron historique conservé et
+archive chiffrée avec SHA-256 valide. Vérifier les identifiants SMTP Brevo
 avant toute bascule.
 
 ### 3. Cache partagé Redis (Groupe 4)
