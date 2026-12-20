@@ -382,6 +382,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | RAP_APP : 2 candidats sensibles et 2 indéterminés ; accès distant refusé ou dépôt introuvable, publication à vérifier |
 | 20/12/2026 | — | RAP_APP : reclassement du modèle env, 4 valeurs actuelles indéterminées ; distant non joignable |
 | 20/12/2026 | — | Scan heuristique du modèle RAP_APP et de cinq révisions ; 4 et 17 correspondances potentiellement sensibles à examiner |
 | 20/12/2026 | — | RAP_APP : .env.production frontend passé à 600 selon le rapport VPS ; modèle Git inchangé |
