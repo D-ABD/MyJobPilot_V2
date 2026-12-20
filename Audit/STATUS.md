@@ -228,8 +228,19 @@ conservée. Expéditeur inchangé. Le test texte msmtp a ensuite retourné
 par le propriétaire dans Gmail. Le 20/12, sauvegarde dominicale et service
 mail réussis selon le rapport VPS (08:32 UTC, 106506 octets, SHA-256 OK,
 services en succès). Réception des deux pièces jointes confirmée par le
-propriétaire dans Gmail. Timers désactivés, cron historique conservé.
-Bascule à valider.
+propriétaire dans Gmail.
+
+**Planification activée le 20/12/2026 selon le rapport VPS** :
+- myjobpilot-v2-backup.timer : active et enabled, tous les jours à 02:00 UTC.
+  Prochaine échéance rapportée : lundi 21/12 à 02:00 UTC.
+- myjobpilot-v2-mail.timer : active et enabled, dimanche à 03:00 UTC.
+  Prochaine échéance rapportée : dimanche 27/12 à 03:00 UTC.
+- Seule la ligne cron legacy de sauvegarde MyJobPilot a été retirée.
+  Les 29 lignes restantes sont identiques au snapshot root-only (mode 600).
+  Le script legacy reste présent.
+- Aucun envoi ni backup supplémentaire pendant la bascule. Vérifier les
+  premières exécutions planifiées, la réception Gmail et la restauration.
+  Rétention sans purge automatique : surveiller l'espace disque.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
@@ -294,6 +305,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Bascule vers les timers backup et mail selon le rapport VPS ; cron legacy retiré, autres tâches préservées |
 | 20/12/2026 | — | Test dominical backup et mail réussi selon le rapport VPS ; réception des pièces jointes et bascule en attente |
 | 20/12/2026 | — | Test SMTP texte : succès rapporté (sortie 0, SMTP 250) ; réception et bascule à confirmer |
 | 20/12/2026 | — | Identifiants msmtp alignés sur Django selon le rapport VPS ; test SMTP en attente |
