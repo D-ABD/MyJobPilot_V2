@@ -205,6 +205,14 @@ de secrets sous d'autres noms. Aucune modification effectuée.
 Les ACL étendues n'ont pas été vérifiées faute de getfacl.
 Aucun contenu secret lu, aucune permission modifiée selon le rapport.
 
+### Archivage des scripts VPS
+
+Le propriétaire souhaite conserver des modèles réutilisables dans Git.
+La [procédure d'archivage](../docs/vps/RESTORE_CONFIG.md) décrit le périmètre,
+la revue des secrets et la restauration. Les scripts exécutables et unités
+restent à collecter, expurger et valider avant leur ajout au dépôt.
+Aucun fichier de production n'a été modifié dans ce lot.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -384,6 +392,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | [08f4cf4](https://github.com/D-ABD/MyJobPilot_V2/commit/08f4cf41574a5297917bf96ad17664c7262273ee) | Procédure d’archivage VPS ; collecte des modèles à valider |
 | 20/12/2026 | — | Correction RAP_APP : A et B sont des durées JWT publiques ; aucune exposition de la clé active établie |
 | 20/12/2026 | — | RAP_APP : deux clés JWT actives présentes dans cinq commits locaux selon le rapport ; rotation à planifier |
 | 20/12/2026 | — | RAP_APP : cinq SHA locaux introuvables dans le dépôt GitHub indiqué ; exposition ailleurs non exclue, rotation à préparer |
