@@ -184,9 +184,13 @@ Le .env.example à la racine est suivi par Git, en 660 sur le VPS.
 Selon le scan rapporté, le fichier courant compte 4 correspondances factices,
 4 potentiellement sensibles et 0 motif de credential reconnu. Sur 5
 révisions suivies par renommage : 20 factices, 17 potentielles, 0 motif reconnu.
-Ces compteurs heuristiques ne représentent pas des secrets distincts.
-Une vérification locale reste nécessaire avant de conclure à une fuite ou
-à l'absence de secrets. Aucune valeur n'a été affichée ni modifiée.
+Le reclassement rapporté donne actuellement 4 valeurs factices, 2 publiques,
+0 secret crédible et 4 indéterminées. Sur 5 révisions : 20 factices,
+10 publiques, 0 crédible et 17 indéterminées (occurrences cumulées).
+Le seul distant configuré n’était pas joignable : présence distante de
+5 révisions à risque non vérifiable. Zéro présence confirmée ne prouve
+pas l’absence de publication. Vérification humaine locale nécessaire,
+sans afficher les valeurs. Le classement reste heuristique.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
 myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
@@ -378,6 +382,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | RAP_APP : reclassement du modèle env, 4 valeurs actuelles indéterminées ; distant non joignable |
 | 20/12/2026 | — | Scan heuristique du modèle RAP_APP et de cinq révisions ; 4 et 17 correspondances potentiellement sensibles à examiner |
 | 20/12/2026 | — | RAP_APP : .env.production frontend passé à 600 selon le rapport VPS ; modèle Git inchangé |
 | 20/12/2026 | — | Contrôle complémentaire Environment= : 0 nom sensible détecté selon le rapport VPS |
