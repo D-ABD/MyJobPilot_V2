@@ -180,17 +180,19 @@ Selon les rapports VPS, RAP_APP utilise un .env abd:abd en 600 et le
 lire, www-data ne le peut pas. Le script de déploiement ne change pas
 explicitement de compte et les artefacts appartiennent à abd ; le compte
 de chaque exécution future dépendra de l'appelant. Aucun build testé.
-Le .env.example à la racine est suivi par Git, en 660 sur le VPS.
-Selon le scan rapporté, le fichier courant compte 4 correspondances factices,
-4 potentiellement sensibles et 0 motif de credential reconnu. Sur 5
-révisions suivies par renommage : 20 factices, 17 potentielles, 0 motif reconnu.
-Le reclassement rapporté donne actuellement 4 valeurs factices, 2 publiques,
-0 secret crédible et 4 indéterminées. Sur 5 révisions : 20 factices,
-10 publiques, 0 crédible et 17 indéterminées (occurrences cumulées).
-Le seul distant configuré n’était pas joignable : présence distante de
-5 révisions à risque non vérifiable. Zéro présence confirmée ne prouve
-pas l’absence de publication. Vérification humaine locale nécessaire,
-sans afficher les valeurs. Le classement reste heuristique.
+Le .env.example à la racine de RAP_APP est suivi par Git, en 660 selon
+le rapport VPS. Deux valeurs du modèle correspondent à la configuration
+et au processus actifs. Le rapport les associe aux clés JWT de RAP_APP.
+Elles figurent ensemble dans cinq commits locaux. Le connecteur GitHub
+n'a trouvé aucun de ces cinq SHA dans D-ABD/Rap_App_Dj_V2. Une publication
+ailleurs reste possible. Le propriétaire prévoit de reconstruire RAP_APP.
+
+Priorité : coordonner la rotation des clés JWT et l'invalidation des anciens
+jetons, avec une fenêtre de validation et une reconnexion éventuelle.
+Remplacer les valeurs du modèle par des placeholders. Aucun renouvellement,
+redémarrage ou changement Git de RAP_APP effectué selon le rapport.
+Le contrôle de réutilisation ne couvre que les fichiers et processus lisibles
+dans le périmètre analysé. Aucun secret n'est reproduit ici.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
 myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
@@ -382,6 +384,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | RAP_APP : deux clés JWT actives présentes dans cinq commits locaux selon le rapport ; rotation à planifier |
 | 20/12/2026 | — | RAP_APP : cinq SHA locaux introuvables dans le dépôt GitHub indiqué ; exposition ailleurs non exclue, rotation à préparer |
 | 20/12/2026 | — | RAP_APP : dépôt GitHub indiqué accessible ; modèle absent à la racine sur main et les 10 derniers commits examinés, historique local à comparer |
 | 20/12/2026 | — | RAP_APP : 2 valeurs du modèle correspondent à la configuration active selon le rapport VPS ; renouvellement à préparer |
