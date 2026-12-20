@@ -181,10 +181,13 @@ de passer ce dernier en 600. Le .env.example en 660 pourrait être resserré ;
 son contenu reste à vérifier avant de choisir 644.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
-myjobpilot:myjobpilot en 664, lisible par myjobpilot. Mode 600 proposé.
+myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
+le mode 600 a été appliqué ; myjobpilot conserve la lecture et nobody
+ne peut pas lire le fichier. Aucun redémarrage.
 L'unité systemd contient une directive Environment= et est en 644 ;
-la présence éventuelle de secrets dans cette directive reste à vérifier
-sans afficher les valeurs. Aucune modification effectuée.
+le contrôle par expression régulière rapporté peut manquer des noms comme
+SECRET_KEY ou DATABASE_URL en début de variable. Refaire le contrôle sans
+afficher les valeurs avant de conclure à l'absence de secrets. Aucune modification effectuée.
 Les ACL étendues n'ont pas été vérifiées faute de getfacl.
 Aucun contenu secret lu, aucune permission modifiée selon le rapport.
 
@@ -367,6 +370,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | .env MyJobPilot passé à 600 selon le rapport VPS ; lecture propriétaire confirmée, contrôle Environment= à compléter |
 | 20/12/2026 | — | Audit des permissions des secrets ; ACL à compléter | 
 | 20/12/2026 | — | MyJobPilot : .env en 664 confirmé, correction proposée ; directive Environment= à examiner sans exposer de valeurs |
 | 20/12/2026 | — | Monitor root découplé de RAP_APP, redirection cron retirée ; contrôles statiques réussis selon le rapport VPS | 
