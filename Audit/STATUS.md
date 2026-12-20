@@ -144,6 +144,19 @@ runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 
 ---
 
+## Inventaire VPS du 20/12/2026
+
+Documentation issue du rapport de lecture seule fourni par l’exploitant :
+[inventaire](../docs/vps/INVENTORY.md), [architecture](../docs/vps/ARCHITECTURE.md),
+[scripts](../docs/vps/SCRIPTS.md), [planifications](../docs/vps/SCHEDULES.md),
+[procédure incident](../docs/runbooks/incident.md).
+
+RAP_APP reste en service et pourrait être remplacée ultérieurement.
+Priorités proposées : sécuriser les chaînes d’exécution root et les
+permissions des secrets, puis les sauvegardes historiques et les alertes.
+Aucune correction du VPS n’a été effectuée dans ce lot.
+Les contrôles de déploiement GitHub et la reprise complète restent à valider.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -323,6 +336,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Inventaire VPS, architecture, scripts, planifications et procédure incident documentés |
 | 20/12/2026 | — | Distinction commit, push, CI, déploiement manuel et sauvegardes planifiées |
 | 20/12/2026 | — | Bascule vers les timers backup et mail selon le rapport VPS ; cron legacy retiré, autres tâches préservées |
 | 20/12/2026 | — | Test dominical backup et mail réussi selon le rapport VPS ; réception des pièces jointes et bascule en attente |
