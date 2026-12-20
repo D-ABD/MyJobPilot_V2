@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+fail() { echo "$*" >&2; exit 1; }
+command -v gh >/dev/null || fail "Installer GitHub CLI (gh)."
+gh auth status >/dev/null 2>&1 || fail "Se connecter avec gh auth login."
+[[ "$(git branch --show-current)" == main ]] || fail "La branche doit être main."
+[[ -z "$(git status --porcelain)" ]] || fail "Commit et push nécessaires : le dépôt doit être propre."
+git fetch origin main
+sha=$(git rev-parse HEAD)
+[[ "$sha" == "$(git rev-parse FETCH_HEAD)" ]] || fail "Synchroniser main avec origin avant de déployer."
+echo "Vérification locale du commit $sha"
+./check
+
+echo "Attente de la CI GitHub pour ce commit."
+deadline=$((SECONDS + 2400))
+while :; do
+  result=$(gh api "repos/D-ABD/MyJobPilot_V2/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&per_page=1" --jq '.workflow_runs[0] | if . == null then "absent" else (.status + ":" + (.conclusion // "")) end')
+  case "$result" in
+    completed:success) break ;;
+    completed:*) fail "CI en échec : $result. Déploiement annulé." ;;
+  esac
+  (( SECONDS < deadline )) || fail "Délai dépassé en attendant la CI."
+  sleep 15
+done
+
+[[ -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$sha" ]] || fail "Le dépôt local a changé."
+remote_sha=$(git ls-remote origin refs/heads/main | awk '{print $1}')
+[[ "$remote_sha" == "$sha" ]] || fail "main a avancé sur GitHub. Synchroniser avant de déployer."
+echo "CI réussie. Demande de déploiement de $sha."
+gh workflow run deploy.yml --repo D-ABD/MyJobPilot_V2 --ref main \
+  -f expected_sha="$sha" -f rollback_compatible=false
+echo "Demande envoyée. Suivre le résultat dans GitHub Actions :"
+echo "https://github.com/D-ABD/MyJobPilot_V2/actions/workflows/deploy.yml"

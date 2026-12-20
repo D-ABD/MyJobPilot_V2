@@ -120,6 +120,12 @@ la prochaine évolution concernée. Les efforts sont des estimations indicatives
 
 ---
 
+## Commandes locales
+
+Les commandes `check` et `deploy` sont documentées dans
+[commandes locales](../docs/runbooks/commandes_locales.md). Le déploiement reste
+soumis aux contrôles et autorisations GitHub Actions. CI à vérifier.
+
 ## Déploiement VPS
 
 Selon le [rapport de déploiement VPS](audit_V2_DEPLOIEMENT_VPS.md), J4 est
@@ -443,6 +449,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Commandes locales check et deploy, CI à vérifier |
 | 20/12/2026 | — | Archive examinée ; publication suspendue, dépôt de destination public |
 | 20/12/2026 | — | Archive privée de sept documents VPS préparée selon Codex ; transfert et revue en attente |
 | 20/12/2026 | — | Catalogue d’exécution VPS enrichi selon Codex ; sept documents privés à relire et publier |

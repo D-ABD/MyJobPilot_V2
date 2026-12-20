@@ -3,6 +3,11 @@ name: Déploiement V2
 on:
   workflow_dispatch:
     inputs:
+      expected_sha:
+        description: "SHA attendu depuis la commande deploy (facultatif depuis Actions)"
+        type: string
+        required: false
+        default: ""
       rollback_compatible:
         description: "Le code précédent est compatible avec le schéma après migration"
         type: boolean
@@ -26,6 +31,7 @@ jobs:
     steps:
       - name: Vérifier autorisation et CI du commit
         env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
           GH_TOKEN: ${{ github.token }}
           DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
@@ -36,6 +42,9 @@ jobs:
           [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
           [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$EXPECTED_SHA" ]]; then
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_SHA" = "$EXPECTED_SHA" ]] || { echo "SHA différent de celui demandé"; exit 1; }
+          fi
           count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.workflow_runs | length')
           test "$count" -gt 0 || { echo "CI push réussie requise pour ce SHA"; exit 1; }
       - name: Déployer le commit vérifié par SSH
