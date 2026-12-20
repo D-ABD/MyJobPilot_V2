@@ -132,7 +132,7 @@ atteint le 18/12/2026. V2 est en production sur
 | Nginx | myjobpilot.adserv.fr vers 127.0.0.1:8002, TLS Let's Encrypt |
 | PostgreSQL | myjobpilot_v2_db, migrations appliquées, superuser ABD créé |
 | Purges | purge_rgpd à 3 h, purge_journal à 4 h |
-| Sauvegarde | backup_myjobpilot.sh vers myjobpilot_v2_db, quotidien à 2 h, rétention 7 jours |
+| Sauvegarde au 18/12 | Ancien cron backup_myjobpilot.sh, retiré le 20/12 selon le rapport ci-dessous |
 | Sudoers | myjobpilot-v2-restart pour le service V2 |
 | Recette | Smoke tests accueil, login, admin, API, emails et crons OK selon le rapport |
 | Monitoring | UptimeRobot Up au moment du rapport |
@@ -143,6 +143,24 @@ restauration et la stratégie de retour arrière restent à maintenir dans les
 runbooks. V1 supprimée, elle ne constitue plus une cible de retour immédiat.
 
 ---
+
+## Du commit à la production
+
+- `git commit` enregistre les changements dans le dépôt où il est exécuté.
+- `git push` les envoie sur GitHub. Les modifications faites directement
+  sur GitHub y sont déjà enregistrées.
+- La CI vérifie les changements selon `ci.yml`. Le workflow
+  `deploy.yml` se déclenche manuellement depuis GitHub Actions sur main.
+  Un push seul ne publie pas sur le VPS.
+- Le déploiement exige DEPLOY_ENABLED=true, une CI réussie pour le SHA
+  ciblé, les paramètres SSH et les autorisations de l'environnement
+  production. Leur configuration effective reste à vérifier.
+- Le workflow prévoit un backup avant migration et un contrôle HTTP
+  après redémarrage. Le retour au code précédent dépend de la compatibilité
+  du schéma. Suivre `docs/runbooks/deploy.md` avant de lancer une release.
+- Les timers de sauvegarde sont indépendants du déploiement. Selon le
+  rapport du 20/12, ils sont activés à 02:00 UTC chaque jour et 03:00 UTC
+  le dimanche pour l'email. Vérifier les premières exécutions planifiées.
 
 ## Prochaine étape
 
@@ -305,6 +323,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Distinction commit, push, CI, déploiement manuel et sauvegardes planifiées |
 | 20/12/2026 | — | Bascule vers les timers backup et mail selon le rapport VPS ; cron legacy retiré, autres tâches préservées |
 | 20/12/2026 | — | Test dominical backup et mail réussi selon le rapport VPS ; réception des pièces jointes et bascule en attente |
 | 20/12/2026 | — | Test SMTP texte : succès rapporté (sortie 0, SMTP 250) ; réception et bascule à confirmer |
