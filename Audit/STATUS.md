@@ -224,9 +224,9 @@ Un test de diagnostic ultérieur a reçu SMTP 535, authentification rejetée.
 Selon le rapport VPS du 20/12, les directives user et password du compte
 msmtp par défaut ont été alignées sur Django. Copie préalable root:root 600
 conservée. Expéditeur inchangé. Le test texte msmtp a ensuite retourné
-0, avec un code SMTP 250 rapporté. Réception Gmail et envoi de l’archive
-chiffrée à vérifier. Timers désactivés, cron historique conservé.
-La bascule reste à valider.
+0, avec un code SMTP 250 rapporté. Réception du diagnostic confirmée
+par le propriétaire dans Gmail. Envoi de l’archive chiffrée à vérifier.
+Timers désactivés, cron historique conservé. Bascule à valider.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
