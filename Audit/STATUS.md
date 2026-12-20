@@ -382,6 +382,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | RAP_APP : cinq SHA locaux introuvables dans le dépôt GitHub indiqué ; exposition ailleurs non exclue, rotation à préparer |
 | 20/12/2026 | — | RAP_APP : dépôt GitHub indiqué accessible ; modèle absent à la racine sur main et les 10 derniers commits examinés, historique local à comparer |
 | 20/12/2026 | — | RAP_APP : 2 valeurs du modèle correspondent à la configuration active selon le rapport VPS ; renouvellement à préparer |
 | 20/12/2026 | — | RAP_APP : 2 candidats sensibles et 2 indéterminés ; accès distant refusé ou dépôt introuvable, publication à vérifier |
