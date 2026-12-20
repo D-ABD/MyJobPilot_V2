@@ -227,8 +227,9 @@ conservée. Expéditeur inchangé. Le test texte msmtp a ensuite retourné
 0, avec un code SMTP 250 rapporté. Réception du diagnostic confirmée
 par le propriétaire dans Gmail. Le 20/12, sauvegarde dominicale et service
 mail réussis selon le rapport VPS (08:32 UTC, 106506 octets, SHA-256 OK,
-services en succès). Réception des pièces jointes dans Gmail à confirmer.
-Timers désactivés, cron historique conservé. Bascule à valider.
+services en succès). Réception des deux pièces jointes confirmée par le
+propriétaire dans Gmail. Timers désactivés, cron historique conservé.
+Bascule à valider.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
