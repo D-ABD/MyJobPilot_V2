@@ -180,9 +180,11 @@ Selon le rapport VPS, RAP_APP utilise un .env abd:abd en 600 et un
 de passer ce dernier en 600. Le .env.example en 660 pourrait être resserré ;
 son contenu reste à vérifier avant de choisir 644.
 
-L'inventaire MyJobPilot n'a pas trouvé de .env avec les droits de l'auditeur.
-Un chemin .env avait été signalé précédemment : vérifier ses métadonnées
-avec les droits appropriés et son accès par le service myjobpilot.
+Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
+myjobpilot:myjobpilot en 664, lisible par myjobpilot. Mode 600 proposé.
+L'unité systemd contient une directive Environment= et est en 644 ;
+la présence éventuelle de secrets dans cette directive reste à vérifier
+sans afficher les valeurs. Aucune modification effectuée.
 Les ACL étendues n'ont pas été vérifiées faute de getfacl.
 Aucun contenu secret lu, aucune permission modifiée selon le rapport.
 
@@ -365,7 +367,8 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
-| 20/12/2026 | — | Audit des permissions des secrets ; vérification ciblée MyJobPilot et ACL à compléter |
+| 20/12/2026 | — | Audit des permissions des secrets ; ACL à compléter | 
+| 20/12/2026 | — | MyJobPilot : .env en 664 confirmé, correction proposée ; directive Environment= à examiner sans exposer de valeurs |
 | 20/12/2026 | — | Monitor root découplé de RAP_APP, redirection cron retirée ; contrôles statiques réussis selon le rapport VPS | 
 | 20/12/2026 | — | Inventaire VPS, architecture, scripts, planifications et procédure incident documentés |
 | 20/12/2026 | — | Distinction commit, push, CI, déploiement manuel et sauvegardes planifiées |
