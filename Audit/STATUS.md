@@ -1,6 +1,6 @@
 # MyJobPilot V2 — État d'avancement
 
-**Dernière mise à jour** : 19/12/2026  
+**Dernière mise à jour** : 20/12/2026  
 **Référence précédente** : 4f426d0429a400a2fd1cbe3eabd591fd5cb25a63  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
@@ -221,11 +221,11 @@ encore des dumps non chiffrés avec purge après sept jours.
 
 **Test SMTP du 19/12/2026** : échec rapporté de msmtp (code 77).
 Un test de diagnostic ultérieur a reçu SMTP 535, authentification rejetée.
-Aucun succès SMTP confirmé. Selon la comparaison VPS, Django utilise SMTP
-et le couple identifiant/clé diffère de celui de msmtp. La validité du couple
-Django auprès de Brevo reste à confirmer. Timers désactivés, cron historique
-conservé et archive chiffrée avec SHA-256 valide. Synchronisation éventuelle
-et test SMTP restent à autoriser.
+Aucun succès SMTP confirmé. Selon le rapport VPS du 20/12, les directives
+user et password du compte msmtp par défaut ont été alignées sur Django.
+Copie préalable root:root 600 conservée. Expéditeur inchangé. Le test
+SMTP reste à autoriser. Timers désactivés, cron historique conservé et
+archive chiffrée avec SHA-256 valide.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
@@ -290,6 +290,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Identifiants msmtp alignés sur Django selon le rapport VPS ; test SMTP en attente |
 | 19/12/2026 | — | Test SMTP échoué (77) selon le rapport VPS ; bascule suspendue |
 | 19/12/2026 | — | Lot 2 : unités de sauvegarde et mail installées ; test manuel de sauvegarde chiffrée et SHA-256 réussis selon le rapport VPS ; timers désactivés |
 | 19/12/2026 | — | Lot 2 : restauration isolée sur Mac réussie selon le terminal, 46 migrations lues, instance supprimée |
