@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 20/12/2026  
-**Référence précédente** : 2693b599f9245e049c16e6fe0ea051b9b447dd07 (blob du fichier STATUS avant mise à jour)  
+**Référence précédente** : 1e43bb062cb450cb0be5c4e2eb6bd08866590384 (blob de STATUS avant mise à jour)  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -172,6 +172,19 @@ applicatifs et cron signalés actifs. Le monitor n’a pas été exécuté
 manuellement et aucun email de test n’a été envoyé. Vérifier la prochaine
 exécution planifiée et, si nécessaire, valider le canal d’alerte par un test
 autorisé. Le retour aux copies anciennes réintroduirait le risque.
+
+### Audit des permissions des secrets — 20/12/2026
+
+Selon le rapport VPS, RAP_APP utilise un .env abd:abd en 600 et un
+.env.production en 640. Confirmer le compte de compilation frontend avant
+de passer ce dernier en 600. Le .env.example en 660 pourrait être resserré ;
+son contenu reste à vérifier avant de choisir 644.
+
+L'inventaire MyJobPilot n'a pas trouvé de .env avec les droits de l'auditeur.
+Un chemin .env avait été signalé précédemment : vérifier ses métadonnées
+avec les droits appropriés et son accès par le service myjobpilot.
+Les ACL étendues n'ont pas été vérifiées faute de getfacl.
+Aucun contenu secret lu, aucune permission modifiée selon le rapport.
 
 ## Du commit à la production
 
@@ -352,6 +365,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Audit des permissions des secrets ; vérification ciblée MyJobPilot et ACL à compléter |
 | 20/12/2026 | — | Monitor root découplé de RAP_APP, redirection cron retirée ; contrôles statiques réussis selon le rapport VPS | 
 | 20/12/2026 | — | Inventaire VPS, architecture, scripts, planifications et procédure incident documentés |
 | 20/12/2026 | — | Distinction commit, push, CI, déploiement manuel et sauvegardes planifiées |
