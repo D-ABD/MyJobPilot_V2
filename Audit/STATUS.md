@@ -181,8 +181,12 @@ lire, www-data ne le peut pas. Le script de déploiement ne change pas
 explicitement de compte et les artefacts appartiennent à abd ; le compte
 de chaque exécution future dépendra de l'appelant. Aucun build testé.
 Le .env.example à la racine est suivi par Git, en 660 sur le VPS.
-Vérifier qu'il ne contient que des valeurs factices avant de choisir 644.
-Son contenu et ses permissions restent inchangés.
+Selon le scan rapporté, le fichier courant compte 4 correspondances factices,
+4 potentiellement sensibles et 0 motif de credential reconnu. Sur 5
+révisions suivies par renommage : 20 factices, 17 potentielles, 0 motif reconnu.
+Ces compteurs heuristiques ne représentent pas des secrets distincts.
+Une vérification locale reste nécessaire avant de conclure à une fuite ou
+à l'absence de secrets. Aucune valeur n'a été affichée ni modifiée.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
 myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
@@ -374,6 +378,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Scan heuristique du modèle RAP_APP et de cinq révisions ; 4 et 17 correspondances potentiellement sensibles à examiner |
 | 20/12/2026 | — | RAP_APP : .env.production frontend passé à 600 selon le rapport VPS ; modèle Git inchangé |
 | 20/12/2026 | — | Contrôle complémentaire Environment= : 0 nom sensible détecté selon le rapport VPS |
 | 20/12/2026 | — | .env MyJobPilot passé à 600 selon le rapport VPS ; lecture propriétaire confirmée, contrôle Environment= à compléter |
