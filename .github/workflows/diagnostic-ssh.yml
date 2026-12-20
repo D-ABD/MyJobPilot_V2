@@ -1,0 +1,47 @@
+name: Diagnostic réseau SSH
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "Adresse IPv4 publique du VPS"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Tester TCP 22 et lire la bannière SSH
+        env:
+          TARGET_HOST: ${{ inputs.host }}
+        run: |
+          python3 - <<'PY'
+          import ipaddress
+          import os
+          import socket
+          import sys
+
+          try:
+              address = ipaddress.IPv4Address(os.environ["TARGET_HOST"])
+              if not address.is_global:
+                  raise ValueError()
+          except ValueError:
+              sys.exit("Une adresse IPv4 publique est requise.")
+
+          try:
+              with socket.create_connection((str(address), 22), timeout=10) as conn:
+                  print("TCP 22 accessible.")
+                  conn.settimeout(5)
+                  banner = conn.recv(255)
+                  if not banner.startswith(b"SSH-"):
+                      sys.exit("Port accessible, bannière SSH non reconnue.")
+                  print("Bannière SSH reçue.")
+          except TimeoutError:
+              sys.exit("Délai dépassé pendant le test réseau.")
+          except OSError as exc:
+              sys.exit(f"Connexion TCP impossible : {exc.strerror or type(exc).__name__}")
+          PY
