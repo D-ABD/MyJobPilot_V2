@@ -181,18 +181,18 @@ lire, www-data ne le peut pas. Le script de déploiement ne change pas
 explicitement de compte et les artefacts appartiennent à abd ; le compte
 de chaque exécution future dépendra de l'appelant. Aucun build testé.
 Le .env.example à la racine de RAP_APP est suivi par Git, en 660 selon
-le rapport VPS. Deux valeurs du modèle correspondent à la configuration
-et au processus actifs. Le rapport les associe aux clés JWT de RAP_APP.
-Elles figurent ensemble dans cinq commits locaux. Le connecteur GitHub
-n'a trouvé aucun de ces cinq SHA dans D-ABD/Rap_App_Dj_V2. Une publication
-ailleurs reste possible. Le propriétaire prévoit de reconstruire RAP_APP.
+le rapport VPS. Correction du diagnostic précédent : A et B désignent
+les durées numériques des jetons d'accès et de renouvellement, sans
+caractère secret. Les cinq commits locaux signalés contiennent ces durées.
+Le rapport indique que SECRET_KEY est un placeholder dans le modèle
+et ne correspond pas à la clé active. Aucune exposition de la clé de
+signature n'est établie par ce contrôle.
 
-Priorité : coordonner la rotation des clés JWT et l'invalidation des anciens
-jetons, avec une fenêtre de validation et une reconnexion éventuelle.
-Remplacer les valeurs du modèle par des placeholders. Aucun renouvellement,
-redémarrage ou changement Git de RAP_APP effectué selon le rapport.
-Le contrôle de réutilisation ne couvre que les fichiers et processus lisibles
-dans le périmètre analysé. Aucun secret n'est reproduit ici.
+Aucune rotation urgente de A ou B n'est nécessaire. Prévoir une nouvelle
+clé Django lors de la reconstruction, avec sauvegarde protégée, validation
+des jetons et reconnexion éventuelle. Le rôle exact du backend et les
+autres sources de secrets restent à contrôler si un incident est suspecté.
+Aucune modification de RAP_APP effectuée selon le rapport.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
 myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
@@ -384,6 +384,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Correction RAP_APP : A et B sont des durées JWT publiques ; aucune exposition de la clé active établie |
 | 20/12/2026 | — | RAP_APP : deux clés JWT actives présentes dans cinq commits locaux selon le rapport ; rotation à planifier |
 | 20/12/2026 | — | RAP_APP : cinq SHA locaux introuvables dans le dépôt GitHub indiqué ; exposition ailleurs non exclue, rotation à préparer |
 | 20/12/2026 | — | RAP_APP : dépôt GitHub indiqué accessible ; modèle absent à la racine sur main et les 10 derniers commits examinés, historique local à comparer |
