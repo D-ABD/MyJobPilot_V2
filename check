@@ -7,10 +7,14 @@ if [[ ! -x .venv/bin/python ]]; then
   exit 1
 fi
 python="$PWD/.venv/bin/python"
-"$python" -c 'import django, ruff' 2>/dev/null || {
-  echo "Dépendances manquantes : .venv/bin/python -m pip install -r requirements.txt et .venv/bin/python -m pip install "'.[dev]'" >&2
+if ! "$python" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
+  echo "Python 3.12 requis dans .venv. Recréez l'environnement avec Python 3.12." >&2
   exit 1
-}
+fi
+if ! "$python" -c 'import django, ruff' 2>/dev/null; then
+  echo "Dépendances manquantes : installez requirements.txt et le groupe dev dans .venv." >&2
+  exit 1
+fi
 echo "Ruff"
 "$python" -m ruff check .
 echo "Django check"
