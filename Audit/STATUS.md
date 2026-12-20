@@ -221,11 +221,12 @@ encore des dumps non chiffrés avec purge après sept jours.
 
 **Test SMTP du 19/12/2026** : échec rapporté de msmtp (code 77).
 Un test de diagnostic ultérieur a reçu SMTP 535, authentification rejetée.
-Aucun succès SMTP confirmé. Selon le rapport VPS du 20/12, les directives
-user et password du compte msmtp par défaut ont été alignées sur Django.
-Copie préalable root:root 600 conservée. Expéditeur inchangé. Le test
-SMTP reste à autoriser. Timers désactivés, cron historique conservé et
-archive chiffrée avec SHA-256 valide.
+Selon le rapport VPS du 20/12, les directives user et password du compte
+msmtp par défaut ont été alignées sur Django. Copie préalable root:root 600
+conservée. Expéditeur inchangé. Le test texte msmtp a ensuite retourné
+0, avec un code SMTP 250 rapporté. Réception Gmail et envoi de l’archive
+chiffrée à vérifier. Timers désactivés, cron historique conservé.
+La bascule reste à valider.
 
 ### 3. Cache partagé Redis (Groupe 4)
 
@@ -290,6 +291,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Test SMTP texte : succès rapporté (sortie 0, SMTP 250) ; réception et bascule à confirmer |
 | 20/12/2026 | — | Identifiants msmtp alignés sur Django selon le rapport VPS ; test SMTP en attente |
 | 19/12/2026 | — | Test SMTP échoué (77) selon le rapport VPS ; bascule suspendue |
 | 19/12/2026 | — | Lot 2 : unités de sauvegarde et mail installées ; test manuel de sauvegarde chiffrée et SHA-256 réussis selon le rapport VPS ; timers désactivés |
