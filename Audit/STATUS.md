@@ -185,9 +185,9 @@ myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
 le mode 600 a été appliqué ; myjobpilot conserve la lecture et nobody
 ne peut pas lire le fichier. Aucun redémarrage.
 L'unité systemd contient une directive Environment= et est en 644 ;
-le contrôle par expression régulière rapporté peut manquer des noms comme
-SECRET_KEY ou DATABASE_URL en début de variable. Refaire le contrôle sans
-afficher les valeurs avant de conclure à l'absence de secrets. Aucune modification effectuée.
+le second contrôle des noms sensibles dans Environment= rapporte 0
+correspondance. Ce filtre reste heuristique et ne garantit pas l'absence
+de secrets sous d'autres noms. Aucune modification effectuée.
 Les ACL étendues n'ont pas été vérifiées faute de getfacl.
 Aucun contenu secret lu, aucune permission modifiée selon le rapport.
 
@@ -370,6 +370,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Contrôle complémentaire Environment= : 0 nom sensible détecté selon le rapport VPS |
 | 20/12/2026 | — | .env MyJobPilot passé à 600 selon le rapport VPS ; lecture propriétaire confirmée, contrôle Environment= à compléter |
 | 20/12/2026 | — | Audit des permissions des secrets ; ACL à compléter | 
 | 20/12/2026 | — | MyJobPilot : .env en 664 confirmé, correction proposée ; directive Environment= à examiner sans exposer de valeurs |
