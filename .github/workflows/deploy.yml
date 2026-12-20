@@ -78,8 +78,21 @@ jobs:
           previous=$(git rev-parse HEAD)
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           test "$(git rev-parse origin/main)" = "$target" || { echo "main a avancé, relancer sur le dernier SHA"; exit 1; }
+          check_health() {
+            local status rc
+            if status=$(curl --silent --show-error --max-time 20 --retry 3 --retry-all-errors --retry-delay 3 --output /dev/null --write-out '%{http_code}' https://myjobpilot.adserv.fr/); then
+              echo "Contrôle HTTP : $status"
+              [ "$status" = 200 ]
+            else
+              rc=$?
+              echo "Contrôle HTTP : curl a échoué (code $rc)" >&2
+              return "$rc"
+            fi
+          }
           if [ "$previous" = "$target" ]; then
-            echo "Commit déjà installé"
+            echo "Commit déjà installé, vérification du service et du site"
+            /usr/bin/systemctl is-active --quiet myjobpilot_v2
+            check_health
             exit 0
           fi
           stage=backup
@@ -115,8 +128,7 @@ jobs:
           "$python" manage.py collectstatic --noinput
           sudo -n /usr/bin/systemctl restart myjobpilot_v2
           /usr/bin/systemctl is-active --quiet myjobpilot_v2
-          status=$(curl --silent --show-error --max-time 20 --retry 3 --retry-delay 3 --output /dev/null --write-out '%{http_code}' https://myjobpilot.adserv.fr/)
-          test "$status" = 200
+          check_health
           trap - ERR
           echo "Déploiement vérifié : $target"
           REMOTE

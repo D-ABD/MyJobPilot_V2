@@ -449,6 +449,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Déploiement 6ed0d09 : service actif et HTTP 200 vérifiés sur VPS ; workflow en échec au contrôle final, diagnostic à confirmer. Contrôle HTTP amélioré |
 | 20/12/2026 | — | `deploy` attend la CI sans relancer les tests locaux ; `check` reste disponible séparément |
 | 20/12/2026 | — | Contrôle de santé systemd sans sudo, conforme aux droits du compte de déploiement. CI à vérifier |
 | 20/12/2026 | — | Correction du script check et contrôle Python 3.12, CI à vérifier |
