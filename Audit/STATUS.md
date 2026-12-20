@@ -235,6 +235,19 @@ examiner. Prioriser les permissions des sauvegardes et une copie hors site
 chiffrée, puis tester la restauration. Les changements de SSH/sudo demandent
 une procédure d'accès de secours.
 
+### Catalogue d’exécution VPS — 20/12/2026
+
+Selon le rapport Codex, sept documents privés sont préparés sur le VPS,
+dont 06-execution-catalog.md. Le catalogue décrit scripts, services,
+cron et timers, comptes, fréquences, dépendances, résultats et recréation.
+Il signale les purges actives et leurs critères de sélection.
+Les fichiers restent à récupérer et à relire avant publication dans Git.
+Le rapport seul ne confirme pas l'exhaustivité du catalogue.
+
+Les limites rapportées restent les ACL non vérifiées, les versions détaillées
+des seuls 79 paquets manuels sur 927 et les accès externes à conserver hors VPS.
+Les risques des sauvegardes RAP_APP et de SSH/sudo restent à traiter séparément.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -414,6 +427,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Catalogue d’exécution VPS enrichi selon Codex ; sept documents privés à relire et publier |
 | 20/12/2026 | — | Inventaire de reconstruction : six documents privés préparés selon Codex, revue et import en attente |
 | 20/12/2026 | [08f4cf4](https://github.com/D-ABD/MyJobPilot_V2/commit/08f4cf41574a5297917bf96ad17664c7262273ee) | Procédure d’archivage VPS ; collecte des modèles à valider |
 | 20/12/2026 | — | Correction RAP_APP : A et B sont des durées JWT publiques ; aucune exposition de la clé active établie |
