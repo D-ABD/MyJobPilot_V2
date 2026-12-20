@@ -256,6 +256,14 @@ aux sources. Le scan heuristique ne signale aucun secret évident ; une
 revue humaine et une validation indépendante restent nécessaires.
 L’archive n’a pas encore été reçue ici ni importée dans Git.
 
+### Publication de l’inventaire
+
+Le dépôt est actuellement public selon le connecteur GitHub. Les documents
+d'infrastructure détaillés ne sont pas publiés. Choisir un dépôt privé
+distinct pour l'inventaire et contrôler les droits d'accès avant transfert.
+Le contrôle des motifs de secrets reste indicatif. Une revue des informations
+déjà publiées dans ce dépôt est également recommandée.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -435,6 +443,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Archive examinée ; publication suspendue, dépôt de destination public |
 | 20/12/2026 | — | Archive privée de sept documents VPS préparée selon Codex ; transfert et revue en attente |
 | 20/12/2026 | — | Catalogue d’exécution VPS enrichi selon Codex ; sept documents privés à relire et publier |
 | 20/12/2026 | — | Inventaire de reconstruction : six documents privés préparés selon Codex, revue et import en attente |
