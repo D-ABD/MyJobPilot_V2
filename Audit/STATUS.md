@@ -225,7 +225,9 @@ Selon le rapport VPS du 20/12, les directives user et password du compte
 msmtp par défaut ont été alignées sur Django. Copie préalable root:root 600
 conservée. Expéditeur inchangé. Le test texte msmtp a ensuite retourné
 0, avec un code SMTP 250 rapporté. Réception du diagnostic confirmée
-par le propriétaire dans Gmail. Envoi de l’archive chiffrée à vérifier.
+par le propriétaire dans Gmail. Le 20/12, sauvegarde dominicale et service
+mail réussis selon le rapport VPS (08:32 UTC, 106506 octets, SHA-256 OK,
+services en succès). Réception des pièces jointes dans Gmail à confirmer.
 Timers désactivés, cron historique conservé. Bascule à valider.
 
 ### 3. Cache partagé Redis (Groupe 4)
@@ -291,6 +293,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Test dominical backup et mail réussi selon le rapport VPS ; réception des pièces jointes et bascule en attente |
 | 20/12/2026 | — | Test SMTP texte : succès rapporté (sortie 0, SMTP 250) ; réception et bascule à confirmer |
 | 20/12/2026 | — | Identifiants msmtp alignés sur Django selon le rapport VPS ; test SMTP en attente |
 | 19/12/2026 | — | Test SMTP échoué (77) selon le rapport VPS ; bascule suspendue |
