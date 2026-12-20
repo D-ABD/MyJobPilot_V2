@@ -213,6 +213,28 @@ la revue des secrets et la restauration. Les scripts exécutables et unités
 restent à collecter, expurger et valider avant leur ajout au dépôt.
 Aucun fichier de production n'a été modifié dans ce lot.
 
+### Inventaire de reconstruction préparé — 20/12/2026
+
+Selon le rapport Codex, six documents expurgés ont été préparés dans
+/home/abd/reconstruction-inventory-srv781699-2026-12-20 (dossier 700,
+fichiers 600). Ils couvrent l'index, les services et données, les logiciels,
+l'ordre de reconstruction, les dépendances externes et les modèles.
+Le rapport seul ne constitue pas une validation des documents ni un test
+de reconstruction. Collecte et revue des six documents avant import Git
+encore nécessaires. Aucun changement de production rapporté.
+
+Limites : versions détaillées des 79 paquets manuels sur 927 installés,
+ACL non vérifiées, deux tâches cron MyJobPilot avec code inline à récupérer
+sous forme expurgée. Accès hébergeur, DNS, coffre, GitHub, Brevo et UptimeRobot
+à conserver séparément. La clé privée age doit rester hors VPS et hors Git ;
+une restauration isolée avait été rapportée depuis le Mac.
+
+Risques rapportés : dumps et médias RAP_APP en 664, sauvegardes locales
+sur le disque du VPS, sudo sans mot de passe étendu et paramètres SSH à
+examiner. Prioriser les permissions des sauvegardes et une copie hors site
+chiffrée, puis tester la restauration. Les changements de SSH/sudo demandent
+une procédure d'accès de secours.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -392,6 +414,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Inventaire de reconstruction : six documents privés préparés selon Codex, revue et import en attente |
 | 20/12/2026 | [08f4cf4](https://github.com/D-ABD/MyJobPilot_V2/commit/08f4cf41574a5297917bf96ad17664c7262273ee) | Procédure d’archivage VPS ; collecte des modèles à valider |
 | 20/12/2026 | — | Correction RAP_APP : A et B sont des durées JWT publiques ; aucune exposition de la clé active établie |
 | 20/12/2026 | — | RAP_APP : deux clés JWT actives présentes dans cinq commits locaux selon le rapport ; rotation à planifier |
