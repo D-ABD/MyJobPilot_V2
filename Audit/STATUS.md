@@ -1,7 +1,7 @@
 # MyJobPilot V2 — État d'avancement
 
 **Dernière mise à jour** : 20/12/2026  
-**Référence précédente** : 4f426d0429a400a2fd1cbe3eabd591fd5cb25a63  
+**Référence précédente** : 2693b599f9245e049c16e6fe0ea051b9b447dd07 (blob du fichier STATUS avant mise à jour)  
 **CI** : en attente de vérification du Groupe 2
 **Branche** : main
 
@@ -152,10 +152,26 @@ Documentation issue du rapport de lecture seule fourni par l’exploitant :
 [procédure incident](../docs/runbooks/incident.md).
 
 RAP_APP reste en service et pourrait être remplacée ultérieurement.
-Priorités proposées : sécuriser les chaînes d’exécution root et les
-permissions des secrets, puis les sauvegardes historiques et les alertes.
+Priorité restante : vérifier les permissions des secrets et traiter les
+sauvegardes historiques et les alertes.
 Aucune correction du VPS n’a été effectuée dans ce lot.
 Les contrôles de déploiement GitHub et la reprise complète restent à valider.
+
+### Sécurisation du monitor root — 20/12/2026
+
+Selon le compte rendu Codex sur srv781699, le monitor root ne charge plus
+le code ni le venv RAP_APP. Le helper SMTP est root-owned (750), sa
+configuration est protégée (600) et le journal msmtp est neutralisé.
+La redirection du cron vers RAP_APP a été retirée, avec une fréquence
+inchangée de dix minutes. Les autres lignes cron sont identiques.
+Les copies de retour sont sous /root/monitor-root-hardening-20261220
+(répertoire 700, fichiers 600).
+
+Syntaxes Bash/Python et permissions vérifiées statiquement. Services
+applicatifs et cron signalés actifs. Le monitor n’a pas été exécuté
+manuellement et aucun email de test n’a été envoyé. Vérifier la prochaine
+exécution planifiée et, si nécessaire, valider le canal d’alerte par un test
+autorisé. Le retour aux copies anciennes réintroduirait le risque.
 
 ## Du commit à la production
 
@@ -336,6 +352,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Monitor root découplé de RAP_APP, redirection cron retirée ; contrôles statiques réussis selon le rapport VPS | 
 | 20/12/2026 | — | Inventaire VPS, architecture, scripts, planifications et procédure incident documentés |
 | 20/12/2026 | — | Distinction commit, push, CI, déploiement manuel et sauvegardes planifiées |
 | 20/12/2026 | — | Bascule vers les timers backup et mail selon le rapport VPS ; cron legacy retiré, autres tâches préservées |
