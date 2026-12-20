@@ -175,10 +175,14 @@ autorisé. Le retour aux copies anciennes réintroduirait le risque.
 
 ### Audit des permissions des secrets — 20/12/2026
 
-Selon le rapport VPS, RAP_APP utilise un .env abd:abd en 600 et un
-.env.production en 640. Confirmer le compte de compilation frontend avant
-de passer ce dernier en 600. Le .env.example en 660 pourrait être resserré ;
-son contenu reste à vérifier avant de choisir 644.
+Selon les rapports VPS, RAP_APP utilise un .env abd:abd en 600 et le
+.env.production frontend est passé de 640 à 600. Le compte abd peut le
+lire, www-data ne le peut pas. Le script de déploiement ne change pas
+explicitement de compte et les artefacts appartiennent à abd ; le compte
+de chaque exécution future dépendra de l'appelant. Aucun build testé.
+Le .env.example à la racine est suivi par Git, en 660 sur le VPS.
+Vérifier qu'il ne contient que des valeurs factices avant de choisir 644.
+Son contenu et ses permissions restent inchangés.
 
 Le contrôle ciblé confirme /home/myjobpilot/MyJobPilot_V2/.env,
 myjobpilot:myjobpilot, initialement en 664. Selon le rapport suivant,
@@ -370,6 +374,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | RAP_APP : .env.production frontend passé à 600 selon le rapport VPS ; modèle Git inchangé |
 | 20/12/2026 | — | Contrôle complémentaire Environment= : 0 nom sensible détecté selon le rapport VPS |
 | 20/12/2026 | — | .env MyJobPilot passé à 600 selon le rapport VPS ; lecture propriétaire confirmée, contrôle Environment= à compléter |
 | 20/12/2026 | — | Audit des permissions des secrets ; ACL à compléter | 
