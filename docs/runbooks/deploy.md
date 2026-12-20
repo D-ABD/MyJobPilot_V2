@@ -1,10 +1,11 @@
-# Déploiement V2 via GitHub Actions et SSH
+# Déploiement V2 via SSH
 
 ## État
 
-Le workflow deploy.yml est déclenché manuellement depuis main. Il est désactivé
-par défaut. Aucune clé ni permission VPS n'est créée par ce dépôt.
-Le premier déploiement exige une validation humaine et un exercice en staging.
+La commande locale deploy se connecte au VPS depuis le Mac après une CI
+réussie. Le workflow deploy.yml reste disponible depuis GitHub Actions.
+Le drapeau DEPLOY_ENABLED contrôle les deux chemins. Les approbations de
+l'environnement GitHub s'appliquent au workflow, pas à la connexion locale.
 
 ## Prérequis à valider
 
@@ -34,10 +35,11 @@ Le premier déploiement exige une validation humaine et un exercice en staging.
 
 ## Exécution
 
-Vérifier la CI du dernier commit de main, le dernier backup restaurable,
-la fenêtre de maintenance et le plan de retour. Dans Actions, sélectionner
-Déploiement V2 sur main. Le workflow contrôle la CI réussie du SHA,
-sérialise les releases et refuse un SHA devenu obsolète. Il sauvegarde,
+Vérifier le dernier backup restaurable, la fenêtre de maintenance et le plan
+de retour. Depuis le Mac, synchroniser main puis lancer deploy. La commande
+contrôle la CI réussie du SHA. Le script partagé sur le VPS utilise un verrou
+et refuse un SHA devenu obsolète. Le workflow manuel Déploiement V2 reste
+accessible dans Actions pour main et vérifie aussi la CI. Le script sauvegarde,
 met à jour le code et les dépendances, vérifie Django et le plan de migration,
 applique les migrations, collecte les statiques, redémarre le service puis
 contrôle HTTPS. Le contrôle HTTP 200 ne remplace pas les smoke tests métiers.
@@ -49,7 +51,8 @@ une migration peut laisser un schéma partiellement modifié. Suspendre les
 écritures selon la procédure approuvée et consulter release.md et
 backup_postgresql.md. Le workflow ne restaure jamais automatiquement une base.
 
-L'option rollback_compatible doit rester à false sauf si la compatibilité
+La commande locale utilise rollback_compatible=false. Dans le workflow,
+l'option rollback_compatible doit rester à false sauf si la compatibilité
 du code précédent avec le schéma après migration a été vérifiée. Si elle est
 activée, un échec après une migration réussie tente de remettre le code et ses
 dépendances, de collecter les statiques et de redémarrer. Vérifier ensuite

@@ -123,8 +123,8 @@ la prochaine évolution concernée. Les efforts sont des estimations indicatives
 ## Commandes locales
 
 Les commandes `check` et `deploy` sont documentées dans
-[commandes locales](../docs/runbooks/commandes_locales.md). Le déploiement reste
-soumis aux contrôles et autorisations GitHub Actions. CI à vérifier.
+[commandes locales](../docs/runbooks/commandes_locales.md). `deploy` attend la CI
+puis utilise SSH depuis le Mac. Les tests locaux restent à la demande.
 
 ## Déploiement VPS
 
@@ -275,15 +275,14 @@ déjà publiées dans ce dépôt est également recommandée.
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
 - `git push` les envoie sur GitHub. Les modifications faites directement
   sur GitHub y sont déjà enregistrées.
-- La CI vérifie les changements selon `ci.yml`. Le workflow
-  `deploy.yml` se déclenche manuellement depuis GitHub Actions sur main.
-  Un push seul ne publie pas sur le VPS.
-- Le déploiement exige DEPLOY_ENABLED=true, une CI réussie pour le SHA
-  ciblé, les paramètres SSH et les autorisations de l'environnement
-  production. Leur configuration effective reste à vérifier.
-- Le workflow prévoit un backup avant migration et un contrôle HTTP
-  après redémarrage. Le retour au code précédent dépend de la compatibilité
-  du schéma. Suivre `docs/runbooks/deploy.md` avant de lancer une release.
+- La CI vérifie les changements selon `ci.yml`. Un push seul ne déploie pas.
+- `deploy` sur le Mac attend la CI du SHA ciblé et utilise la clé SSH dédiée.
+  Le drapeau DEPLOY_ENABLED et les variables de production sont vérifiés.
+- Le workflow manuel `deploy.yml` reste disponible avec les protections GitHub.
+  Les approbations GitHub ne s'appliquent pas à la commande locale.
+- Les deux chemins utilisent `scripts/deploy-remote.sh`, avec sauvegarde,
+  verrou, migrations, statiques, redémarrage et contrôle HTTP. Voir
+  [la procédure](../docs/runbooks/deploy.md).
 - Les timers de sauvegarde sont indépendants du déploiement. Selon le
   rapport du 20/12, ils sont activés à 02:00 UTC chaque jour et 03:00 UTC
   le dimanche pour l'email. Vérifier les premières exécutions planifiées.
@@ -449,6 +448,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Déploiement SSH depuis le Mac et script distant partagé, CI à vérifier |
 | 20/12/2026 | — | Diagnostic manuel SSH depuis un runner GitHub, sans déploiement |
 | 20/12/2026 | — | Déploiement 6ed0d09 : service actif et HTTP 200 vérifiés sur VPS ; workflow en échec au contrôle final, diagnostic à confirmer. Contrôle HTTP amélioré |
 | 20/12/2026 | — | `deploy` attend la CI sans relancer les tests locaux ; `check` reste disponible séparément |

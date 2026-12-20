@@ -25,8 +25,17 @@ done
 [[ -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$sha" ]] || fail "Le dépôt local a changé."
 remote_sha=$(git ls-remote origin refs/heads/main | awk '{print $1}')
 [[ "$remote_sha" == "$sha" ]] || fail "main a avancé sur GitHub. Synchroniser avant de déployer."
-echo "CI réussie. Demande de déploiement de $sha."
-gh workflow run deploy.yml --repo D-ABD/MyJobPilot_V2 --ref main \
-  -f expected_sha="$sha" -f rollback_compatible=false
-echo "Demande envoyée. Suivre le résultat dans GitHub Actions :"
-echo "https://github.com/D-ABD/MyJobPilot_V2/actions/workflows/deploy.yml"
+enabled=$(gh variable get DEPLOY_ENABLED --env production -R D-ABD/MyJobPilot_V2)
+[[ "$enabled" == true ]] || fail "Déploiement désactivé dans GitHub."
+deploy_host=$(gh variable get DEPLOY_HOST --env production -R D-ABD/MyJobPilot_V2)
+deploy_user=$(gh variable get DEPLOY_USER --env production -R D-ABD/MyJobPilot_V2)
+[[ "$deploy_host" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || fail "Hôte SSH invalide."
+[[ "$deploy_user" =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "Compte SSH invalide."
+key="${MYJOBPILOT_SSH_KEY:-$HOME/.ssh/myjobpilot_v2_deploy}"
+[[ -f "$key" && -r "$key" ]] || fail "Clé SSH introuvable : $key"
+echo "CI réussie. Déploiement de $sha par SSH depuis ce Mac."
+ssh -T -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes \
+  -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+  -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  "$deploy_user@$deploy_host" bash -s -- "$sha" false < scripts/deploy-remote.sh
+echo "Déploiement terminé."
