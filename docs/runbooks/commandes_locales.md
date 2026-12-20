@@ -11,8 +11,9 @@ une base de développement adaptée aux tests Django avant de le lancer.
 ```
 
 Après modification, faites votre commit et votre push sur main. Puis
-`./deploy` relance les vérifications locales, attend la CI du SHA poussé et
+`./deploy` attend la CI du SHA poussé et
 demande le déploiement via GitHub Actions. Il ne fait aucun commit ni push.
+Pour lancer aussi les vérifications locales, utilisez `./check` séparément.
 Le workflow vérifie le SHA demandé et les autorisations de production.
 Il faut Git, GitHub CLI (`gh auth login`) et les prérequis de
 [deploy.md](deploy.md). Consultez Actions pour le résultat du déploiement.
