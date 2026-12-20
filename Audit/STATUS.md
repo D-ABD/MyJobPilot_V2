@@ -248,6 +248,14 @@ Les limites rapportées restent les ACL non vérifiées, les versions détaillé
 des seuls 79 paquets manuels sur 927 et les accès externes à conserver hors VPS.
 Les risques des sauvegardes RAP_APP et de SSH/sudo restent à traiter séparément.
 
+### Archive de l’inventaire VPS
+
+Selon Codex, l’archive privée reconstruction-inventory-srv781699-2026-12-20.tar.gz
+a été créée sur le VPS, mode 600. Elle contient sept Markdown comparés
+aux sources. Le scan heuristique ne signale aucun secret évident ; une
+revue humaine et une validation indépendante restent nécessaires.
+L’archive n’a pas encore été reçue ici ni importée dans Git.
+
 ## Du commit à la production
 
 - `git commit` enregistre les changements dans le dépôt où il est exécuté.
@@ -427,6 +435,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 20/12/2026 | — | Archive privée de sept documents VPS préparée selon Codex ; transfert et revue en attente |
 | 20/12/2026 | — | Catalogue d’exécution VPS enrichi selon Codex ; sept documents privés à relire et publier |
 | 20/12/2026 | — | Inventaire de reconstruction : six documents privés préparés selon Codex, revue et import en attente |
 | 20/12/2026 | [08f4cf4](https://github.com/D-ABD/MyJobPilot_V2/commit/08f4cf41574a5297917bf96ad17664c7262273ee) | Procédure d’archivage VPS ; collecte des modèles à valider |
