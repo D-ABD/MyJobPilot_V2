@@ -388,8 +388,8 @@ anonyme refusé et un téléchargement autorisé. Le test authentifié reste
 Selon la sortie fournie par le propriétaire, la configuration Nginx a été
 validée et rechargée. Le test anonyme local sur un fichier temporaire non
 sensible a retourné HTTP 404. La protection de ce chemin est confirmée
-pour ce test. Vérifier encore le téléchargement authentifié dans l’interface
-et la suppression du fichier temporaire. Les autres médias restent à évaluer.
+pour ce test. Le propriétaire confirme que le téléchargement authentifié
+fonctionne dans l’interface. Les autres médias restent à évaluer.
 
 ## Prochaine étape
 
@@ -565,6 +565,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Téléchargement authentifié RAP_APP confirmé par le propriétaire |
 | 21/12/2026 | — | Accès direct au fichier de test refusé (404) après modification Nginx ; parcours authentifié à vérifier |
 | 21/12/2026 | — | Correction d’accès médias non appliquée selon le rapport privé ; intervention requise |
 | 21/12/2026 | — | Permissions des sauvegardes RAP_APP resserrées selon le rapport privé ; contrôle des accès médias prioritaire |
