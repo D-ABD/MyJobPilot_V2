@@ -343,6 +343,15 @@ a reçu 502 à la première tentative puis 200 à la deuxième. Le marqueur de
 release a été écrit et le script a confirmé le déploiement.
 Redis reste désactivé tant que CACHE_URL n’est pas renseigné sur le VPS.
 
+### Déploiement vérifié — 463849c
+
+Selon la sortie du propriétaire, 463849c a été déployé avec succès le
+21/12/2026. La sauvegarde chiffrée et son SHA-256 sont validés, Django ne
+signale aucun problème et aucune migration n’était nécessaire. Le contrôle
+HTTP a obtenu 502 puis 200 à la deuxième tentative. Le script a confirmé
+la release. Ce commit de suivi documentaire ne nécessite pas de redéploiement
+immédiat. Redis reste désactivé sans CACHE_URL.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -517,6 +526,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | 463849c | Déploiement confirmé, HTTP 502 puis 200 |
 | 21/12/2026 | 5744268 | Déploiement confirmé, HTTP 502 puis 200, sauvegarde vérifiée |
 | 21/12/2026 | — | Reprises HTTP indépendantes et test simulé du code curl 23 |
 | 21/12/2026 | 11cec0e | Déploiement arrivé au SHA attendu, service actif et HTTP 200 au contrôle manuel ; erreur curl 23 à diagnostiquer |
