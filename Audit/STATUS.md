@@ -1,8 +1,8 @@
 # MyJobPilot V2 — État d'avancement
 
-**Dernière mise à jour** : 20/12/2026  
+**Dernière mise à jour** : 21/12/2026  
 **Référence précédente** : 1e43bb062cb450cb0be5c4e2eb6bd08866590384 (blob de STATUS avant mise à jour)  
-**CI** : en attente de vérification du Groupe 2
+**CI** : déploiement 8d15040 confirmé, nouveaux changements à vérifier
 **Branche** : main
 
 La CI du Groupe 1 reste une référence historique. Les ajustements des journaux
@@ -107,7 +107,7 @@ et V2 en production. Les détails des contrôles réalisés figurent dans ce rap
 
 | Dette | Priorité | Effort estimé | Statut |
 |---|---|---|---|
-| Cache partagé Redis/Memcached | Haute, 3 workers en production | M | ⏳ À faire |
+| Cache partagé Redis | Haute, 3 workers en production | M | ⏳ Configuration préparée, activation VPS à valider |
 | HSTS includeSubDomains/preload | Conditionnel au TLS | S | ⏳ Décision après validation des sous-domaines |
 | Licence | Décision propriétaire | S | ⏳ Non choisie |
 | CDN SRI ou hébergement local | P2, D6 | S/M | ⏸️ Différé |
@@ -293,6 +293,7 @@ déjà publiées dans ce dépôt est également recommandée.
 - [ ] Confirmer les permissions et la rétention des journaux en exploitation.
 - [ ] Prioriser les [lots optionnels après J4](#après-j4--lots-optionnels).
 - [ ] Prioriser les dettes restantes et les nouvelles fonctionnalités.
+- [ ] Vérifier le rangement et les permissions des dossiers VPS avec [la procédure](../docs/runbooks/organisation-vps.md).
 
 ---
 
@@ -391,7 +392,7 @@ propriétaire dans Gmail.
 - **Priorité** : Haute
 - **Description** : Installer Redis, django-redis, section CACHES configurable, CACHE_URL
 - **Fichiers** : myjobpilot/settings.py, requirements.txt, .env.example, docs/runbooks/redis.md
-- **Statut** : ⏳ À faire
+- **Statut** : ⏳ Configuration préparée, serveur Redis et activation VPS à valider. Voir [Redis](../docs/runbooks/redis.md).
 
 ### 4. Monitoring avancé
 
@@ -399,7 +400,7 @@ propriétaire dans Gmail.
 - **Priorité** : Moyenne
 - **Description** : Script bash + cron (CPU/RAM/disque/service), ou django-o11y (Prometheus)
 - **Fichiers** : /home/abd/monitor_myjobpilot.sh, crontab
-- **Statut** : ⏳ À faire
+- **Statut** : ⏳ Script de contrôle et procédure préparés, planification et alertes à valider sur VPS. Voir [surveillance](../docs/runbooks/monitoring-v2.md).
 
 ### 5. HSTS sous-domaines (conditionnel TLS)
 
@@ -408,6 +409,18 @@ propriétaire dans Gmail.
 - **Description** : Audit DNS et TLS des sous-domaines, activer SECURE_HSTS_INCLUDE_SUBDOMAINS si sûr
 - **Fichiers** : myjobpilot/settings.py
 - **Statut** : ⏳ Conditionnel (après audit DNS et validation TLS)
+
+### 6. Personnalisation complète par centre
+
+- **Statut** : ⏳ À cadrer
+- **Objectif** : permettre à chaque centre de personnaliser son identité, son nom, son logo, ses couleurs et les éléments de présentation.
+- **À définir** : droits de gestion, isolation entre centres, aperçu et valeurs par défaut, formats et taille des logos, affichage dans les pages et emails.
+- **Validation** : tester les permissions, les logos et les valeurs par défaut pour plusieurs centres.
+
+### 7. Organisation des dossiers VPS
+
+- **Statut** : ⏳ Vérification sur VPS à effectuer
+- **Procédure** : [contrôle en lecture seule](../docs/runbooks/organisation-vps.md). Comparer les propriétaires, permissions et chemins à l'inventaire avant tout déplacement.
 
 ---
 
@@ -448,7 +461,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
-| 21/12/2026 | — | Déploiement SSH depuis le Mac et script distant partagé, CI à vérifier |
+| 21/12/2026 | — | Configuration Redis et contrôle monitoring préparés, personnalisation par centre inscrite au suivi. Déploiement 8d15040 confirmé, service actif et HTTPS 200 selon le propriétaire. |
 | 20/12/2026 | — | Diagnostic manuel SSH depuis un runner GitHub, sans déploiement |
 | 20/12/2026 | — | Déploiement 6ed0d09 : service actif et HTTP 200 vérifiés sur VPS ; workflow en échec au contrôle final, diagnostic à confirmer. Contrôle HTTP amélioré |
 | 20/12/2026 | — | `deploy` attend la CI sans relancer les tests locaux ; `check` reste disponible séparément |

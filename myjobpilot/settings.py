@@ -7,6 +7,8 @@ import dj_database_url
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
+from myjobpilot.cache_config import cache_configuration
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -37,6 +39,8 @@ CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS", _default_csrf_origins)
 
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
 DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
+
+CACHES = cache_configuration((os.getenv("CACHE_URL") or "").strip())
 
 # Quotas documents
 DOCUMENT_MAX_SIZE_BYTES = 5 * 1024 * 1024
