@@ -391,6 +391,15 @@ sensible a retourné HTTP 404. La protection de ce chemin est confirmée
 pour ce test. Le propriétaire confirme que le téléchargement authentifié
 fonctionne dans l’interface. Les autres médias restent à évaluer.
 
+### Organisation des dossiers — relevé du propriétaire
+
+Le relevé confirme les deux racines applicatives existantes. Aucun déplacement
+n’est réalisé. L’organisation actuelle reste utilisable ; une migration vers
+une racine commune demanderait de revoir les services et le déploiement.
+Des fichiers de sauvegarde historiques dans l’espace personnel ont des droits
+à resserrer selon les métadonnées fournies. Vérifier leurs consommateurs et
+les droits de création des prochains fichiers. Ne pas publier les dumps.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
