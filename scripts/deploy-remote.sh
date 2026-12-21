@@ -17,15 +17,18 @@ previous=$(git rev-parse HEAD)
 git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
 test "$(git rev-parse origin/main)" = "$target" || { echo "main a avancé, relancer sur le dernier SHA"; exit 1; }
 check_health() {
-  local status rc
-  if status=$(curl --silent --show-error --max-time 20 --retry 3 --retry-all-errors --retry-delay 3 --output /dev/null --write-out '%{http_code}' https://myjobpilot.adserv.fr/); then
-    echo "Contrôle HTTP : $status"
-    [ "$status" = 200 ]
-  else
-    rc=$?
-    echo "Contrôle HTTP : curl a échoué (code $rc)" >&2
-    return "$rc"
-  fi
+  local status rc attempt
+  for attempt in 1 2 3 4; do
+    if status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' https://myjobpilot.adserv.fr/); then
+      echo "Contrôle HTTP : $status (tentative $attempt)"
+      if [[ "$status" == 200 ]]; then return 0; fi
+    else
+      rc=$?
+      echo "Contrôle HTTP : curl a échoué (code $rc, tentative $attempt)" >&2
+    fi
+    if (( attempt < 4 )); then sleep 3; fi
+  done
+  return 1
 }
 if [[ "$previous" = "$target" && -f "$marker" && "$(cat "$marker")" = "$target" ]]; then
   echo "Commit déjà installé, vérification du service et du site"

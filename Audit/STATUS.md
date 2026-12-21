@@ -327,8 +327,12 @@ laissant le déploiement en échec. Aucun retour SQL automatique.
 Le propriétaire a ensuite confirmé le service actif, HEAD 11cec0e,
 /dev/null en 666 et HTTP 200. Un GET manuel via curl vers /dev/null a retourné
 200 et le code 0. La cause du code 23 pendant le déploiement reste inconnue.
-Vérifier le contrôle avec les options exactes du script et le marqueur de
-release avant de relancer. Aucun changement VPS supplémentaire rapporté.
+Le contrôle exact avec les options de reprise a ensuite retourné HTTP 200
+et curl 0. Le script de déploiement utilise désormais quatre tentatives
+indépendantes, avec trois secondes entre elles. Le code 23 initial reste
+sans cause confirmée. Aucun changement VPS supplémentaire rapporté.
+Le marqueur de release n’a pas été écrit par le déploiement en échec.
+Vérifier la prochaine release après CI et déploiement explicite.
 
 ## Prochaine étape
 
@@ -504,6 +508,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Reprises HTTP indépendantes et test simulé du code curl 23 |
 | 21/12/2026 | 11cec0e | Déploiement arrivé au SHA attendu, service actif et HTTP 200 au contrôle manuel ; erreur curl 23 à diagnostiquer |
 | 21/12/2026 | — | Contrôle d’organisation VPS rapporté, anomalies et vérifications à poursuivre consignées |
 | 21/12/2026 | — | Configuration Redis et contrôle monitoring préparés, personnalisation par centre inscrite au suivi. Déploiement 8d15040 confirmé, service actif et HTTPS 200 selon le propriétaire. |
