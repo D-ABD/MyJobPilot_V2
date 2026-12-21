@@ -334,6 +334,15 @@ sans cause confirmée. Aucun changement VPS supplémentaire rapporté.
 Le marqueur de release n’a pas été écrit par le déploiement en échec.
 Vérifier la prochaine release après CI et déploiement explicite.
 
+### Déploiement vérifié — 21/12/2026
+
+Selon la sortie fournie par le propriétaire, le commit 5744268 a été déployé
+avec succès depuis le Mac après une CI verte. Sauvegarde chiffrée et SHA-256
+validés, aucun changement de migration, collectstatic réussi. Le contrôle HTTP
+a reçu 502 à la première tentative puis 200 à la deuxième. Le marqueur de
+release a été écrit et le script a confirmé le déploiement.
+Redis reste désactivé tant que CACHE_URL n’est pas renseigné sur le VPS.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -508,6 +517,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | 5744268 | Déploiement confirmé, HTTP 502 puis 200, sauvegarde vérifiée |
 | 21/12/2026 | — | Reprises HTTP indépendantes et test simulé du code curl 23 |
 | 21/12/2026 | 11cec0e | Déploiement arrivé au SHA attendu, service actif et HTTP 200 au contrôle manuel ; erreur curl 23 à diagnostiquer |
 | 21/12/2026 | — | Contrôle d’organisation VPS rapporté, anomalies et vérifications à poursuivre consignées |
