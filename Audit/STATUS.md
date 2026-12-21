@@ -2,7 +2,7 @@
 
 **Dernière mise à jour** : 21/12/2026  
 **Référence précédente** : 1e43bb062cb450cb0be5c4e2eb6bd08866590384 (blob de STATUS avant mise à jour)  
-**CI** : déploiement 8d15040 confirmé, nouveaux changements à vérifier
+**CI** : déploiement 8d15040 confirmé, CI de la préparation Redis signalée verte par le propriétaire
 **Branche** : main
 
 La CI du Groupe 1 reste une référence historique. Les ajustements des journaux
@@ -287,6 +287,37 @@ déjà publiées dans ce dépôt est également recommandée.
   rapport du 20/12, ils sont activés à 02:00 UTC chaque jour et 03:00 UTC
   le dimanche pour l'email. Vérifier les premières exécutions planifiées.
 
+### Contrôle de l’organisation VPS — 21/12/2026
+
+Selon le rapport de lecture seule de Codex sur srv781699, les services
+MyJobPilot et RAP_APP sont actifs derrière Nginx. Les sauvegardes et emails
+V2 sont planifiés par timers. Aucun changement sur le VPS pendant ce contrôle.
+Le runbook organisation-vps.md était absent sur le VPS lors du contrôle.
+Il est disponible dans le dépôt GitHub après le commit d5a9329 ; vérifier
+la version déployée avant de le chercher sur le serveur.
+
+- RAP_APP : dumps et archives média signalés en 664, dossiers en 755 et
+  db_email en 775. Examiner les comptes qui les utilisent avant de restreindre
+  les droits. Vérifier également l’accès aux médias cerfa_remplis et aux logs.
+- Rétention RAP_APP : 9 générations signalées pour certains types de sauvegarde.
+  Vérifier la politique réelle et prévoir une copie chiffrée hors VPS.
+- MyJobPilot : sources et scripts en partie en 664/775. Le mode 775 autorise
+  l’écriture au propriétaire et au groupe, et la lecture/exécution aux autres.
+  Vérifier les membres et besoins du groupe avant de modifier les permissions.
+- Le script legacy de sauvegarde MyJobPilot subsiste, sans cron identifié.
+  Confirmer ses usages avant archivage. Les purges RGPD à 03 h et 04 h sont
+  planifiées ; vérifier le chevauchement de 03 h avec l’envoi du dimanche.
+- Redis absent au moment du contrôle. La configuration facultative est préparée
+  sur GitHub ; installation et activation sur VPS restent à valider.
+  Le monitoring externe reste à confirmer dans le compte du fournisseur.
+- PostgreSQL de production rapporté en 16.16, à distinguer de la version de
+  développement/CI. La chaîne d’alerte root est rapportée root-owned en 750 ;
+  les permissions des fichiers cités ne suffisent pas à vérifier tous leurs parents.
+
+Les conclusions sont issues du rapport fourni. Les sorties détaillées des
+commandes et l’état externe des moniteurs n’ont pas été vérifiés ici.
+Aucun déplacement, nettoyage ou changement de permissions n’est validé.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -461,6 +492,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Contrôle d’organisation VPS rapporté, anomalies et vérifications à poursuivre consignées |
 | 21/12/2026 | — | Configuration Redis et contrôle monitoring préparés, personnalisation par centre inscrite au suivi. Déploiement 8d15040 confirmé, service actif et HTTPS 200 selon le propriétaire. |
 | 20/12/2026 | — | Diagnostic manuel SSH depuis un runner GitHub, sans déploiement |
 | 20/12/2026 | — | Déploiement 6ed0d09 : service actif et HTTP 200 vérifiés sur VPS ; workflow en échec au contrôle final, diagnostic à confirmer. Contrôle HTTP amélioré |
