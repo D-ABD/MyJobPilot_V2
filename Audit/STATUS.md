@@ -374,6 +374,15 @@ Nginx sont inchangées. Les logs, la rétention effective et la copie chiffrée
 hors VPS restent à traiter. Le fichier de test temporaire a été retiré selon
 le rapport. Aucun redémarrage rapporté.
 
+### Contrôle complémentaire RAP_APP — 21/12/2026
+
+Le rapport privé confirme le parcours de téléchargement authentifié dans
+l’API. La correction Nginx proposée n’a pas persisté. Aucun rechargement
+n’a été effectué et l’accès direct reste à sécuriser. Une copie préalable
+de la configuration a été vérifiée. Après correction, tester un accès
+anonyme refusé et un téléchargement autorisé. Le test authentifié reste
+à réaliser. Les détails opérationnels restent hors du dépôt public.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -548,6 +557,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Correction d’accès médias non appliquée selon le rapport privé ; intervention requise |
 | 21/12/2026 | — | Permissions des sauvegardes RAP_APP resserrées selon le rapport privé ; contrôle des accès médias prioritaire |
 | 21/12/2026 | — | Procédure de sécurisation RAP_APP préparée, application sur VPS à vérifier |
 | 21/12/2026 | 463849c | Déploiement confirmé, HTTP 502 puis 200 |
