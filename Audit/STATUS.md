@@ -360,6 +360,20 @@ des dossiers de sauvegarde en 755/775 et des médias cerfa en 644. Vérifier
 les consommateurs et la desserte HTTP avant de resserrer les droits.
 Aucun changement sur le VPS n’a été exécuté depuis cette session.
 
+### Sécurisation RAP_APP — bilan du 21/12/2026
+
+Selon le rapport Codex, les 26 fichiers de sauvegarde existants sont passés
+à 600 et les quatre répertoires à 700, propriétaires conservés. Le compte
+producteur garde ses accès ; les deux comptes applicatifs testés ne peuvent
+plus parcourir ces dossiers. Les services contrôlés restent actifs.
+Vérifier le prochain cycle de sauvegarde et l’umask des nouveaux fichiers.
+
+Les contrôles d’accès aux médias nécessitent une intervention prioritaire.
+Le rapport détaillé reste privé. Les permissions des médias et les règles
+Nginx sont inchangées. Les logs, la rétention effective et la copie chiffrée
+hors VPS restent à traiter. Le fichier de test temporaire a été retiré selon
+le rapport. Aucun redémarrage rapporté.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -534,6 +548,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Permissions des sauvegardes RAP_APP resserrées selon le rapport privé ; contrôle des accès médias prioritaire |
 | 21/12/2026 | — | Procédure de sécurisation RAP_APP préparée, application sur VPS à vérifier |
 | 21/12/2026 | 463849c | Déploiement confirmé, HTTP 502 puis 200 |
 | 21/12/2026 | 5744268 | Déploiement confirmé, HTTP 502 puis 200, sauvegarde vérifiée |
