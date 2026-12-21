@@ -352,6 +352,14 @@ HTTP a obtenu 502 puis 200 à la deuxième tentative. Le script a confirmé
 la release. Ce commit de suivi documentaire ne nécessite pas de redéploiement
 immédiat. Redis reste désactivé sans CACHE_URL.
 
+### Sécurisation RAP_APP — préparation
+
+Procédure [sécurisation des données RAP_APP](../docs/runbooks/securisation-rap-app.md)
+préparée. Le rapport du 21/12 signale des dumps et archives média en 664,
+des dossiers de sauvegarde en 755/775 et des médias cerfa en 644. Vérifier
+les consommateurs et la desserte HTTP avant de resserrer les droits.
+Aucun changement sur le VPS n’a été exécuté depuis cette session.
+
 ## Prochaine étape
 
 - [ ] Vérifier régulièrement les sauvegardes et exercer la restauration.
@@ -526,6 +534,7 @@ Les liens pointent vers les commits de référence.
 
 | Date | Commit | Événement |
 |---|---|---|
+| 21/12/2026 | — | Procédure de sécurisation RAP_APP préparée, application sur VPS à vérifier |
 | 21/12/2026 | 463849c | Déploiement confirmé, HTTP 502 puis 200 |
 | 21/12/2026 | 5744268 | Déploiement confirmé, HTTP 502 puis 200, sauvegarde vérifiée |
 | 21/12/2026 | — | Reprises HTTP indépendantes et test simulé du code curl 23 |
