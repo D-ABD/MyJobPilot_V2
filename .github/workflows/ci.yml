@@ -68,5 +68,7 @@ jobs:
         run: python manage.py check
       - name: Run test suite with coverage
         run: python -m coverage run manage.py test
+      - name: Run backup retention unit tests
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
       - name: Check coverage threshold
         run: python -m coverage report
