@@ -37,9 +37,9 @@ Conserver `/home/myjobpilot` comme home du compte de service. Ne pas déplacer P
 
 ## Dépendance Python à rendre reproductible
 
-L’instantané indique Gunicorn 27.0.1 dans l’environnement MyJobPilot alors que `requirements.txt` ne le déclare pas. La dépendance est maintenant ajoutée sous forme épinglée à `requirements.txt`. Ne pas mettre à niveau les autres dépendances dans le même chantier.
+L’instantané indique Gunicorn 27.0.1 dans l’environnement MyJobPilot alors que `requirements.txt` ne le déclare pas. Le contrôle direct effectué sur le VPS le 24 décembre 2026 confirme `Version: 27.0.1`. La dépendance est maintenant ajoutée sous forme épinglée à `requirements.txt`. Ne pas mettre à niveau les autres dépendances dans le même chantier.
 
-Avant migration, confirmer sur le VPS la version réellement utilisée par le service et vérifier que l’installation des dépendances correspond bien au mode de déploiement.
+Avant migration, vérifier que l’installation des dépendances correspond bien au mode de déploiement.
 
 ## Chemins MyJobPilot à coordonner
 
