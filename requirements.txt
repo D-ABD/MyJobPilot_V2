@@ -6,3 +6,4 @@ dj-database-url==2.1.0
 coverage==7.5.4
 requests==2.34.2
 redis==7.4.0
+gunicorn==27.0.1
