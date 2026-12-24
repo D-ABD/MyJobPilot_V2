@@ -1,0 +1,16 @@
+[Unit]
+Description=Rotate expired MyJobPilot V2 encrypted backups
+After=myjobpilot-v2-backup.service
+RequiresMountsFor=/var/backups/myjobpilot-v2 /var/lib/myjobpilot-v2-backup
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/local/sbin/myjobpilot-v2-retention
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/myjobpilot-v2 /var/lib/myjobpilot-v2-backup
