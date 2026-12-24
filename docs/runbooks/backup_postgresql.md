@@ -89,6 +89,52 @@ dans le registre sécurisé. En cas d’échec, alerter l’exploitant et conser
 la dernière sauvegarde valide. Appliquer la politique de rétention seulement
 après validation de la copie et de son échéance.
 
+
+## Rotation locale des sauvegardes
+
+L’implémentation de la rétention locale conserve les lots chiffrés pendant
+30 jours. Le nettoyage est exécuté chaque jour à 03:00 UTC, après le timer
+de sauvegarde de 02:00 UTC. Il réutilise le verrou
+`/var/lib/myjobpilot-v2-backup/backup.lock`.
+
+Le programme ne supprime un lot que si une sauvegarde valide datée du jour
+existe, si le nom du lot correspond au format attendu, si le dossier et ses
+deux fichiers ont le propriétaire et les permissions attendus, et si la
+somme SHA-256 est correcte. Un dossier anormal, un lien symbolique ou une
+somme incorrecte arrête le nettoyage sans supprimer de lot. Les dossiers
+temporaires et les copies hors serveur ne sont pas gérés par cette rotation.
+
+Tester la logique avec des fichiers temporaires depuis la racine du dépôt :
+
+```bash
+python -m unittest discover -s scripts/tests -p "test_*.py" -v
+```
+
+Après revue du commit et validation de la politique de conservation, installer
+les fichiers depuis le clone approuvé sur le VPS :
+
+```bash
+sudo install -o root -g root -m 750 scripts/myjobpilot_v2_retention.py /usr/local/sbin/myjobpilot-v2-retention
+sudo install -o root -g root -m 644 systemd/myjobpilot-v2-retention.service /etc/systemd/system/myjobpilot-v2-retention.service
+sudo install -o root -g root -m 644 systemd/myjobpilot-v2-retention.timer /etc/systemd/system/myjobpilot-v2-retention.timer
+sudo systemd-analyze verify /etc/systemd/system/myjobpilot-v2-retention.service /etc/systemd/system/myjobpilot-v2-retention.timer
+sudo systemctl daemon-reload
+sudo /usr/local/sbin/myjobpilot-v2-retention --dry-run
+```
+
+Le mode `--dry-run` n’efface rien. Si aucune sauvegarde valide du jour
+n’existe, le programme indique qu’il saute la rotation. Après vérification
+du résultat et approbation de l’activation :
+
+```bash
+sudo systemctl enable --now myjobpilot-v2-retention.timer
+sudo systemctl list-timers myjobpilot-v2-retention.timer --all --no-pager
+```
+
+Contrôler le premier passage avec `systemctl status` et les journaux
+`journalctl -u myjobpilot-v2-retention.service`. Cette tâche ne modifie pas
+le service de sauvegarde existant et ne supprime pas les copies hors serveur.
+
 ## Exercice sur données synthétiques
 
 Exécuter les blocs dans une même session Bash dédiée. Prévoir un `TMPDIR`
