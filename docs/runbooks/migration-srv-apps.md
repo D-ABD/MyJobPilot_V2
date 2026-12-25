@@ -23,6 +23,29 @@ Les contrôles ont confirmé :
 
 Aucun secret n’a été lu ou affiché.
 
+La commande Gunicorn active a été relevée intégralement :
+
+```text
+/home/myjobpilot/MyJobPilot_V2/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8002 myjobpilot.wsgi:application
+```
+
+La commande cible doit conserver exactement les mêmes arguments :
+
+```text
+/srv/apps/myjobpilot/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8002 myjobpilot.wsgi:application
+```
+
+## Préparation parallèle vérifiée le 25 décembre 2026
+
+La nouvelle installation est présente sous `/srv/apps/myjobpilot`, toujours sans être utilisée par le service actif :
+
+- Clone `main` propre à `851dbb1`, détenu par `myjobpilot`.
+- Python 3.12.3; dépendances installées, dont Gunicorn 27.0.1.
+- `manage.py check` réussi; `collectstatic` a copié 163 fichiers.
+- `www-data` peut lire un fichier statique de la nouvelle installation.
+- Le fichier `.env` copié est détenu par `myjobpilot`, mode 0600. Aucun `LOG_FILE` n’y est défini.
+- Les contrôles après préparation confirment toujours le service actif sur l’ancien chemin et le site HTTPS en HTTP 200.
+
 ## Arborescence cible
 
 ```text
