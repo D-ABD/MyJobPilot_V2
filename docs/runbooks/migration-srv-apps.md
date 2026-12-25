@@ -1,119 +1,108 @@
-# Préparer la migration MyJobPilot vers /srv/apps
+# Migration MyJobPilot vers /srv/apps
 
-## Statut
+## État et portée
 
-Ce document prépare une migration future. Il ne modifie aucun chemin de production et ne constitue pas une autorisation de déploiement.
+Cette procédure prépare une migration de chemins de production. Elle n’a encore modifié aucun fichier du VPS. Ne pas lancer le workflow de déploiement ni déplacer l’installation actuelle avant la fenêtre de bascule.
 
-L’instantané VPS analysé date du 24 décembre 2026. Refaire les contrôles de chemins, montages, propriétaires, permissions et configurations chargées sur le VPS au début de l’intervention.
+La branche de migration met à jour `scripts/deploy-remote.sh` vers la nouvelle arborescence. Ce script refuse de continuer tant que le service systemd ne pointe pas lui aussi vers le nouvel emplacement.
 
-## Architecture cible
+## État vérifié sur le VPS le 25 décembre 2026
 
-Conserver RAP_APP sous son emplacement actuel et installer MyJobPilot à côté :
+Les contrôles ont confirmé :
+
+- Le service `myjobpilot_v2` tourne sous `myjobpilot:www-data`.
+- `WorkingDirectory`, Gunicorn et le dépôt actifs sont dans `/home/myjobpilot/MyJobPilot_V2`.
+- Gunicorn utilise 3 workers. Conserver ses autres arguments actuels lors du changement de chemin.
+- Le compte SSH `DEPLOY_USER` configuré pour le déploiement est `myjobpilot`.
+- Aucun `EnvironmentFile` systemd n’est déclaré. Un fichier `.env` existe dans le dépôt et `myjobpilot/settings.py` le charge depuis `BASE_DIR/.env`.
+- Nginx sert les statiques depuis `/home/myjobpilot/MyJobPilot_V2/staticfiles/` et transmet les requêtes à `127.0.0.1:8002`.
+- Deux tâches cron du compte `myjobpilot` sont planifiées à 03 h et 04 h. Elles utilisent l’ancien virtualenv et écrivent dans `logs/cron_rgpd.log` et `logs/cron_journal.log`.
+- Les documents utilisateur sont stockés en `BinaryField` dans PostgreSQL. Aucun dossier média local n’est à transférer.
+- `/srv/apps` appartient à `abd:abd`, mode 0755; RAP_APP est déjà sous `/srv/apps/rap_app`. Ne pas modifier RAP_APP ni les permissions du parent.
+- Le contrôle disque a indiqué 39 Go disponibles. Refaire le contrôle juste avant la migration.
+
+Aucun secret n’a été lu ou affiché.
+
+## Arborescence cible
 
 ```text
 /srv/apps/
-├── myjobpilot/
-│   ├── app/       # dépôt Git MyJobPilot_V2
-│   ├── venv/      # nouvel environnement Python
-│   ├── logs/
-│   └── shared/    # seulement si un stockage persistant local est confirmé
-└── rap_app/       # ne pas déplacer
-    ├── app/
-    ├── venv/
-    ├── logs/
-    └── shared/media/
+├── myjobpilot/                 # propriétaire myjobpilot
+│   ├── app/                    # clone Git MyJobPilot_V2
+│   │   ├── .env                # copie privée, jamais committée
+│   │   └── staticfiles/        # généré par collectstatic
+│   ├── venv/                   # nouvel environnement Python 3.12
+│   └── logs/
+└── rap_app/                    # inchangé
 ```
 
-Conserver `/home/myjobpilot` comme home du compte de service. Ne pas déplacer PostgreSQL, les sauvegardes, les configurations protégées ou les programmes système :
+Conserver `/home/myjobpilot` comme home du compte et y garder le verrou et le marqueur de déploiement. Garder les données PostgreSQL, sauvegardes et configurations système à leurs emplacements actuels. Ne pas créer de dossier `shared/media` pour MyJobPilot : les documents sont dans la base.
 
-- `/var/lib/postgresql/`
-- `/var/backups/myjobpilot-v2/`
-- `/etc/myjobpilot-v2/`
-- `/etc/systemd/system/`
-- `/etc/nginx/`
-- `/usr/local/bin/`, `/usr/local/sbin/`, `/usr/local/libexec/`
-- `/srv/backups/rap_app/`
-- `/var/www/rap_app_front/`
+## Correspondance des chemins
 
-## Dépendance Python à rendre reproductible
-
-L’instantané indique Gunicorn 27.0.1 dans l’environnement MyJobPilot alors que `requirements.txt` ne le déclare pas. Le contrôle direct effectué sur le VPS le 24 décembre 2026 confirme `Version: 27.0.1`. La dépendance est maintenant ajoutée sous forme épinglée à `requirements.txt`. Ne pas mettre à niveau les autres dépendances dans le même chantier.
-
-Avant migration, vérifier que l’installation des dépendances correspond bien au mode de déploiement.
-
-## Chemins MyJobPilot à coordonner
-
-La bascule devra traiter l’ensemble de ces références dans une même intervention :
-
-| Composant | Chemin actuel | Cible |
+| Élément | Actuel | Cible |
 |---|---|---|
-| Dépôt et code | `/home/myjobpilot/MyJobPilot_V2` | `/srv/apps/myjobpilot/app` |
-| Virtualenv | `/home/myjobpilot/MyJobPilot_V2/venv` | recréé dans `/srv/apps/myjobpilot/venv` |
-| Gunicorn | ancien virtualenv | nouveau virtualenv |
-| Journaux Django/cron | dans le dépôt | `/srv/apps/myjobpilot/logs/` |
-| Sources statiques | `app/static/` | `app/static/` |
-| Statics collectés | `app/staticfiles/` | `app/staticfiles/` pour la première migration |
-| Service systemd | `myjobpilot_v2.service` | garder son nom, changer ses chemins |
-| Site Nginx | `myjobpilot_v2` | garder le site, mettre à jour l’alias statique |
-| Cron du compte `myjobpilot` | ancien dépôt et virtualenv | mettre à jour les deux commandes et journaux |
-| Script de déploiement | chemins absolus actuels | mettre à jour la source versionnée avant bascule |
-| Marqueur de commit et verrou | `/home/myjobpilot/` | conserver initialement, gérer la première bascule explicitement |
+| Dépôt Django | `/home/myjobpilot/MyJobPilot_V2` | `/srv/apps/myjobpilot/app` |
+| Virtualenv | `/home/myjobpilot/MyJobPilot_V2/venv` | `/srv/apps/myjobpilot/venv`, recréé |
+| Fichier privé `.env` | `/home/myjobpilot/MyJobPilot_V2/.env` | `/srv/apps/myjobpilot/app/.env`, mode 0600 |
+| Journaux cron | `.../logs/cron_*.log` | `/srv/apps/myjobpilot/logs/cron_*.log` |
+| Gunicorn / systemd | ancien virtualenv et répertoire | nouveau virtualenv et `app/` |
+| Alias statique Nginx | ancien `staticfiles/` | `/srv/apps/myjobpilot/app/staticfiles/` |
+| Proxy Nginx | `127.0.0.1:8002` | inchangé |
+| Marqueur et verrou de déploiement | `/home/myjobpilot/` | inchangés |
 
-Le script `scripts/deploy-remote.sh` utilise actuellement le chemin du dépôt, un virtualenv relatif à `$PWD`, ainsi qu’un marqueur de commit dans le home. Une adaptation limitée à systemd serait incomplète. Les workflows GitHub et le lanceur local de déploiement doivent rester cohérents avec la version de ce script.
+Le code versionné utilise `BASE_DIR` pour les templates et fichiers statiques. Le script de déploiement de la branche cible explicitement `/srv/apps/myjobpilot/app` et `/srv/apps/myjobpilot/venv`. Il vérifie aussi que systemd pointe vers ces chemins avant de créer une sauvegarde ou de lancer une commande.
 
-Le virtualenv ne doit pas être déplacé : plusieurs lanceurs contiennent son ancien chemin absolu. Le reconstruire au nouvel emplacement.
+## Préparation avant la fenêtre
 
-## Prérequis avant toute bascule
+1. Vérifier de nouveau l’espace disque, les permissions et l’absence de déploiement ou sauvegarde en cours.
+2. Confirmer le contenu exact de la commande Gunicorn active. Garder ses options et son module WSGI identiques; remplacer uniquement le chemin de l’exécutable.
+3. Relever les deux lignes cron complètes localement. Ne partager aucune valeur secrète. Préserver leurs horaires et arguments; remplacer seulement les chemins du dépôt, de la venv et des journaux.
+4. Confirmer que la PR de bascule contenant le nouveau script de déploiement a été fusionnée et que la CI sur `main` est verte.
+5. Conserver l’ancienne installation, le virtualenv et le fichier `.env` intacts pour le retour arrière.
+6. Préparer une sauvegarde restaurable et vérifier que la sauvegarde MyJobPilot récente est valide.
 
-1. Vérifier les unités systemd réellement chargées, leurs éventuels drop-ins et les processus actifs.
-2. Confirmer les montages et l’espace disponible sous `/srv/apps`.
-3. Confirmer les versions Python, Django, Gunicorn et des dépendances installées.
-4. Vérifier comment la configuration de production est chargée sans afficher ni copier les secrets dans un rapport.
-5. Confirmer le stockage des documents téléversés et des autres données persistantes.
-6. Confirmer les propriétaires, groupes, modes, ACL et accès de traversée nécessaires à `myjobpilot` et `www-data`.
-7. Confirmer une sauvegarde et une restauration récente des données réellement nécessaires.
-8. Geler les déploiements automatiques pendant la préparation de la bascule.
+## Préparation parallèle
 
-## Préparation en parallèle
+Créer la destination sans toucher à l’installation active. Le compte `myjobpilot` doit être propriétaire du répertoire cible et pouvoir écrire dans le dépôt, la venv et les journaux. L’accès de traversée et de lecture des statiques doit rester suffisant pour `www-data`.
 
-- Créer la nouvelle arborescence sans toucher à l’ancienne.
-- Récupérer une révision Git validée dans `app/`.
-- Recréer le virtualenv à sa destination finale depuis les dépendances épinglées.
-- Transférer les configurations sensibles par un canal protégé, sans les committer ni les afficher.
-- Créer les journaux avec des permissions privées.
-- Préparer les fichiers statiques de la nouvelle installation.
-- Garder le nouveau service isolé pendant les tests : port temporaire disponible, base de test séparée, aucun envoi de courriel, aucune purge et aucune tâche cron de production.
-- Ne pas tester avec des écritures sur la base de production.
+1. Cloner le dépôt dans `/srv/apps/myjobpilot/app` sous `myjobpilot`.
+2. Créer une nouvelle venv Python 3.12 dans `/srv/apps/myjobpilot/venv`; ne pas déplacer l’ancienne venv.
+3. Installer les dépendances épinglées depuis `requirements.txt`.
+4. Copier le fichier `.env` existant vers le nouvel emplacement avec propriétaire `myjobpilot`, mode 0600. Ne jamais afficher son contenu, le committer ou le transférer par un canal non protégé.
+5. Créer `/srv/apps/myjobpilot/logs` avec droits privés pour `myjobpilot`.
+6. Exécuter les contrôles Django et préparer les statiques dans la nouvelle installation. Ne pas exécuter de migration de schéma ni de tâche cron sur la base de production pendant ces essais.
+7. Vérifier que le compte `www-data` peut traverser les répertoires nécessaires et lire les statiques générées, sans pouvoir modifier le code ou les secrets.
 
-## Bascule et retour arrière
+Le nouveau service ne doit pas recevoir de trafic ni exécuter les tâches cron de production pendant la préparation.
 
-Réserver une fenêtre de maintenance, même si l’interruption attendue est courte.
+## Bascule coordonnée
 
-1. Confirmer que sauvegardes, purges et déploiements ne sont pas en cours.
-2. Conserver l’ancienne installation, son virtualenv et ses configurations intacts.
-3. Mettre à jour ensemble le script de déploiement versionné, systemd, l’alias Nginx, les tâches cron et la gestion du marqueur de commit.
-4. Valider les configurations avant rechargement.
-5. Basculer MyJobPilot seulement ; laisser RAP_APP en service.
-6. Vérifier le backend local, le domaine public, l’authentification, les documents, les statiques et les journaux.
-7. Vérifier les deux tâches cron au cycle suivant avant de considérer la migration achevée.
-8. Maintenir l’ancienne installation disponible pendant une période de validation.
+Réserver une courte fenêtre de maintenance. Suspendre les déploiements manuels pendant la bascule.
 
-Préparer un retour arrière qui restaure les anciens chemins dans systemd, Nginx et cron, puis relance l’ancien service et son ancien virtualenv. Ne pas restaurer automatiquement une base SQL : un changement de chemin ne justifie pas une restauration de données.
+1. Confirmer que le clone et la venv sont prêts et que l’ancienne application répond encore correctement.
+2. Mettre à jour le service systemd : `WorkingDirectory=/srv/apps/myjobpilot/app`; remplacer le chemin de l’exécutable Gunicorn par `/srv/apps/myjobpilot/venv/bin/gunicorn`, en gardant les autres arguments identiques.
+3. Mettre à jour dans la configuration Nginx MyJobPilot l’alias statique vers `/srv/apps/myjobpilot/app/staticfiles/`. Garder le proxy sur `127.0.0.1:8002`.
+4. Mettre à jour les deux tâches cron pour utiliser `/srv/apps/myjobpilot/venv/bin/python`, les commandes Django sous `/srv/apps/myjobpilot/app` et les journaux sous `/srv/apps/myjobpilot/logs/`. Préserver leurs horaires existants.
+5. Vérifier les fichiers de configuration, recharger systemd et tester Nginx avant le redémarrage du service.
+6. Vérifier que `systemctl show` indique le nouveau `WorkingDirectory` et le nouveau Gunicorn.
+7. Déployer ensuite le commit `main` approuvé. Le script de déploiement refusera de commencer si systemd pointe encore vers l’ancien chemin.
+8. Vérifier le service, le domaine HTTPS, les statiques, l’authentification, les documents et les journaux. Confirmer que RAP_APP répond toujours.
+9. Vérifier séparément les prochaines exécutions cron, à 03 h et 04 h.
 
-## Protection RAP_APP à préserver
+## Retour arrière
 
-La configuration installée `/etc/nginx/sites-available/rap_app.conf` contient une règle `internal` pour `/media/cerfa_remplis/`. Les modèles Nginx présents dans le dépôt RAP_APP et dans les anciennes copies n’ont pas cette règle.
+Tant que la validation n’est pas terminée, ne supprimer ni déplacer l’ancienne installation. Si la nouvelle instance échoue, restaurer dans systemd, Nginx et cron les anciens chemins, puis redémarrer l’ancien service. Vérifier immédiatement le site.
 
-Ne pas remplacer ni régénérer la configuration RAP_APP pendant cette migration. Vérifier après le rechargement de Nginx que les deux sites répondent et que la protection des CERFA est toujours effective.
+Ne pas restaurer une base SQL pour un échec de changement de chemins. Ne pas supprimer la nouvelle arborescence ni ses journaux avant diagnostic.
 
-## Validation finale
+## Périmètres à garder en place
 
-- `myjobpilot_v2.service` actif, avec son nouveau `WorkingDirectory` et le nouveau Gunicorn.
-- Le site MyJobPilot répond correctement en HTTPS.
-- Le site RAP_APP et son API restent fonctionnels.
-- La règle de protection des CERFA est présente et testée.
-- Les fichiers statiques sont lisibles par Nginx sans droits d’écriture inutiles.
-- Les sauvegardes, la rotation, l’envoi hebdomadaire et les deux cron MyJobPilot sont toujours configurés et réussissent.
-- Le prochain déploiement GitHub utilise bien les nouveaux chemins et le marqueur de déploiement n’empêche pas la première bascule.
+- `/home/myjobpilot` : home, verrou et marqueur de déploiement.
+- `/var/lib/postgresql/16/main` : données PostgreSQL.
+- `/var/backups/myjobpilot-v2/` : sauvegardes chiffrées et rotation.
+- `/etc/myjobpilot-v2/`, `/etc/systemd/system/`, `/etc/nginx/` : configurations système.
+- `/usr/local/sbin/myjobpilot-v2-backup` et outils de rotation.
+- Toute l’installation RAP_APP, ses fichiers CERFA, ses sauvegardes et sa règle Nginx `internal`.
 
-Aucune modification de base de données ni de schéma n’est prévue dans ce chantier.
+Aucune modification de base ou de schéma n’est nécessaire pour cette migration.
