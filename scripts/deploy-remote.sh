@@ -11,8 +11,9 @@ readonly SERVICE="myjobpilot_v2"
 [[ -d "$APP_DIR" && ! -L "$APP_DIR" && -d "$APP_DIR/.git" && ! -L "$APP_DIR/.git" ]] ||
   { echo "Dépôt de production absent ou invalide: $APP_DIR" >&2; exit 78; }
 python="$VENV_DIR/bin/python"
-[[ -x "$python" && ! -L "$python" ]] ||
-  { echo "Python de production absent ou invalide: $python" >&2; exit 79; }
+# Le lien python d’une venv peut légitimement pointer vers l’interpréteur système.
+[[ -x "$python" ]] ||
+  { echo "Python de production absent ou non exécutable: $python" >&2; exit 79; }
 service_workdir=$(/usr/bin/systemctl show --property=WorkingDirectory --value "$SERVICE")
 [[ "$service_workdir" == "$APP_DIR" ]] ||
   { echo "systemd ne pointe pas vers le nouvel emplacement; bascule non terminée" >&2; exit 80; }
