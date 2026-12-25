@@ -58,7 +58,7 @@ Le code versionné utilise `BASE_DIR` pour les templates et fichiers statiques. 
 1. Vérifier de nouveau l’espace disque, les permissions et l’absence de déploiement ou sauvegarde en cours.
 2. Confirmer le contenu exact de la commande Gunicorn active. Garder ses options et son module WSGI identiques; remplacer uniquement le chemin de l’exécutable.
 3. Relever les deux lignes cron complètes localement. Ne partager aucune valeur secrète. Préserver leurs horaires et arguments; remplacer seulement les chemins du dépôt, de la venv et des journaux.
-4. Confirmer que la PR de bascule contenant le nouveau script de déploiement a été fusionnée et que la CI sur `main` est verte.
+4. Vérifier que la PR de bascule a été relue et que sa CI est verte. La garder non fusionnée jusqu’à ce que la nouvelle arborescence, la venv et le `.env` soient prêts; la fusionner au début de la fenêtre de bascule.
 5. Conserver l’ancienne installation, le virtualenv et le fichier `.env` intacts pour le retour arrière.
 6. Préparer une sauvegarde restaurable et vérifier que la sauvegarde MyJobPilot récente est valide.
 
@@ -80,15 +80,17 @@ Le nouveau service ne doit pas recevoir de trafic ni exécuter les tâches cron 
 
 Réserver une courte fenêtre de maintenance. Suspendre les déploiements manuels pendant la bascule.
 
-1. Confirmer que le clone et la venv sont prêts et que l’ancienne application répond encore correctement.
-2. Mettre à jour le service systemd : `WorkingDirectory=/srv/apps/myjobpilot/app`; remplacer le chemin de l’exécutable Gunicorn par `/srv/apps/myjobpilot/venv/bin/gunicorn`, en gardant les autres arguments identiques.
-3. Mettre à jour dans la configuration Nginx MyJobPilot l’alias statique vers `/srv/apps/myjobpilot/app/staticfiles/`. Garder le proxy sur `127.0.0.1:8002`.
-4. Mettre à jour les deux tâches cron pour utiliser `/srv/apps/myjobpilot/venv/bin/python`, les commandes Django sous `/srv/apps/myjobpilot/app` et les journaux sous `/srv/apps/myjobpilot/logs/`. Préserver leurs horaires existants.
-5. Vérifier les fichiers de configuration, recharger systemd et tester Nginx avant le redémarrage du service.
-6. Vérifier que `systemctl show` indique le nouveau `WorkingDirectory` et le nouveau Gunicorn.
-7. Déployer ensuite le commit `main` approuvé. Le script de déploiement refusera de commencer si systemd pointe encore vers l’ancien chemin.
-8. Vérifier le service, le domaine HTTPS, les statiques, l’authentification, les documents et les journaux. Confirmer que RAP_APP répond toujours.
-9. Vérifier séparément les prochaines exécutions cron, à 03 h et 04 h.
+1. Confirmer que le clone, la venv, le `.env`, les journaux et les statiques sont prêts et que l’ancienne application répond encore correctement.
+2. Confirmer qu’aucun déploiement, sauvegarde ou tâche de rétention n’est en cours.
+3. Fusionner la PR approuvée pendant cette fenêtre; ne pas lancer de déploiement automatique ou manuel avant la mise à jour des chemins.
+4. Mettre à jour le service systemd : `WorkingDirectory=/srv/apps/myjobpilot/app`; remplacer le chemin de l’exécutable Gunicorn par `/srv/apps/myjobpilot/venv/bin/gunicorn`, en gardant les autres arguments identiques.
+5. Mettre à jour dans la configuration Nginx MyJobPilot l’alias statique vers `/srv/apps/myjobpilot/app/staticfiles/`. Garder le proxy sur `127.0.0.1:8002`.
+6. Mettre à jour les deux tâches cron pour utiliser `/srv/apps/myjobpilot/venv/bin/python`, les commandes Django sous `/srv/apps/myjobpilot/app` et les journaux sous `/srv/apps/myjobpilot/logs/`. Préserver leurs horaires existants.
+7. Vérifier les fichiers de configuration, recharger systemd et tester Nginx avant le redémarrage du service.
+8. Vérifier que `systemctl show` indique le nouveau `WorkingDirectory` et le nouveau Gunicorn.
+9. Déployer ensuite le commit `main` approuvé. Le script de déploiement refusera de commencer si systemd pointe encore vers l’ancien chemin.
+10. Vérifier le service, le domaine HTTPS, les statiques, l’authentification, les documents et les journaux. Confirmer que RAP_APP répond toujours.
+11. Vérifier séparément les prochaines exécutions cron, à 03 h et 04 h.
 
 ## Retour arrière
 
