@@ -2,15 +2,28 @@
 set -Eeuo pipefail
 target="$1"
 compatible="$2"
+readonly APP_DIR="/srv/apps/myjobpilot/app"
+readonly VENV_DIR="/srv/apps/myjobpilot/venv"
+readonly SERVICE="myjobpilot_v2"
 [[ "$target" =~ ^[0-9a-f]{40}$ ]]
 [[ "$compatible" = true || "$compatible" = false ]]
-cd /home/myjobpilot/MyJobPilot_V2
+[[ "$(id -un)" == "myjobpilot" ]] || { echo "Ce script doit être lancé par myjobpilot" >&2; exit 77; }
+[[ -d "$APP_DIR" && ! -L "$APP_DIR" && -d "$APP_DIR/.git" && ! -L "$APP_DIR/.git" ]] ||
+  { echo "Dépôt de production absent ou invalide: $APP_DIR" >&2; exit 78; }
+python="$VENV_DIR/bin/python"
+[[ -x "$python" && ! -L "$python" ]] ||
+  { echo "Python de production absent ou invalide: $python" >&2; exit 79; }
+service_workdir=$(/usr/bin/systemctl show --property=WorkingDirectory --value "$SERVICE")
+[[ "$service_workdir" == "$APP_DIR" ]] ||
+  { echo "systemd ne pointe pas vers le nouvel emplacement; bascule non terminée" >&2; exit 80; }
+service_exec=$(/usr/bin/systemctl show --property=ExecStart --value "$SERVICE")
+[[ "$service_exec" == *"$VENV_DIR/bin/gunicorn"* ]] ||
+  { echo "Gunicorn systemd ne pointe pas vers la nouvelle venv; bascule non terminée" >&2; exit 81; }
+cd "$APP_DIR"
 export GIT_TERMINAL_PROMPT=0 PIP_NO_INPUT=1
 exec 9>/home/myjobpilot/.myjobpilot-v2-deploy.lock
 flock -n 9 || { echo "Un déploiement est déjà en cours" >&2; exit 1; }
 marker=/home/myjobpilot/.myjobpilot-v2-deployed
-python="$PWD/venv/bin/python"
-test -x "$python"
 git diff --quiet
 git diff --cached --quiet
 previous=$(git rev-parse HEAD)
