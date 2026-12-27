@@ -1,0 +1,341 @@
+# Suivi des améliorations MyJobPilot
+
+**Référence :** branche `main` après la mise à jour documentaire du 27/12/2026.  
+**But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les lots ne sont pas démarrés ; leur présence ici ne vaut pas décision de développement.
+
+## Vue d’ensemble
+
+| Lot | Priorité | Sujet | État |
+|---|---|---|---|
+| A0 | P0 | Vérifier le cache de production avec les trois workers | À vérifier |
+| A1 | P1 | Personnalisation par CFA | À cadrer |
+| A2 | P1 | Parcours et progression du stagiaire | À cadrer |
+| A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
+| A4 | P2 | Alertes d’exploitation utiles | À cadrer |
+| A5 | P2 | Performance mesurée | À cadrer |
+| A6 | P1 | Référentiel entreprises et métiers démarchés | À cadrer |
+| A7 | P1 | Suivi partagé stagiaire–référent | À cadrer |
+| A8 | P1 | Vue CFA par cohorte et besoins d’accompagnement | À cadrer |
+| A9 | P2 | Prise en main et configuration d’un CFA | À cadrer |
+| A10 | P1 | Utilisation mobile et accessibilité | À cadrer |
+| A11 | P2 | Bilans, indicateurs et exports CFA | À cadrer |
+| A12 | P2 | Intégrations et authentification SSO | À cadrer |
+| A13 | P2 | Automatiser les rappels et tâches répétitives | À cadrer |
+| A14 | P2 | Aide et accompagnement intégrés | À cadrer |
+| A15 | P3 | Espace entreprise | À cadrer |
+
+Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque lot.
+
+## A0 — Vérifier le cache multi-processus
+
+**Pourquoi :** le code accepte `CACHE_URL` pour Redis. Sans cette variable, Django utilise `LocMemCache`, dont les valeurs ne sont pas partagées entre les trois workers Gunicorn rapportés.
+
+**Travail à faire :**
+- Vérifier sur le VPS si `CACHE_URL` est configurée et si Redis est réellement utilisé.
+- Ne pas afficher ni copier la valeur de cette variable : elle peut contenir un secret.
+- Identifier les fonctionnalités qui utilisent le cache et le comportement attendu entre workers.
+- Si le cache local est suffisant, documenter la décision. Sinon, proposer une activation Redis avec supervision, tests et retour arrière.
+
+**Critères de fin :**
+- Le backend effectif est établi sans divulguer le DSN.
+- Une décision est enregistrée : cache local conservé ou Redis activé.
+- Si Redis est activé, tests multi-worker et vérification du comportement après redémarrage réussis.
+
+**État :** À vérifier. Aucun changement de production demandé.
+
+## A1 — Personnaliser MyJobPilot pour chaque CFA
+
+**Objectif :** permettre à chaque centre de présenter une identité cohérente sans modifier le code.
+
+**Périmètre à cadrer :**
+- Nom du centre, logo, couleurs, coordonnées et textes de contact.
+- Valeurs par défaut quand aucun réglage n’est fourni.
+- Où l’identité apparaît : navigation, tableaux de bord, emails et documents exportés.
+- Qui peut modifier ces réglages et comment l’aperçu est affiché avant publication.
+
+**Critères de fin :**
+- Un administrateur autorisé peut créer et modifier les paramètres de son centre.
+- Les autres centres ne peuvent ni lire ni modifier ces paramètres.
+- L’interface et les emails retombent sur une présentation valide quand une valeur manque.
+- Tests couvrant au moins deux centres, les permissions et les valeurs par défaut.
+
+**État :** À cadrer avec un CFA pilote.
+
+## A2 — Rendre le parcours du stagiaire plus actionnable
+
+**Objectif :** faire ressortir les prochaines actions à partir des prospections, relances, tâches et objectifs déjà présents dans l’application.
+
+**Périmètre à cadrer :**
+- Vue synthétique des actions à faire et des retards.
+- Prospections en attente, relances arrivées à échéance et prochaines échéances.
+- Progression dans le temps, avec des règles de calcul compréhensibles.
+- Filtres par période et affichage adapté au stagiaire ou au superviseur.
+
+**Critères de fin :**
+- Le stagiaire voit clairement sa prochaine action et les éléments en retard.
+- Le superviseur ne voit que les élèves de ses périmètres autorisés.
+- Les compteurs sont cohérents avec les objets existants et testés aux limites de période.
+- La page reste utilisable sur mobile et avec les états vides.
+
+**État :** À cadrer avec des scénarios réels de stagiaires et de superviseurs.
+
+## A3 — Renforcer l’isolation des accès et le parcours documents
+
+**Objectif :** vérifier qu’un utilisateur ne peut accéder qu’aux données et documents autorisés par son rôle et son centre.
+
+**Périmètre à cadrer :**
+- Tests d’accès direct par URL et API pour comptes élèves, superviseurs et administrateurs.
+- Téléchargement de documents, exports, listes et actions en masse.
+- Changements de centre, désactivation d’un périmètre et comptes sans centre.
+- Messages d’erreur qui n’exposent pas l’existence de documents d’un autre utilisateur.
+- Règles d’accès au référentiel partagé des entreprises et aux données agrégées de prospection.
+
+**Critères de fin :**
+- Les parcours autorisés fonctionnent pour chaque rôle.
+- Les parcours hors périmètre sont refusés côté serveur, pas seulement masqués dans l’interface.
+- Des tests automatisés couvrent les accès croisés et les changements de périmètre.
+- Aucun contenu de document ou donnée personnelle ne se retrouve dans les journaux de diagnostic.
+
+**État :** À cadrer par revue ciblée du code et des tests existants avant d’ajouter des protections redondantes.
+
+## A4 — Ajouter des alertes d’exploitation utiles
+
+**Objectif :** détecter les échecs sans devoir lire manuellement chaque journal.
+
+**Périmètre à cadrer :**
+- Échec ou absence de sauvegarde, rotation, purge RGPD ou purge du journal.
+- Seuil d’espace disque et indisponibilité HTTP.
+- Canal d’alerte, destinataire de secours, anti-doublon et message sans données sensibles.
+- Procédure de vérification et de résolution associée à chaque alerte.
+
+**Critères de fin :**
+- Un échec simulé produit une alerte unique, compréhensible et sans secret.
+- Une exécution réussie n’émet pas de fausse alerte.
+- Les instructions de diagnostic et le responsable de l’alerte sont documentés.
+
+**État :** À cadrer. Les timers et journaux actuels doivent être réutilisés ; ne pas créer un second mécanisme de sauvegarde.
+
+## A5 — Optimiser les performances à partir de mesures
+
+**Objectif :** améliorer les pages lentes sans introduire de cache ou d’index inutiles.
+
+**Travail à faire :**
+- Définir les pages et opérations prioritaires avec l’utilisateur.
+- Mesurer temps de réponse et nombre de requêtes sur des données représentatives.
+- Repérer les requêtes répétées, chargements inutiles et pages de tableaux de bord coûteuses.
+- Vérifier les index actuels avant d’en ajouter.
+
+**Critères de fin :**
+- Mesures avant/après reproductibles sur les mêmes scénarios.
+- Pas de régression de permissions ni d’exactitude des compteurs.
+- Tests et CI verts ; toute migration d’index est documentée et contrôlée.
+
+**État :** À cadrer après choix des parcours prioritaires.
+
+## A6 — Gérer les entreprises par métier démarché
+
+**Objectif :** permettre aux CFA de trouver des entreprises selon les métiers ciblés et de voir les métiers pour lesquels elles ont déjà été démarchées.
+
+**État du code constaté :** le référentiel `Entreprise` existe déjà avec un champ texte `secteur`, et la prospection est liée à une entreprise et à un stagiaire. Les utilisateurs ont des codes ROME. En revanche, le modèle actuel ne relie pas une entreprise ni une prospection à un métier ciblé.
+
+**Périmètre à cadrer :**
+- Définir un référentiel métier : codes ROME, libellés, synonymes et éventuelle évolution des codes.
+- Associer un ou plusieurs métiers aux entreprises, en distinguant les métiers réellement proposés de ceux seulement recherchés par des stagiaires.
+- Étendre la fiche entreprise en CRM CFA : plusieurs contacts, historique des échanges, opportunités/offres, conventions ou partenariats.
+- Distinguer les données de référence partagées (nom, site, métiers déclarés) des relations, commentaires et notes internes propres à chaque CFA.
+- Détecter les doublons, coordonnées manifestement invalides et fiches incomplètes ; proposer une correction explicite sans effacer automatiquement l’historique.
+- Enregistrer le métier visé sur chaque prospection.
+- Permettre au CFA de chercher et filtrer les entreprises par métier/code ROME, ville, secteur et type de contrat.
+- Afficher, sur la fiche entreprise, les métiers démarchés et leurs statuts, avec les droits de visibilité décidés au lot A3.
+- **Décision prise :** un même stagiaire peut prospecter la même entreprise pour plusieurs métiers. Chaque prospection correspond à un métier ciblé ; l’unicité devient stagiaire + entreprise + métier. Prévoir un métier « non renseigné » ou une stratégie explicite pour les prospections existantes, sans perdre leur historique.
+- Décider si le référentiel entreprise est commun à tous les CFA ou cloisonné par centre. Ne pas exposer les notes, coordonnées personnelles ou identités de stagiaires d’un autre centre par défaut.
+- Prévoir la reprise des entreprises et prospections existantes sans perte d’information.
+
+**Critères de fin :**
+- Un CFA peut rechercher une entreprise par métier ou code ROME et consulter les métiers démarchés selon ses droits.
+- Un stagiaire peut choisir le métier ciblé lors d’une prospection.
+- Les recherches, filtres, doublons et changements de statut sont testés.
+- Les règles de partage inter-centres sont explicites, documentées et testées.
+- Un même stagiaire peut enregistrer plusieurs prospections pour une entreprise, à raison d’une par métier ciblé ; un doublon sur le même métier est refusé.
+- La migration conserve toutes les prospections existantes et la CI reste verte.
+
+**État :** À cadrer. Lot central pour la recherche d’entreprises par les CFA.
+
+## A7 — Organiser le suivi partagé stagiaire–référent
+
+**Objectif :** rendre visible qui fait quoi, pour quand, et ce qui s’est passé dans une démarche.
+
+**Périmètre à cadrer :**
+- Relier les actions et échéances du stagiaire aux prospections concernées.
+- Donner au référent un moyen de proposer ou suivre une action, sans écraser les informations du stagiaire.
+- Historique lisible des changements, commentaires et relances.
+- Notifications réglables et limitées aux événements utiles.
+- Automatisations facultatives : proposer une tâche à échéance ou rappeler une candidature en attente après un délai choisi.
+- Contrôle par le CFA des règles, délais, destinataires et désactivation des automatisations.
+- Distinguer les notes visibles par le stagiaire des notes internes CFA.
+
+**Critères de fin :**
+- Le stagiaire et son référent comprennent les responsabilités et échéances.
+- Les notes internes restent invisibles au stagiaire et aux autres centres.
+- Les actions et notifications respectent les périmètres de superviseur.
+- Les automatisations n’envoient pas de doublons et peuvent être désactivées ; les événements déclencheurs sont journalisés sans contenu sensible.
+- Tests couvrant visibilité, modification concurrente, historique et règles d’automatisation.
+
+**État :** À cadrer avec des exemples concrets d’accompagnement.
+
+## A8 — Donner au CFA une vue par cohorte et par besoin d’accompagnement
+
+**Objectif :** aider le CFA à repérer les situations nécessitant un contact, sans attribuer automatiquement une étiquette ou un jugement au stagiaire.
+
+**Périmètre à cadrer :**
+- Vue par cohorte, formation, centre et référent.
+- Signaux explicables : absence d’activité récente, échéance dépassée, entretien à préparer ou réponse attendue.
+- Accès à la liste des actions qui justifient un signal.
+- Règles de période et possibilité de filtrer les indicateurs.
+
+**Critères de fin :**
+- Les signaux reposent sur des règles documentées et vérifiables.
+- Le superviseur ne voit que ses périmètres.
+- Les données affichées sont cohérentes avec les dossiers individuels.
+- Les indicateurs ne remplacent pas le jugement du référent et n’infèrent pas de caractéristiques sensibles.
+
+**État :** À cadrer avec les équipes CFA.
+
+## A9 — Simplifier la prise en main d’un CFA
+
+**Objectif :** réduire le travail initial de configuration et faciliter l’arrivée d’une nouvelle cohorte.
+
+**Périmètre à cadrer :**
+- Parcours de configuration du centre, des formations et des référents.
+- Import guidé de stagiaires, prévisualisation, validation et rapport d’erreurs.
+- Détection des doublons et possibilité de corriger les lignes rejetées.
+- Aide à l’attribution des périmètres de supervision et contrôle avant activation.
+
+**Critères de fin :**
+- Un administrateur peut préparer une cohorte sans intervention technique.
+- Les imports partiels indiquent précisément les lignes acceptées ou rejetées.
+- Le lot vérifie également les possibilités d’export et de synchronisation avec les outils déjà utilisés par les CFA.
+- Aucun compte n’est créé à partir d’une ligne ambiguë ou invalide.
+- L’attribution des rôles et centres est vérifiée par des tests de permissions.
+
+**État :** À cadrer à partir des imports existants et du processus réel d’un CFA pilote.
+
+## A10 — Améliorer le mobile et l’accessibilité
+
+**Objectif :** rendre les tâches fréquentes faciles à réaliser sur téléphone et utilisables avec différentes capacités.
+
+**Parcours à vérifier :**
+- Créer une prospection, enregistrer une relance et mettre à jour un statut.
+- Consulter les tâches, notifications et échéances.
+- Ajouter ou télécharger un document.
+- Naviguer au clavier, lire les libellés avec un lecteur d’écran et comprendre les erreurs de formulaire.
+
+**Critères de fin :**
+- Les parcours prioritaires fonctionnent sur petit écran sans défilement horizontal injustifié.
+- Contrastes, libellés, focus, ordre de tabulation et messages d’erreur sont vérifiés.
+- Les tests couvrent les états vides et les formulaires en erreur, en plus du parcours réussi.
+
+**État :** À cadrer après inventaire des pages et appareils utilisés par les stagiaires.
+
+## A11 — Construire des bilans et exports utiles aux CFA
+
+**Objectif :** suivre les démarches et résultats par période, centre ou formation, avec des définitions compréhensibles.
+
+**Périmètre à cadrer :**
+- Indicateurs de prospection, de relance et de résultat avec dénominateurs et périodes explicites.
+- Filtres par centre, formation, cohorte et métier.
+- Exports adaptés au rôle et au besoin, avec minimisation des données personnelles.
+- Distinguer les statistiques agrégées des dossiers individuels.
+
+**Critères de fin :**
+- Chaque indicateur possède une définition documentée et correspond aux données affichées.
+- Les exports respectent les permissions et ne contiennent pas de colonnes inutiles.
+- Tests couvrant les rôles, filtres, périodes et accès hors périmètre.
+- Le CFA peut exploiter le bilan sans tableur de correction manuelle des données.
+
+**État :** À cadrer avec les besoins de reporting des CFA pilotes.
+
+## A12 — Connecter MyJobPilot aux outils des CFA
+
+**Objectif :** éviter la double saisie et simplifier la gestion des comptes quand un CFA utilise déjà un SI ou un outil de suivi.
+
+**État du code constaté :** des points d’entrée REST et des imports/exports existent. Leur couverture, stabilité et compatibilité avec les outils des CFA doivent être évaluées avant de créer de nouvelles interfaces.
+
+**Périmètre à cadrer :**
+- Identifier les outils et formats utilisés par un CFA pilote.
+- Documenter les API existantes et définir versionnement, authentification, quotas et erreurs.
+- Définir les échanges nécessaires : stagiaires, formations, centres et résultats de suivi.
+- Étudier le SSO avec les fournisseurs réellement utilisés par les CFA (OIDC/SAML selon compatibilité) et le cycle de vie des comptes.
+- Garder un mode de secours d’administration et une procédure de révocation des accès.
+
+**Critères de fin :**
+- Un scénario d’échange réel est spécifié avec un CFA pilote.
+- Les données importées sont validées, les doublons détectés et les erreurs récupérables.
+- L’authentification SSO, si retenue, respecte les rôles et périmètres MyJobPilot.
+- Tests couvrant les droits, révocations, erreurs et échanges répétés sans duplication.
+
+**État :** À cadrer après inventaire des systèmes des CFA pilotes.
+
+## A13 — Automatiser les rappels et tâches répétitives
+
+**Objectif :** réduire les oublis sans retirer au stagiaire ou au référent la maîtrise de leur suivi.
+
+**Périmètre à cadrer :**
+- Proposer ou créer des tâches à partir d’un événement explicite, par exemple une date de relance ou une candidature sans réponse.
+- Choisir quels rappels sont visibles par le stagiaire, le référent ou les deux.
+- Définir fréquences, heures silencieuses, préférences et limites pour éviter les notifications répétées.
+- Permettre au CFA de désactiver chaque règle et d’expliquer pourquoi une tâche a été créée.
+
+**Critères de fin :**
+- Chaque tâche automatique indique son origine et peut être clôturée ou annulée.
+- Une même situation ne crée pas de tâches ou notifications en doublon.
+- Les règles respectent les préférences et les périmètres d’accès.
+- Tests couvrant les dates, retards, changements de statut et désactivation.
+
+**État :** À cadrer avec A7 ; éviter de construire deux fois le même mécanisme.
+
+## A14 — Intégrer de l’aide dans l’application
+
+**Objectif :** aider les stagiaires, référents et administrateurs à utiliser l’outil sans formation lourde ni support permanent.
+
+**Périmètre à cadrer :**
+- Aide contextuelle courte pour les actions fréquentes et les erreurs d’import.
+- Parcours de prise en main adapté au rôle, que l’utilisateur peut ignorer ou reprendre.
+- Glossaire des statuts, métiers/ROME, échéances et indicateurs.
+- Lien vers un contact ou canal de support configuré par CFA.
+
+**Critères de fin :**
+- Chaque rôle voit une aide adaptée à ses fonctions.
+- Les textes sont compréhensibles et testés avec des utilisateurs pilotes.
+- Les parcours restent accessibles au clavier, sur mobile et avec lecteur d’écran.
+- L’aide n’affiche pas de données personnelles d’exemples en production.
+
+**État :** À cadrer avec les CFA et les stagiaires pilotes.
+
+## A15 — Étudier un espace entreprise
+
+**Objectif :** permettre à une entreprise partenaire de communiquer ses métiers recherchés ou ses opportunités directement au CFA.
+
+**Périmètre à cadrer :**
+- Confirmer le besoin auprès d’entreprises partenaires avant tout développement.
+- Définir qui peut inviter et valider une entreprise, et comment l’accès est révoqué.
+- Définir les informations visibles par l’entreprise et celles réservées au CFA ou au stagiaire.
+- Étudier la publication d’offres, la mise à jour des métiers recherchés et les demandes de contact.
+- Prévoir modération, validation, traçabilité, sécurité des comptes et protection des données des stagiaires.
+
+**Critères de fin :**
+- Les entreprises ne voient aucun dossier stagiaire sans autorisation explicite.
+- Les offres et métiers publiés sont associés à une entreprise vérifiée et peuvent être retirés.
+- Les invitations, modifications et révocations sont journalisées.
+- Tests d’accès croisés entre entreprises, CFA et stagiaires.
+
+**État :** Piste à long terme ; valider le besoin et les règles de partage avant estimation.
+
+## Décisions et historique
+
+Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers les issues/PR et dates de validation. Mettre à jour l’état d’un lot uniquement après avoir défini ses critères et réalisé la revue du résultat.
+
+- 27/12/2026 — Création du suivi ; premiers lots discutés.
+- 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
+- 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
+- 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
