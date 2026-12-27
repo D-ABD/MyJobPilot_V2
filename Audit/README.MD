@@ -1,71 +1,36 @@
 # Audits techniques — MyJobPilot V2
 
-## Portée et limites
+## État courant
 
-Les audits techniques sont des évaluations statiques du code et des documents
-disponibles au commit indiqué. Ils ne constituent pas une certification de sécurité. Ils ne constituent pas
-une mesure de couverture, une preuve de déploiement réussi ni un avis de
-conformité RGPD.
+Le statut courant du projet et les dernières informations de production rapportées sont maintenus dans [STATUS.md](STATUS.md). Ce fichier est la référence pour l’état d’avancement. Les rapports ci-dessous sont des pièces historiques attachées à une date et à un commit : ils ne décrivent pas nécessairement la branche ou le VPS actuels.
 
-Les mesures Phase 0 ci-dessous sont des résultats d’outils exécutés à leur
-date et au commit de référence précisés. Elles ne décrivent pas nécessairement
-l’état courant de la branche. En particulier, le résultat de
-`check --deploy` précède les changements de configuration L1.5 et ne remplace
-pas un nouveau contrôle de la configuration de staging.
+## Rapports conservés
 
-## Chaîne de traçabilité
+- [Audit initial](audit_myjobpilot_v2_13dec_23H20.txt) — audit statique sur la baseline `ea9089f`, 13/12/2026.
+- [Rapport de vérification du plan](rapport_verification_plan_myjobpilot_v2_20261214_00h21.txt) — HEAD `9d0aac3`, 14/12/2026.
+- [Plan d’action validé](plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt) — cadre du 14/12/2026 ; historique de la planification, pas le statut présent.
+- [Audit de déploiement VPS](audit_V2_DEPLOIEMENT_VPS.md) — compte rendu historique de la mise en production initiale. Il contient des chemins et tâches qui ont changé depuis.
 
-1. [Audit initial](audit_myjobpilot_v2_13dec_23H20.txt) — audit statique,
-   baseline `ea9089f`, 13/12/2026.
-2. [Rapport de vérification](rapport_verification_plan_myjobpilot_v2_20261214_00h21.txt)
-   — vérification du plan contre le code, HEAD `9d0aac3`, 14/12/2026.
-3. [Plan d’action corrigé](plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt)
-   — cadre validé le 14/12/2026. Chaque lot nécessite sa validation individuelle.
-4. Les quatre mesures L0.1 à L0.4 suivent ci-dessous. Elles ont été exécutées
-   le 14/12/2026 sur la baseline `f5d7e47`.
+Ces documents sont gardés pour la traçabilité. Les commandes ou chemins figurant dans un ancien rapport ne constituent pas une procédure actuelle. Utiliser les runbooks et vérifier le système avant une intervention.
 
-## Mesures Phase 0
+## Mesures Phase 0 — résultats historiques du 14/12/2026
 
-- [mesures_20261214_coverage.txt](mesures_20261214_coverage.txt) — L0.1.
-  559 tests exécutés avec succès, couverture globale 95 % sur 8 508 statements,
-  397 non couverts. Il s’agit du résultat mesuré à la baseline, pas d’une
-  couverture actuelle garantie.
-- [mesures_20261214_pip_audit.txt](mesures_20261214_pip_audit.txt) — L0.2.
-  Cinq entrées signalées, quatre identifiants distincts dans deux paquets.
-  Deux avis HIGH à impact réel concernaient DRF à cette date. Les lots suivants
-  ont mis à jour DRF en 3.18.2 et python-dotenv en 1.2.2. Le résultat historique
-  ne remplace pas un nouveau scan des dépendances.
-- [mesures_20261214_gitleaks.txt](mesures_20261214_gitleaks.txt) — L0.3.
-  Zéro alerte sur six commits et toutes les références visibles via `--all`
-  au moment du scan. Ce résultat ne certifie pas les secrets du serveur ni
-  les commits ajoutés après le scan.
-- [mesures_20261214_check_deploy.txt](mesures_20261214_check_deploy.txt) —
-  L0.4. Code de sortie 0 et aucun avertissement Django à la baseline
-  `f5d7e47`. Rejouer le contrôle sur la configuration effective du staging.
+Les quatre mesures ont été exécutées sur la baseline `f5d7e47`. Elles ne doivent pas être présentées comme des résultats actuels.
 
-## Confidentialité et conservation
+- [Couverture](mesures_20261214_coverage.txt) — L0.1, 559 tests à la date du relevé.
+- [pip-audit](mesures_20261214_pip_audit.txt) — L0.2, avis connus à la date du scan ; le code et les dépendances ont évolué depuis.
+- [Gitleaks](mesures_20261214_gitleaks.txt) — L0.3, périmètre et références visibles au moment du scan seulement.
+- [Django check --deploy](mesures_20261214_check_deploy.txt) — L0.4, configuration de l’époque ; ne remplace pas un contrôle de production actuel.
 
-- Ne jamais versionner de secret, fichier `.env`, dump de base, donnée
-  personnelle, rapport brut Gitleaks ou répertoire HTML de couverture volumineux.
-- Les rapports bruts Gitleaks restent hors Git. Ne jamais copier leurs valeurs
-  détectées dans une issue, un commit ou un résumé.
-- Seuls des rapports expurgés peuvent être commités. Vérifier les sorties et
-  retirer les identifiants, valeurs sensibles et données personnelles avant
-  archivage.
-- Chaque nouveau plan ou rapport indique sa date et son commit de référence.
-- Le scan Gitleaks historique à zéro alerte ne garantit pas l’absence de secret
-  dans les changements ultérieurs. Relancer le scan lorsque le périmètre Git
-  change de façon importante.
+La CI actuelle est définie dans `.github/workflows/ci.yml`. Elle exécute pip-audit, `manage.py check`, les tests avec couverture, les tests de rotation de sauvegardes et le seuil de couverture configuré. Consulter le résultat CI du commit examiné au lieu d’inférer la réussite depuis une ancienne mesure.
 
-## Emplacement
+## Confidentialité
 
-Les rapports et mesures de ce dépôt sont rangés dans `Audit/`. Le plan d’action
-emploie parfois le chemin `docs/audits/` pour cet emplacement documentaire ;
-le dossier réellement présent dans le dépôt est `Audit/`.
+- Ne jamais versionner un secret, fichier `.env`, dump, donnée personnelle ou rapport brut contenant des valeurs détectées.
+- Les scans de secrets ne certifient ni les secrets de production ni les versions ajoutées après le scan.
+- Avant de publier un nouveau rapport, expurger les identifiants et relire le contenu manuellement.
+- Les chemins d’infrastructure publiés sont des repères documentaires, pas des identifiants d’accès.
 
-## Étapes suivantes
+## Référence opérationnelle
 
-La suite du plan couvre la Phase 3 de durcissement et la Phase 4 de répétition
-préproduction. La Phase 4 ne s’ouvre qu’après J1. Le jalon J4 est le contrôle
-bloquant avant tout déploiement en production. Voir le plan d’action pour les
-lots, dépendances et critères de passage.
+Voir [STATUS.md](STATUS.md), [l’architecture VPS](../docs/vps/ARCHITECTURE.md), [les planifications](../docs/vps/SCHEDULES.md), [le runbook de déploiement](../docs/runbooks/deploy.md) et [la procédure de sauvegarde/restauration](../docs/runbooks/backup_postgresql.md).

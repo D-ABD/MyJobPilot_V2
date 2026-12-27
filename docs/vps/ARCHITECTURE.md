@@ -1,13 +1,15 @@
 # Architecture VPS
 
-État rapporté le 20/12/2026. Vérifier avant intervention.
+**Mise à jour documentaire : 27/12/2026.** Les détails de production ci-dessous proviennent des vérifications transmises par l’exploitant ; ils ne sont pas sondés en direct par GitHub.
 
-- Nginx reçoit HTTP/HTTPS sur 80/443 et transmet aux processus Gunicorn sur loopback.
-- MyJobPilot V2 : /home/myjobpilot/MyJobPilot_V2, service myjobpilot_v2, compte myjobpilot, port local 8002, base myjobpilot_v2_db.
-- RAP_APP : /srv/apps/rap_app/app, service gunicorn_rapapp, port local 8000, base rap_app_backend. Le rapport indique un processus sous abd. Une autre base rap_app_db existe, usage à confirmer.
-- PostgreSQL 16/main écoute localement sur 5432 et socket Unix. Les deux applications partagent l’instance, avec des bases distinctes.
-- Certbot renouvelle les certificats. Vérifier les échéances et le timer lors des revues.
-- Les sauvegardes V2 et les emails sont planifiés par systemd, indépendamment du déploiement GitHub.
-- Le déploiement GitHub est manuel et conditionné par les paramètres de production et une CI réussie. Configuration effective des secrets et approbations à confirmer côté GitHub.
+- Nginx reçoit les requêtes publiques HTTP/HTTPS et transmet aux applications Gunicorn sur loopback.
+- **MyJobPilot V2** : code actif `/srv/apps/myjobpilot/app`, virtualenv `/srv/apps/myjobpilot/venv`, journaux `/srv/apps/myjobpilot/logs`, compte `myjobpilot`, service `myjobpilot_v2.service`, port local `127.0.0.1:8002), base `myjobpilot_v2_db).
+- Le service MyJobPilot est configuré par le fichier principal `/etc/systemd/system/myjobpilot_v2.service` et le drop-in `/etc/systemd/system/myjobpilot_v2.service.d/override.conf`. Le drop-in définit les chemins actifs vers `/srv/apps/myjobpilot`; ne pas se fier au fichier principal seul.
+- Nginx sert les statiques depuis `/srv/apps/myjobpilot/app/staticfiles/` et transmet l’application à `127.0.0.1:8002).
+- **RAP_APP** : code `/srv/apps/rap_app/app`, virtualenv `/srv/apps/rap_app/venv), journaux `/srv/apps/rap_app/logs`, service `gunicorn_rapapp.service`, compte `abd`, groupe `www-data`. Le service était actif et le domaine a répondu HTTP 200 lors du dernier contrôle rapporté.
+- Les deux applications partagent l’instance PostgreSQL locale mais utilisent des bases distinctes. MyJobPilot utilise `myjobpilot_v2_db`; RAP_APP utilise sa base applicative propre. Confirmer les noms et usages réels avant toute opération de base.
+- Les sauvegardes MyJobPilot sont des dumps PostgreSQL chiffrés avec age sous `/var/backups/myjobpilot-v2`; leur rotation est portée par `myjobpilot-v2-retention.timer`. La base PostgreSQL, les sauvegardes et les configurations système restent hors de l’arbre du code.
 
-RAP_APP reste en service jusqu’à décision explicite de remplacement. Avant retrait, recenser ses médias, données, domaines, tâches et dépendances partagées avec V2.
+Le commit MyJobPilot rapporté en production au 25/12/2026 est `9b44664c3f5e560e8bdee904666ff203b11170a3`. L’ancien dépôt est archivé dans `/home/myjobpilot/archives/MyJobPilot_V2-rollback-20261226`, hors du chemin actif.
+
+Pour confirmer l’état au moment d’une intervention, inspecter systemd avec `systemctl show`, vérifier les liens Nginx, les tâches cron, les services et les réponses HTTP. Les relevés du 20/12 sont historiques ; les chemins MyJobPilot qu’ils mentionnent ne sont plus actifs.

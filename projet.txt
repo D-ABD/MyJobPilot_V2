@@ -1,9 +1,13 @@
 MYJOBPILOT_V2 — ARCHITECTURE ET RÉFÉRENCE TECHNIQUE
 
-Date de révision : 15/12/2026
+Date de révision : 27/12/2026
 Branche : main
-Commit de référence avant cette révision documentaire :
-9fc61450af3bb6b847e51c348e46cbca2f884ce0
+Code de production rapporté : 9b44664c3f5e560e8bdee904666ff203b11170a3
+
+Les sections qui décrivent le code sont une référence technique du dépôt main.
+Les informations de production viennent des contrôles transmis par l’exploitant ;
+elles ne sont pas exécutées ni confirmées en direct par ce document. Pour les
+chemins et l’état opérationnel courant, consulter Audit/STATUS.md.
 Dépôt : MyJobPilot_V2
 Versions de référence : Django 5.2.20, Python 3.12.12 en local déclaré,
 PostgreSQL 18.1 en local déclaré et en CI, Django REST Framework 3.18.2.
@@ -34,14 +38,11 @@ Cible
 - Préparer une exploitation maîtrisée avec CI PostgreSQL, configuration
   de production explicite et vérification du staging.
 - Les validations du proxy Nginx et de la restauration de sauvegardes
-  restent des conditions de préparation au déploiement.
+  doivent être validés pour les changements concernés ; MyJobPilot est déjà en production.
 
-À CONFIRMER — non fourni
-- Configuration effective du serveur, de son proxy et de son TLS.
-- Version Python effective en production, état des migrations de production
-  et résultat d’une restauration en staging.
-- Les mécanismes de gestion des demandes et de purge ne constituent pas
-  une certification de conformité RGPD.
+État de production rapporté
+- Le service tourne sous /srv/apps/myjobpilot/app avec une venv séparée ; les détails et limites figurent dans Audit/STATUS.md.
+- La présence des purges et la restauration d’une archive sont rapportées ; ces faits ne constituent pas une certification RGPD ni une preuve de reprise complète sur serveur de secours.
 
 2. VERSIONS ET CONFIGURATION
 
@@ -156,9 +157,10 @@ Un en-tête absent ou falsifié peut contourner cette garde. Nginx doit
 contrôler la taille du corps HTTP avec client_max_body_size 10m.
 Le test HTTP 413 du proxy reste à effectuer en staging isolé.
 
-Django utilise son cache mémoire local par défaut. Chaque processus
-possède ses propres valeurs et invalidations. Prévoir un cache partagé
-avant un passage en multi-worker en production.
+Le code accepte CACHE_URL pour configurer Redis. Sans cette variable,
+Django utilise LocMemCache : ses valeurs et invalidations ne sont pas
+partagées entre processus. Le VPS est rapporté avec trois workers ; vérifier
+la valeur effective de CACHE_URL avant de conclure sur le partage du cache.
 
 Par défaut, les journaux configurés vont sur stderr. LOG_FILE permet
 une rotation sur fichier dans un répertoire existant et inscriptible.
@@ -178,11 +180,10 @@ Le lanceur de tests Django crée une base de test PostgreSQL. Le rôle local
 doit disposer des droits nécessaires. La commande de développement est
   python manage.py runserver
 
-Les tests sont répartis sous tests/ dans les applications. À cette
-révision, 57 fichiers test_*.py sont recensés dans les sept applications.
-Le nombre de tests exécutés et leur résultat dépendent de la suite
-effectivement lancée. Aucun test Django n’a été exécuté pour cette
-révision documentaire.
+Les tests sont répartis dans les applications et les scripts. Le nombre
+et le résultat à retenir sont ceux de la CI du commit concerné. La CI du
+commit de production 9b44664 a été rapportée réussie ; six tests dédiés à
+la rotation ont aussi été rapportés verts localement.
 
 Le workflow GitHub Actions lance check et la suite de tests avec
 PostgreSQL. Le résultat d’une exécution doit être vérifié dans Actions.
@@ -197,13 +198,11 @@ Présent dans le code
 - Commandes de gestion creer_demo, purge_journal, relancer_prospections
   et purge_rgpd. Examiner leurs options et leur périmètre avant usage.
 
-À valider avant production
-- Configurer les hôtes, origines CSRF, URL publique, SMTP et secrets.
-- Vérifier les en-têtes du proxy, TLS et le rejet 413 des imports.
-- Tester sauvegarde et restauration PostgreSQL, migrations et retour
-  arrière sur un environnement isolé.
-- Vérifier les résultats CI et prononcer la décision de release.
-- Ouvrir un lot de cache partagé avant tout déploiement multi-worker.
+En exploitation
+- Les configurations secrètes restent sur le VPS et ne sont pas versionnées.
+- Le déploiement et les sauvegardes sont décrits dans docs/runbooks/.
+- Le rejet 413 via le proxy reste à vérifier en staging avant toute évolution de cette garde.
+- Le comportement du cache partagé en production dépend de CACHE_URL ; le serveur doit être interrogé pour connaître sa valeur effective.
 
 Le plan d’action et les éléments de vérification sont dans Audit/.
 Les documents de documents_app_old/ sont des références historiques.

@@ -1,3 +1,6 @@
+ARCHIVE HISTORIQUE — ce plan du 14/12/2026 n’est pas un plan d’exécution actuel.
+Consulter Audit/STATUS.md et les runbooks avant toute intervention.
+
 Note de suivi : voir Audit/STATUS.md pour l'état d'avancement.
 
 ================================================================
@@ -10,8 +13,8 @@ Baseline audit       : ea9089f
 HEAD vérifié         : 9d0aac3
 Écart depuis baseline: ajout du seul fichier Audit/audit_myjobpilot_v2_13dec_23H20.txt
 Versions             : Django 5.2.20 / Python 3.12.12 / PostgreSQL 18.1
-Statut               : VALIDÉ — PRÊT À EXÉCUTER PAR LOTS
-                       (chaque lot reste À VALIDER individuellement)
+Statut               : HISTORIQUE — cadre validé le 14/12/2026 ; ne pas exécuter
+                       les étapes sans revue à partir de la documentation actuelle
 ================================================================
 
 OBJECTIF ET LIMITES
