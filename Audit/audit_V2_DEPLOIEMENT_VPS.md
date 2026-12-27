@@ -1,3 +1,6 @@
+> **ARCHIVE HISTORIQUE — ne pas utiliser comme inventaire ni procédure actuelle.**
+> Ce compte rendu décrit l’état du 18/12/2026 et contient d’anciens chemins, crons et instructions. Depuis, MyJobPilot a été déplacé sous `/srv/apps/myjobpilot`; consulter `Audit/STATUS.md` et `docs/runbooks/migration-srv-apps.md` avant toute intervention.
+
 # MyJobPilot V2 — Déploiement VPS : état final et inventaire complet
 
 **Date** : 18/12/2026
