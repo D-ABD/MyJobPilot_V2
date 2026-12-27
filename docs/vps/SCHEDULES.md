@@ -1,21 +1,21 @@
 # Planifications
 
-Relevé rapporté le 20/12/2026. Le serveur utilise UTC. Vérifier les calendriers avec systemctl list-timers et les crontabs avec les droits appropriés.
+**État MyJobPilot révisé le 27/12/2026** à partir des sorties communiquées par l’exploitant. Le VPS utilise UTC. Les lignes RAP_APP proviennent du relevé historique du 20/12 et ne sont pas toutes revalidées.
 
-| Tâche | Horaire UTC | Mécanisme |
-|---|---|---|
-| Sauvegarde V2 | Tous les jours 02:00 | myjobpilot-v2-backup.timer |
-| Envoi V2 chiffré | Dimanche 03:00 | myjobpilot-v2-mail.timer |
-| Purge RGPD V2 | Tous les jours 03:00 | Cron myjobpilot |
-| Purge journal V2 | Tous les jours 04:00 | Cron myjobpilot |
-| Sauvegarde RAP | Tous les jours 02:15 | Cron abd |
-| Moniteurs HTTP et services RAP | Toutes les 30 minutes | Cron abd |
-| Rapport quotidien RAP | 07:00 | Cron abd |
-| Email sauvegarde RAP | 07:30 | Cron abd |
-| Surveillance système | Toutes les 10 minutes | Cron root |
+## MyJobPilot V2
 
-Le cron legacy de sauvegarde MyJobPilot a été retiré. Le script subsiste. Les autres entrées du crontab abd ont été préservées selon le rapport du 20/12.
+| Tâche | Horaire UTC rapporté | Mécanisme | Dernier résultat rapporté |
+|---|---:|---|---|
+| Sauvegarde PostgreSQL chiffrée | Tous les jours 02:00 | `myjobpilot-v2-backup.timer` | Exécution du 25/12 réussie ; archive et SHA-256 vérifiés |
+| Rétention des sauvegardes | Tous les jours 03:00 | `myjobpilot-v2-retention.timer` | Timer activé ; exécution réussie, aucun lot expiré |
+| Purge RGPD | Tous les jours 03:00 | Crontab `myjobpilot` | Log du 26/12 : 0 compte purgé |
+| Purge journal | Tous les jours 04:00 | Crontab `myjobpilot` | Log du 26/12 : 0 entrée supprimée |
+| Email de sauvegarde | Dimanche 03:00 | `myjobpilot-v2-mail.timer` | Timer présent au dernier relevé fourni ; vérifier son prochain passage |
 
-Les timers système incluent notamment Certbot, apt, logrotate, sysstat et fstrim. Consulter systemctl list-timers --all pour les échéances réelles. Un chevauchement de tâches existe le dimanche à 03:00 entre purge RGPD et mail V2, impact à mesurer avant changement.
+Le dimanche, rotation, envoi d’email et purge RGPD peuvent se chevaucher à 03:00. Examiner les verrous, journaux et durées avant de changer une planification.
 
-Les unités d’échec V2 écrivent dans journald. Une supervision externe de ces échecs reste à confirmer.
+## RAP_APP et tâches système
+
+Le relevé historique du 20/12 mentionnait une sauvegarde RAP à 02:15, des contrôles périodiques, un rapport à 07:00, un email de sauvegarde à 07:30 et un monitor root toutes les dix minutes. Ces fréquences n’ont pas toutes été revalidées après les changements de permissions. Vérifier les crontabs autorisés avant toute modification.
+
+Les timers système incluent notamment Certbot, apt, logrotate, sysstat et fstrim dans le relevé historique. Utiliser `systemctl list-timers --all` pour connaître les échéances présentes.
