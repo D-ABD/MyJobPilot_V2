@@ -2,49 +2,27 @@
 
 ## Portée et état
 
-Procédure proposée pour MyJobPilot V2. Le code lit `DATABASE_URL` dans
-`myjobpilot/settings.py`. PostgreSQL 18.1 est la version de référence locale
-et CI. Confirmer la version du serveur et utiliser des outils PostgreSQL
-compatibles, idéalement de la même version majeure.
+Le code et le wrapper de production créent des dumps PostgreSQL chiffrés avec age et un manifeste SHA-256. Le serveur PostgreSQL de production rapporté est en version 16 ; utiliser des outils PostgreSQL compatibles avec cette version majeure. PostgreSQL 18.1 reste la version de développement et de CI.
 
-Le présent document décrit un exercice sur des données synthétiques.
-Aucune sauvegarde, restauration ni vérification d’infrastructure n’a été
-exécutée lors de sa rédaction. Le jalon J4 reste bloqué tant que la
-restauration réelle en environnement isolé et les autres contrôles requis
-n’ont pas été validés par le propriétaire.
+Les contrôles communiqués par l’exploitant indiquent :
+- timer de sauvegarde quotidienne à 02:00 UTC ;
+- timer de rétention quotidienne à 03:00 UTC, avec 30 jours codés dans `scripts/myjobpilot_v2_retention.py` ;
+- sauvegarde du 25/12 terminée avec succès, archive de 106506 octets et checksum vérifié ;
+- copie du dump du 23/12 sur le Mac, SHA-256 comparé au serveur, déchiffrement age et restauration réussis dans une base temporaire locale ; la vérification a trouvé 29 tables. Cela démontre la lecture de cette archive et sa restauration dans cet environnement, pas un exercice de reprise complète sur un serveur de secours ;
+- timer de rétention activé et lancement manuel réussi le 24/12, sans lot expiré à supprimer.
+
+Ce sont des résultats rapportés, pas des contrôles exécutés par ce document. Confirmer les dernières échéances et sorties avec systemd et journald avant intervention. Le runbook de déploiement appelle également le wrapper de sauvegarde avant une release.
 
 ## Décisions et accès
 
-- Responsable de la sauvegarde et suppléant
-  À CONFIRMER — non fourni. Le responsable de traitement valide la durée de
-  conservation et les accès avec l’exploitant.
-- Fréquence proposée, à valider avant activation
-  Une sauvegarde logique quotidienne. Le risque de perte peut atteindre
-  l’intervalle entre deux sauvegardes réussies. RPO et RTO à confirmer.
-- Rétention proposée, à valider avant activation
-  30 jours pour les sauvegardes chiffrées. Définir la suppression à échéance,
-  la gestion des échecs et les éventuelles obligations de conservation.
-- Chiffrement proposé
-  Chiffrement côté opérateur avec age et destinataire public approuvé.
-  Confirmer l’outil, le stockage et la gestion des clés. Conserver la clé
-  privée de restauration dans un coffre distinct, accessible au suppléant.
-- Stockage hors serveur
-  Destination, transfert authentifié, contrôle d’intégrité et politique
-  d’accès À CONFIRMER — non fourni. Garder une copie chiffrée hors du serveur
-  source et vérifier sa disponibilité depuis un poste autorisé.
-- Accès PostgreSQL
-  Utiliser des services libpq configurés hors Git dans un fichier de services
-  protégé et, si nécessaire, un fichier de mots de passe de permissions 0600.
-  Le rôle de sauvegarde doit pouvoir lire les objets concernés. Le rôle de
-  restauration doit pouvoir créer la base isolée et ses objets. Confirmer
-  les permissions, extensions, règles RLS et rôles nécessaires avec le DBA.
-  Ne jamais inscrire de mot de passe ni de DSN réel dans le dépôt ou les logs.
+- **Responsable et suppléant** : à désigner par le propriétaire du service.
+- **RPO/RTO** : à fixer selon le besoin métier. La cadence quotidienne implique une perte potentielle correspondant au temps écoulé depuis la dernière sauvegarde valide.
+- **Rétention** : le code conserve 30 jours et n’efface un lot qu’après validation des lots et d’une sauvegarde du jour. Le responsable du traitement/exploitant doit confirmer que cette durée convient.
+- **Copie hors VPS** : conserver au moins une copie chiffrée indépendante et vérifier son checksum. Le stockage utilisé et l’accès au support de restauration doivent être documentés séparément.
+- **Clé age** : le destinataire public est utilisé sur le VPS ; la clé privée de déchiffrement reste hors VPS et hors Git, dans un stockage protégé accessible au responsable et au suppléant.
+- **Restauration** : les rôles PostgreSQL, extensions, règles RLS et permissions nécessaires doivent être vérifiés avec le DBA. Ne jamais inscrire un mot de passe ou DSN réel dans le dépôt ou les logs.
 
-La sauvegarde logique couvre une base, y compris les documents stockés en
-BinaryField. Elle ne sauvegarde pas les rôles du cluster, la configuration
-serveur, les secrets ou les fichiers externes. Prévoir leur récupération par
-la procédure d’exploitation approuvée. Un besoin de restauration à un instant
-précis demanderait une stratégie distincte.
+La sauvegarde logique couvre une base, y compris les documents stockés en BinaryField. Elle ne sauvegarde pas les rôles du cluster, la configuration serveur, les secrets ou les fichiers externes. Prévoir leur récupération par la procédure d’exploitation approuvée. Un besoin de restauration à un instant précis demanderait une stratégie distincte.
 
 ## Sauvegarde logique chiffrée
 
