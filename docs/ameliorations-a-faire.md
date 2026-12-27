@@ -140,7 +140,7 @@ Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’acc�
 - Enregistrer le métier visé sur chaque prospection.
 - Permettre au CFA de chercher et filtrer les entreprises par métier/code ROME, ville, secteur et type de contrat.
 - Afficher, sur la fiche entreprise, les métiers démarchés et leurs statuts, avec les droits de visibilité décidés au lot A3.
-- Décider si le même stagiaire peut avoir plusieurs prospections auprès d’une entreprise pour des métiers différents. Le code actuel limite une prospection par stagiaire et entreprise ; une évolution devra préserver l’historique.
+- **Décision prise :** un même stagiaire peut prospecter la même entreprise pour plusieurs métiers. Chaque prospection correspond à un métier ciblé ; l’unicité devient stagiaire + entreprise + métier. Prévoir un métier « non renseigné » ou une stratégie explicite pour les prospections existantes, sans perdre leur historique.
 - Décider si le référentiel entreprise est commun à tous les CFA ou cloisonné par centre. Ne pas exposer les notes, coordonnées personnelles ou identités de stagiaires d’un autre centre par défaut.
 - Prévoir la reprise des entreprises et prospections existantes sans perte d’information.
 
@@ -149,7 +149,8 @@ Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’acc�
 - Un stagiaire peut choisir le métier ciblé lors d’une prospection.
 - Les recherches, filtres, doublons et changements de statut sont testés.
 - Les règles de partage inter-centres sont explicites, documentées et testées.
-- La migration conserve les prospections existantes et la CI reste verte.
+- Un même stagiaire peut enregistrer plusieurs prospections pour une entreprise, à raison d’une par métier ciblé ; un doublon sur le même métier est refusé.
+- La migration conserve toutes les prospections existantes et la CI reste verte.
 
 **État :** À cadrer. Lot central pour la recherche d’entreprises par les CFA.
 
@@ -249,3 +250,4 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 
 - 27/12/2026 — Création du suivi ; premiers lots discutés.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
+- 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
