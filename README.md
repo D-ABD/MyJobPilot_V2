@@ -114,6 +114,10 @@ coverage html
 
 Le rapport HTML local est produit dans `htmlcov/`. GitHub Actions exécute pip-audit, le contrôle Django, les tests Django, les tests de rétention et le seuil de couverture. Consulter le résultat CI du commit concerné ; les anciens nombres de tests et rapports de couverture ne sont pas des garanties actuelles.
 
+## Cache
+
+Le code accepte une URL Redis facultative via `CACHE_URL`. Sans cette variable, il utilise le cache local en mémoire (LocMemCache), qui n’est pas partagé entre processus Gunicorn. Le VPS est rapporté avec trois workers ; vérifier la configuration effective de `CACHE_URL` avant de supposer que les workers partagent le cache ou ses invalidations.
+
 ## Exploitation et déploiement
 
 Le déploiement de production s’effectue depuis le Mac avec `bash deploy`, après push sur `main` et CI réussie. Le script local attend la CI puis appelle `scripts/deploy-remote.sh` par SSH. Voir [Commandes locales](docs/runbooks/commandes_locales.md) et [Déploiement](docs/runbooks/deploy.md).
