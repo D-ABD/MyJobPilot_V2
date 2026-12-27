@@ -104,7 +104,7 @@ python manage.py check
 python manage.py test
 ```
 
-La référence de 562 tests correspondait à la validation de L1.1. La suite évolue avec les lots. Le nombre affiché par Django fait foi pour le commit testé. Pour mesurer la couverture
+Pour mesurer la couverture
 
 ```bash
 coverage run --source=admin_dashboard,comptes,core,documents,entreprises,rgpd,staff,myjobpilot manage.py test
@@ -112,15 +112,14 @@ coverage report -m
 coverage html
 ```
 
-Le rapport HTML local est produit dans `htmlcov/`. GitHub Actions exécute les vérifications Django et la suite de tests avec PostgreSQL.
+Le rapport HTML local est produit dans `htmlcov/`. GitHub Actions exécute pip-audit, le contrôle Django, les tests Django, les tests de rétention et le seuil de couverture. Consulter le résultat CI du commit concerné ; les anciens nombres de tests et rapports de couverture ne sont pas des garanties actuelles.
 
-## Limites et préparation de la production
+## Exploitation et déploiement
 
-- **Cache** — Django utilise LocMemCache par défaut. Chaque processus possède son cache. En multi-worker, les valeurs ne sont pas partagées et les invalidations ne sont pas synchronisées. Ouvrir un lot de cache partagé Redis ou Memcached avant tout passage en multi-worker en production.
-- **Imports CSV** — Nginx doit appliquer `client_max_body_size 10m` sur les routes d’import. Django rejette les longueurs déclarées supérieures à 10 MiB. Un en-tête absent ou falsifié peut contourner cette garde. Vérifier le rejet HTTP 413 et le succès sous la limite en staging isolé. Voir [le brouillon du runbook](docs/runbooks/staging.md).
-- **HTTPS** — valider TLS et la configuration du proxy avant activation des options HSTS pour les sous-domaines. `python manage.py check --deploy` peut signaler les options volontairement désactivées.
-- **Secrets** — conserver les clés et mots de passe hors du dépôt. `.env` est ignoré par Git. Fournir les valeurs de production via l’environnement sécurisé du serveur.
+Le déploiement de production s’effectue depuis le Mac avec `bash deploy`, après push sur `main` et CI réussie. Le script local attend la CI puis appelle `scripts/deploy-remote.sh` par SSH. Voir [Commandes locales](docs/runbooks/commandes_locales.md) et [Déploiement](docs/runbooks/deploy.md).
+
+Le déploiement MyJobPilot rapporté en décembre 2026 utilise `/srv/apps/myjobpilot/app`, une venv séparée et systemd/Nginx. Le statut daté et les chemins rapportés sont dans [Audit/STATUS.md](Audit/STATUS.md). Les répertoires de production, le fichier `.env`, la base et les journaux ne font pas partie des sources Git.
 
 ## Support
 
-Les adresses de contact se configurent avec `SUPPORT_EMAIL` et `ADMINS`. Pour le suivi technique des lots, consulter le [plan d’action](Audit/plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt).
+Les adresses de contact se configurent avec `SUPPORT_EMAIL` et `ADMINS`. Pour l’état courant, consulter [le statut MyJobPilot](Audit/STATUS.md). Le [plan d’action de décembre 2026](Audit/plan_action_myjobpilot_v2_20261214_01h21_VALIDE.txt) reste conservé comme historique.
