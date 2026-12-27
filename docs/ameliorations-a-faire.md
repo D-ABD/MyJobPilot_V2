@@ -7,7 +7,7 @@
 
 | Lot | Priorité | Sujet | État |
 |---|---|---|---|
-| A0 | P0 | Vérifier le cache de production avec les trois workers | À vérifier |
+| A0 | P0 | Vérifier le cache de production avec les trois workers | Diagnostic fait — correction requise |
 | A1 | P1 | Personnalisation par CFA | À cadrer |
 | A2 | P1 | Parcours et progression du stagiaire | À cadrer |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
@@ -41,7 +41,17 @@ Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’acc�
 - Une décision est enregistrée : cache local conservé ou Redis activé.
 - Si Redis est activé, tests multi-worker et vérification du comportement après redémarrage réussis.
 
-**État :** À vérifier. Aucun changement de production demandé.
+**Diagnostic VPS transmis par l’exploitant :**
+- Backend chargé : `RedisCache` ; `CACHE_URL` est présente sans que sa valeur soit affichée.
+- Destination : `localhost:6379`.
+- Aucun service systemd `redis-server` n’a été trouvé et la connexion TCP locale a été refusée.
+- Le test Django de lecture du cache renvoie `ConnectionError`.
+
+Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder des codes postaux et mettre en cache pendant une heure les résultats d’offres et de recruteurs de La Bonne Alternance. Les appels au cache ne prévoient pas de repli quand Redis est inaccessible. **Il est donc probable que les recherches dépendantes de La Bonne Alternance échouent pendant cette panne** ; les autres données métier ne sont pas stockées dans ce cache.
+
+**Conclusion provisoire :** le cache local en mémoire peut suffire pour cette seule fonction si le trafic reste modéré, au prix d’appels API répétés entre workers. La configuration Redis actuelle ne doit pas rester sans correction. Options à arbitrer : rétablir un Redis local ou désactiver `CACHE_URL` pour revenir à `LocMemCache`, puis vérifier la recherche. Aucun changement de production n’a été effectué.
+
+**État :** diagnostic fait ; correction et validation de la recherche encore requises.
 
 ## A1 — Personnaliser MyJobPilot pour chaque CFA
 
@@ -338,4 +348,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — Création du suivi ; premiers lots discutés.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
+- 27/12/2026 — A0 : Redis est configuré sur localhost:6379 mais inaccessible ; choix de correction et validation de la recherche en attente.
 - 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
