@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Personnalisation par CFA | À cadrer |
-| A2 | P1 | Parcours et progression du stagiaire | À cadrer |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | À cadrer |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -84,23 +84,28 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **État :** décisions de périmètre prises ; règles du rôle, formats d’export et détails de présentation à cadrer avant développement.
 
-## A2 — Rendre le parcours du stagiaire plus actionnable
+## A2 — Construire un parcours guidé du stagiaire vers l’alternance
 
-**Objectif :** faire ressortir les prochaines actions à partir des prospections, relances, tâches et objectifs déjà présents dans l’application.
+**Objectif :** accompagner le stagiaire depuis la préparation de ses outils jusqu’au suivi de ses candidatures, en lui donnant une prochaine action claire et un accès à l’aide du CFA.
+
+**Référence de conception :** le livret AFPA fourni présente une progression en quatre étapes : CV, pitch, entretien, puis candidatures et relances. MyJobPilot peut s’inspirer de ce fil pédagogique en l’adaptant aux formations et aux pratiques de chaque CFA ; les étapes ne doivent pas être imposées sur quatre jours fixes.
 
 **Périmètre à cadrer :**
-- Vue synthétique des actions à faire et des retards.
-- Prospections en attente, relances arrivées à échéance et prochaines échéances.
-- Progression dans le temps, avec des règles de calcul compréhensibles.
-- Filtres par période et affichage adapté au stagiaire ou au superviseur.
+- Parcours souple par étapes, que le stagiaire peut avancer à son rythme : préparer son CV, construire et s’entraîner à présenter son pitch, préparer un entretien, puis candidater et suivre les réponses.
+- Pour chaque étape : objectif, petites actions, checklist, ressources ou exemples, bilan « seul / avec de l’aide / pas encore », besoin d’aide et prochaine action.
+- Relier les étapes aux fonctions existantes : documents, offres enregistrées, entreprises/prospections, statuts, relances, tâches et objectifs.
+- Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre.
+- Prévoir l’adaptation des contenus au métier visé et aux supports choisis par le CFA.
+- Garder le parcours utilisable sur mobile et avec des états vides, sans transformer les bilans en notation automatique du stagiaire.
 
 **Critères de fin :**
-- Le stagiaire voit clairement sa prochaine action et les éléments en retard.
-- Le superviseur ne voit que les élèves de ses périmètres autorisés.
-- Les compteurs sont cohérents avec les objets existants et testés aux limites de période.
-- La page reste utilisable sur mobile et avec les états vides.
+- Le stagiaire sait où il en est, ce qu’il peut faire ensuite et comment demander de l’aide.
+- La progression est sauvegardée et peut être reprise ; les tâches et candidatures déjà enregistrées ne sont pas dupliquées.
+- Le référent ne voit que les élèves de ses périmètres autorisés.
+- Les règles de progression, les états vides et les droits sont testés.
+- Les étapes sont utilisables au rythme du stagiaire et configurables pour éviter de figer le parcours d’un CFA dans le code.
 
-**État :** À cadrer avec des scénarios réels de stagiaires et de superviseurs.
+**État :** proposition prioritaire à cadrer avec des stagiaires et un CFA pilote.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -359,6 +364,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers les issues/PR et dates de validation. Mettre à jour l’état d’un lot uniquement après avoir défini ses critères et réalisé la revue du résultat.
 
 - 27/12/2026 — Création du suivi ; premiers lots discutés.
+- 28/12/2026 — A2 : proposition d’un parcours guidé inspiré du livret AFPA fourni (CV, pitch, entretien, candidatures/suivi), adaptable au rythme et aux pratiques de chaque CFA ; les fonctions existantes doivent être réutilisées.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
