@@ -7,7 +7,7 @@
 
 | Lot | Priorité | Sujet | État |
 |---|---|---|---|
-| A0 | P0 | Vérifier le cache de production avec les trois workers | Diagnostic fait — correction requise |
+| A0 | P0 | Vérifier le cache de production avec les trois workers | Cache local rétabli — recherche à valider |
 | A1 | P1 | Personnalisation par CFA | À cadrer |
 | A2 | P1 | Parcours et progression du stagiaire | À cadrer |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
@@ -49,9 +49,13 @@ Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’acc�
 
 Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder des codes postaux et mettre en cache pendant une heure les résultats d’offres et de recruteurs de La Bonne Alternance. Les appels au cache ne prévoient pas de repli quand Redis est inaccessible. **Il est donc probable que les recherches dépendantes de La Bonne Alternance échouent pendant cette panne** ; les autres données métier ne sont pas stockées dans ce cache.
 
-**Conclusion provisoire :** le cache local en mémoire peut suffire pour cette seule fonction si le trafic reste modéré, au prix d’appels API répétés entre workers. La configuration Redis actuelle ne doit pas rester sans correction. Options à arbitrer : rétablir un Redis local ou désactiver `CACHE_URL` pour revenir à `LocMemCache`, puis vérifier la recherche. Aucun changement de production n’a été effectué.
+**Correction rapportée le 28/12/2026 :** l’exploitant a retiré `CACHE_URL` de `.env` après en avoir sauvegardé une copie protégée, puis redémarré `myjobpilot_v2.service`. Le service est actif et Django confirme `LocMemCache`; `CACHE_URL` n’est plus configurée. Aucun contenu de `.env` n’a été affiché.
 
-**État :** diagnostic fait ; correction et validation de la recherche encore requises.
+**Décision provisoire :** garder `LocMemCache` pour cette fonction, qui met en cache des résultats publics de La Bonne Alternance. Chaque worker peut refaire certains appels séparément. Si cela entraîne trop d’appels ou des limites API, installer et superviser Redis avant de reconfigurer le backend.
+
+**À vérifier :** lancer une recherche d’offres et d’entreprises La Bonne Alternance dans l’interface et confirmer qu’elle aboutit. Aucun résultat de recherche n’a encore été communiqué.
+
+**État :** backend local rétabli ; validation fonctionnelle restante.
 
 ## A1 — Personnaliser MyJobPilot pour chaque CFA
 
@@ -348,5 +352,6 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — Création du suivi ; premiers lots discutés.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
-- 27/12/2026 — A0 : Redis est configuré sur localhost:6379 mais inaccessible ; choix de correction et validation de la recherche en attente.
+- 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
+- 28/12/2026 — A0 : `CACHE_URL` retirée, service redémarré actif et `LocMemCache` confirmé ; recherche La Bonne Alternance à valider.
 - 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
