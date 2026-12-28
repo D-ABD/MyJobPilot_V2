@@ -7,7 +7,7 @@
 
 | Lot | Priorité | Sujet | État |
 |---|---|---|---|
-| A0 | P0 | Vérifier le cache de production avec les trois workers | Cache local rétabli — recherche à valider |
+| A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Personnalisation par CFA | À cadrer |
 | A2 | P1 | Parcours et progression du stagiaire | À cadrer |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
@@ -51,11 +51,11 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Correction rapportée le 28/12/2026 :** l’exploitant a retiré `CACHE_URL` de `.env` après en avoir sauvegardé une copie protégée, puis redémarré `myjobpilot_v2.service`. Le service est actif et Django confirme `LocMemCache`; `CACHE_URL` n’est plus configurée. Aucun contenu de `.env` n’a été affiché.
 
-**Décision provisoire :** garder `LocMemCache` pour cette fonction, qui met en cache des résultats publics de La Bonne Alternance. Chaque worker peut refaire certains appels séparément. Si cela entraîne trop d’appels ou des limites API, installer et superviser Redis avant de reconfigurer le backend.
+**Décision :** conserver `LocMemCache` pour cette fonction, qui met en cache des résultats publics de La Bonne Alternance. Chaque worker peut refaire certains appels séparément. Redis n’est pas nécessaire tant que le fonctionnement observé est satisfaisant ; si le volume d’appels ou les limites API deviennent problématiques, installer et superviser Redis avant de reconfigurer le backend.
 
-**À vérifier :** lancer une recherche d’offres et d’entreprises La Bonne Alternance dans l’interface et confirmer qu’elle aboutit. Aucun résultat de recherche n’a encore été communiqué.
+**Validation fonctionnelle rapportée le 28/12/2026 :** les recherches d’offres et d’entreprises fonctionnent dans MyJobPilot avec `LocMemCache`.
 
-**État :** backend local rétabli ; validation fonctionnelle restante.
+**État :** A0 validé ; cache local conservé.
 
 ## A1 — Personnaliser MyJobPilot pour chaque CFA
 
