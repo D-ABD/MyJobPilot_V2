@@ -95,6 +95,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Pour chaque étape : objectif, petites actions, checklist, ressources ou exemples, bilan « seul / avec de l’aide / pas encore », besoin d’aide et prochaine action.
 - Relier les étapes aux fonctions existantes : documents, offres enregistrées, entreprises/prospections, statuts, relances, tâches et objectifs.
 - Permettre l’export du bilan individuel de parcours du stagiaire, avec étapes réalisées, prochaines actions et besoins d’aide, selon les permissions du demandeur. Les bilans et indicateurs agrégés du CFA restent traités dans A11.
+- Permettre au stagiaire de télécharger son livret de parcours personnalisé en Word (DOCX) ou PDF, afin de le conserver ou de l’emporter. Le document reprend ses éléments de parcours et ses bilans, dans le respect des permissions et de la confidentialité.
 - Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre.
 - Permettre à l’administrateur du centre d’adapter les questions, exercices, exemples et checklists de chaque étape, notamment pour le pitch et l’entretien, sans modifier le contenu des autres centres.
 - Définir comment publier une nouvelle version d’un exercice sans écraser les réponses ou bilans déjà enregistrés.
@@ -108,6 +109,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les règles de progression, les états vides et les droits sont testés.
 - Les étapes sont utilisables au rythme du stagiaire et configurables pour éviter de figer le parcours d’un CFA dans le code.
 - Les contenus du parcours peuvent être adaptés par centre, et les modifications ne détruisent pas les réponses déjà saisies.
+- Le stagiaire peut télécharger le livret personnalisé en DOCX ou PDF et le document n’inclut que les informations auxquelles il a droit.
 
 **État :** proposition prioritaire à cadrer avec des stagiaires et un CFA pilote.
 
@@ -370,6 +372,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — Création du suivi ; premiers lots discutés.
 - 28/12/2026 — A2 : proposition d’un parcours guidé inspiré du livret AFPA fourni (CV, pitch, entretien, candidatures/suivi), adaptable au rythme et aux pratiques de chaque CFA ; les fonctions existantes doivent être réutilisées.
 - 28/12/2026 — A2 : les questions, exercices, exemples et checklists doivent être adaptables par l’administrateur de chaque centre ; préserver les réponses déjà enregistrées lors des évolutions de contenu.
+- 28/12/2026 — A2 : le stagiaire doit pouvoir exporter son livret personnalisé en DOCX ou PDF pour le conserver ou l’emporter.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
