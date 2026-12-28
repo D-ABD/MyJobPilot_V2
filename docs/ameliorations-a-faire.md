@@ -64,16 +64,25 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 **Périmètre à cadrer :**
 - Nom du centre, logo, couleurs, coordonnées et textes de contact.
 - Valeurs par défaut quand aucun réglage n’est fourni.
-- Où l’identité apparaît : navigation, tableaux de bord, emails et documents exportés.
-- Qui peut modifier ces réglages et comment l’aperçu est affiché avant publication.
+- Affichage de l’identité dans la navigation, les tableaux de bord, les courriels et les documents exportés.
+- Aperçu avant publication et règles de validation du logo et des couleurs.
+- Droits de modification limités à un administrateur du centre concerné.
+
+**Décisions prises le 28/12/2026 :**
+- L’identité du CFA doit aussi apparaître sur les documents exportés.
+- Seul un administrateur du centre concerné peut modifier l’identité de ce centre.
+- Le code actuel ne définit pas de rôle « administrateur de centre » dédié ; ce rôle et son périmètre devront être spécifiés. Un administrateur ne doit pas pouvoir modifier l’identité d’un autre centre.
 
 **Critères de fin :**
-- Un administrateur autorisé peut créer et modifier les paramètres de son centre.
+- Un administrateur du centre peut créer et modifier les paramètres de son centre.
 - Les autres centres ne peuvent ni lire ni modifier ces paramètres.
-- L’interface et les emails retombent sur une présentation valide quand une valeur manque.
-- Tests couvrant au moins deux centres, les permissions et les valeurs par défaut.
+- L’identité est reprise dans les écrans, courriels et documents exportés retenus pour le lot.
+- Les valeurs manquantes retombent sur une présentation MyJobPilot valide.
+- Tests couvrant au moins deux centres, les permissions, les valeurs par défaut et les exports.
 
-**État :** À cadrer avec un CFA pilote.
+**À cadrer avec le CFA pilote :** préciser les types de documents exportés concernés, ainsi que les informations et formats à afficher dans chaque type. Le nom de centre existe déjà dans le modèle Centre ; l’ajout devra éviter de créer une seconde source de vérité.
+
+**État :** décisions de périmètre prises ; règles du rôle, formats d’export et détails de présentation à cadrer avant développement.
 
 ## A2 — Rendre le parcours du stagiaire plus actionnable
 
