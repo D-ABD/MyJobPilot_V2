@@ -94,6 +94,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Parcours souple par étapes, que le stagiaire peut avancer à son rythme : préparer son CV, construire et s’entraîner à présenter son pitch, préparer un entretien, puis candidater et suivre les réponses.
 - Pour chaque étape : objectif, petites actions, checklist, ressources ou exemples, bilan « seul / avec de l’aide / pas encore », besoin d’aide et prochaine action.
 - Relier les étapes aux fonctions existantes : documents, offres enregistrées, entreprises/prospections, statuts, relances, tâches et objectifs.
+- Permettre l’export du bilan individuel de parcours du stagiaire, avec étapes réalisées, prochaines actions et besoins d’aide, selon les permissions du demandeur. Les bilans et indicateurs agrégés du CFA restent traités dans A11.
 - Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre.
 - Prévoir l’adaptation des contenus au métier visé et aux supports choisis par le CFA.
 - Garder le parcours utilisable sur mobile et avec des états vides, sans transformer les bilans en notation automatique du stagiaire.
