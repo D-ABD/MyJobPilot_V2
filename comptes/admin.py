@@ -6,7 +6,7 @@ from django.contrib.auth.admin import UserAdmin
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Centre, ConsentementRGPD, Formation, JournalAction, Notification, ScopeSuperviseur, TypeNotification, Utilisateur
+from .models import AdministrationCentre, Centre, ConsentementRGPD, Formation, JournalAction, Notification, ScopeSuperviseur, TypeNotification, Utilisateur
 from .emails import envoyer_email_refus, envoyer_email_validation
 from .notifications import creer_notification
 from .utils import invalidate_user_sessions, log_action
@@ -128,6 +128,45 @@ class UtilisateurAdmin(UserAdmin):
                 details={"sessions_supprimees": sessions_supprimees},
                 request=request,
             )
+
+
+@admin.register(AdministrationCentre)
+class AdministrationCentreAdmin(admin.ModelAdmin):
+    list_display = ("administrateur", "centre", "is_active", "date_creation", "cree_par")
+    list_filter = ("centre", "is_active")
+    search_fields = ("administrateur__username", "administrateur__email", "centre__nom")
+    readonly_fields = ("date_creation", "cree_par")
+    autocomplete_fields = ("administrateur", "centre")
+
+    def _administrateur_global(self, request):
+        return (
+            request.user.is_authenticated
+            and request.user.is_active
+            and (
+                request.user.is_superuser
+                or getattr(request.user, "role", None) == Utilisateur.Role.ADMIN
+            )
+        )
+
+    def has_module_permission(self, request):
+        return self._administrateur_global(request)
+
+    def has_view_permission(self, request, obj=None):
+        return self._administrateur_global(request)
+
+    def has_add_permission(self, request):
+        return self._administrateur_global(request)
+
+    def has_change_permission(self, request, obj=None):
+        return self._administrateur_global(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        if not change and obj.cree_par_id is None:
+            obj.cree_par = request.user
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(JournalAction)
