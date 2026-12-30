@@ -374,8 +374,16 @@ def etape_stagiaire(request, etape_pk):
     else:
         form = ProgressionEtapeForm(instance=reponse)
 
+    reponses_saisies = (
+        request.POST if request.method == "POST" and form.errors else reponse.reponses
+    )
     questions_reponses = [
-        {"question": question, "reponse": reponse.reponses.get(str(index), "")}
+        {
+            "question": question,
+            "reponse": reponses_saisies.get(f"reponse_{index}", "")
+            if isinstance(reponses_saisies, dict) is False
+            else reponses_saisies.get(str(index), ""),
+        }
         for index, question in enumerate(etape.questions)
     ]
     return render(request, "parcours/etape_stagiaire.html", {
