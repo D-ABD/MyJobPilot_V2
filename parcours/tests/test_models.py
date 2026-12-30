@@ -148,3 +148,22 @@ class ParcoursVersionneTests(TestCase):
         self.assertFalse(VersionParcours.objects.get(pk=version_1.pk).est_courante)
         self.assertTrue(VersionParcours.objects.get(pk=version_2.pk).est_courante)
 
+
+    def test_publication_accepte_des_etapes_complementaires(self):
+        version, _ = self.creer_version_complete()
+        extra = EtapeParcours.objects.create(
+            version=version,
+            code="complement-orientation",
+            est_personnalisee=True,
+            ordre=5,
+            titre="Découvrir les métiers",
+            objectif="Explorer les métiers accessibles.",
+        )
+        version.publier()
+        version.refresh_from_db()
+        self.assertEqual(version.statut, VersionParcours.Statut.PUBLIEE)
+        self.assertTrue(extra.est_personnalisee)
+        self.assertEqual(version.etapes.count(), 5)
+        extra.titre = "Modification après publication"
+        with self.assertRaises(ValidationError):
+            extra.save()
