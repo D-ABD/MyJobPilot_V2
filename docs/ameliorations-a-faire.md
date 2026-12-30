@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après la mise à jour documentaire du 27/12/2026.  
+**Référence :** branche `main` après livraison du parcours stagiaire et des sous-étapes (commit `02a355b`, 30/12/2026).  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les lots ne sont pas démarrés ; leur présence ici ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -8,8 +8,8 @@
 | Lot | Priorité | Sujet | État |
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
-| A1 | P1 | Personnalisation par CFA | À cadrer |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | À cadrer |
+| A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle livré ; enrichissement et exports à faire |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -61,59 +61,75 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Objectif :** permettre à chaque centre de présenter une identité cohérente sans modifier le code.
 
-**Périmètre à cadrer :**
-- Nom du centre, logo, couleurs, coordonnées et textes de contact.
-- Valeurs par défaut quand aucun réglage n’est fourni.
-- Affichage de l’identité dans la navigation, les tableaux de bord, les courriels et les documents exportés.
-- Aperçu avant publication et règles de validation du logo et des couleurs.
-- Droits de modification limités à un administrateur du centre concerné.
+**Socle déjà livré :**
+- Modèle d’autorisation explicite entre un compte superviseur et les centres qu’il peut administrer.
+- Contrôles serveur via les centres administrables ; l’autorisation inactive ou un centre non affecté n’ouvre pas l’accès.
+- Le rôle global `admin` conserve son périmètre global.
+- Les permissions sont couvertes par des tests, notamment entre centres.
 
-**Décisions prises le 28/12/2026 :**
-- L’identité du CFA doit aussi apparaître sur les documents exportés.
-- Seul un administrateur du centre concerné peut modifier l’identité de ce centre.
-- Le code actuel ne définit pas de rôle « administrateur de centre » dédié. Pour A1 et A2, prévoir une autorisation explicite rattachée à un ou plusieurs centres, distincte du rôle global `admin` existant ; ce dernier conserve son périmètre actuel. Un administrateur de centre ne peut modifier que les paramètres des centres qui lui sont affectés.
+**Reste à faire : identité et personnalisation visuelle**
+- Nom du centre, logo, couleurs, coordonnées et textes de contact, sans créer de seconde source de vérité pour le nom déjà porté par `Centre`.
+- Valeurs par défaut quand aucun réglage n’est fourni.
+- Affichage de l’identité dans les pages, courriels et documents exportés retenus.
+- Aperçu avant publication et règles de validation du logo et des couleurs.
+- Définir les formats et documents concernés avec un CFA pilote.
 
 **Critères de fin :**
-- Un administrateur du centre peut créer et modifier les paramètres de son centre.
+- Un administrateur de centre peut modifier uniquement l’identité des centres qui lui sont affectés.
 - Les autres centres ne peuvent ni lire ni modifier ces paramètres.
-- L’identité est reprise dans les écrans, courriels et documents exportés retenus pour le lot.
+- L’identité retenue est reprise dans les écrans, courriels et exports définis pour le lot.
 - Les valeurs manquantes retombent sur une présentation MyJobPilot valide.
-- Tests couvrant au moins deux centres, les permissions, les valeurs par défaut et les exports.
+- Tests couvrant deux centres, les permissions, les valeurs par défaut et les exports.
 
-**À cadrer avec le CFA pilote :** préciser les types de documents exportés concernés, ainsi que les informations et formats à afficher dans chaque type. Le nom de centre existe déjà dans le modèle Centre ; l’ajout devra éviter de créer une seconde source de vérité.
-
-**État :** décisions de périmètre prises ; règles du rôle, formats d’export et détails de présentation à cadrer avant développement.
+**État :** socle d’autorisation livré et testé ; personnalisation de l’identité CFA à cadrer puis développer.
 
 ## A2 — Construire un parcours guidé du stagiaire vers l’alternance
 
-**Objectif :** accompagner le stagiaire depuis la préparation de ses outils jusqu’au suivi de ses candidatures, en lui donnant une prochaine action claire et un accès à l’aide du CFA.
+**Objectif :** accompagner le stagiaire dans ses démarches, à son rythme, avec des actions concrètes, un bilan sans note et une prochaine action claire.
 
-**Référence de conception :** le livret AFPA fourni présente une progression en quatre étapes : CV, pitch, entretien, puis candidatures et relances. MyJobPilot peut s’inspirer de ce fil pédagogique en l’adaptant aux formations et aux pratiques de chaque CFA ; les étapes ne doivent pas être imposées sur quatre jours fixes.
+**Référence pédagogique :** le livret AFPA fourni apporte une structure réutilisable pour chaque étape : objectif, méthode et bons réflexes, exemple, préparation/exercice, vérification, bilan, aide et prochaine action. MyJobPilot reprend cette logique sans imposer de calendrier par jours. Les exemples et contenus devront être contextualisables par métier et adaptables par CFA.
 
-**Périmètre à cadrer :**
-- Parcours souple par étapes, que le stagiaire peut avancer à son rythme : préparer son CV, construire et s’entraîner à présenter son pitch, préparer un entretien, puis candidater et suivre les réponses.
-- Pour chaque étape : objectif, petites actions, checklist, ressources ou exemples, bilan « seul / avec de l’aide / pas encore », besoin d’aide et prochaine action.
-- Relier les étapes aux fonctions existantes : documents, offres enregistrées, entreprises/prospections, statuts, relances, tâches et objectifs.
-- Permettre l’export du bilan individuel de parcours du stagiaire, avec étapes réalisées, prochaines actions et besoins d’aide, selon les permissions du demandeur. Les bilans et indicateurs agrégés du CFA restent traités dans A11.
-- Permettre au stagiaire de télécharger son livret de parcours personnalisé en Word (DOCX) ou PDF, afin de le conserver ou de l’emporter. Le document reprend ses éléments de parcours et ses bilans, dans le respect des permissions et de la confidentialité.
-- Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre.
-- Permettre à un utilisateur explicitement autorisé comme administrateur d’un centre d’adapter les questions, exercices, exemples et checklists de chaque étape, notamment pour le pitch et l’entretien, uniquement pour les centres qui lui sont affectés. Cette autorisation est distincte du rôle global `admin` existant ; aucun accès à un autre centre n’est accordé par défaut.
-- Définir comment publier une nouvelle version d’un exercice sans écraser les réponses ou bilans déjà enregistrés.
-- Prévoir l’adaptation des contenus au métier visé et aux supports choisis par le CFA.
-- Garder le parcours utilisable sur mobile et avec des états vides, sans transformer les bilans en notation automatique du stagiaire.
+**Déjà livré sur `main` (parcours stagiaire, commit `02a355b`) :**
+- Application `parcours` avec versions de parcours propres au centre et quatre étapes communes : CV, pitch, entretien, démarches/candidatures.
+- Brouillons par centre, publication d’une version courante et conservation des versions publiées ; les nouvelles adaptations se font dans un nouveau brouillon.
+- L’administrateur autorisé du CFA peut adapter les objectifs, actions, questions/exercices, exemples, checklists et ressources des étapes communes.
+- Le CFA peut ajouter une étape complémentaire, puis en adapter le contenu.
+- Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
+- Le stagiaire dispose d’une vue d’ensemble et d’une page par étape. Ses réponses, états d’avancement, autoévaluation « seul / avec de l’aide / pas encore », demande d’aide et prochaine action sont enregistrés.
+- Les sous-étapes ont leur propre état, action en cours, aide souhaitée et prochaine action.
+- Le parcours n’attribue pas de note automatique. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
 
-**Critères de fin :**
-- Le stagiaire sait où il en est, ce qu’il peut faire ensuite et comment demander de l’aide.
-- La progression est sauvegardée et peut être reprise ; les tâches et candidatures déjà enregistrées ne sont pas dupliquées.
-- Le référent ne voit que les élèves de ses périmètres autorisés.
-- Les règles de progression, les états vides et les droits sont testés.
-- Les étapes sont utilisables au rythme du stagiaire et configurables pour éviter de figer le parcours d’un CFA dans le code.
-- Les contenus du parcours peuvent être adaptés par centre, et les modifications ne détruisent pas les réponses déjà saisies.
-- Un administrateur de centre ne peut consulter, modifier ni publier les contenus que pour les centres qui lui sont affectés ; ces contrôles sont faits côté serveur.
-- L’administration globale existante conserve son rôle et ses accès ; les tests couvrent deux centres, l’administrateur global, les administrateurs de centre, les superviseurs et les élèves.
-- Le stagiaire peut télécharger le livret personnalisé en DOCX ou PDF et le document n’inclut que les informations auxquelles il a droit.
+**Inspirations du livret à transformer en contenu et expérience :**
+- Utiliser une trame répétée pour aider le stagiaire à comprendre où il va et quoi faire ensuite : objectif → méthode/bons réflexes → exemple → préparation et entraînement → points à vérifier → bilan → demande d’aide → prochaine action.
+- Garder des exemples concrets et les relier au métier visé, au code ROME et à l’entreprise ciblée lorsque c’est utile.
+- Réutiliser une trame de communication cohérente pour le pitch, l’entretien, le courriel, l’appel et la visite en entreprise ; permettre au CFA d’adapter ses questions, exemples et exercices.
+- Prévoir des mises en situation, répétitions et objections à traiter, surtout pour le pitch et l’entretien.
+- Séparer la checklist de préparation du bilan personnel : la checklist aide à se préparer, le bilan exprime la perception du stagiaire et ne constitue pas une note.
+- Faire du suivi des candidatures un apprentissage de démarches répétées auprès de plusieurs entreprises et pour plusieurs métiers, avec une prochaine action adaptée à chaque démarche.
+- Relier progressivement le parcours aux fonctionnalités MyJobPilot déjà présentes : documents, offres, entreprises, prospections, statuts, relances et tâches.
+- Prévoir des ressources propres au CFA (contacts, fiches formation, métiers, aides et liens), avec un contenu commun clairement distingué de ce que chaque centre personnalise.
 
-**État :** proposition prioritaire à cadrer avec des stagiaires et un CFA pilote.
+**Reste à cadrer et réaliser :**
+- Valider cette trame pédagogique avec des stagiaires et un CFA pilote, puis renseigner les contenus réellement utiles pour chaque étape.
+- Vérifier l’expérience de progression libre, de reprise et de navigation entre étapes ; garder l’interface compréhensible sur mobile.
+- Décider si les points de checklist doivent être cochables et enregistrés individuellement ou rester des repères de préparation.
+- Compléter la gestion des étapes complémentaires : réordonner et retirer une étape d’un brouillon avec une règle qui protège les progressions déjà enregistrées.
+- Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
+- Définir la publication d’une nouvelle version et la reprise des progressions existantes, en conservant les réponses et bilans de chaque version.
+- Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, bilans déclarés, besoins d’aide et prochaines actions.
+- Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export. Aucun export ne doit transformer l’autoévaluation en note.
+- Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre autorisé.
+
+**Critères de fin du lot A2 complet :**
+- Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail, demander de l’aide et identifier une prochaine action.
+- Les contenus de chaque étape suivent la trame pédagogique décidée et peuvent être adaptés par centre sans effacer les réponses antérieures.
+- Les démarches de prospection multiples et les métiers ciblés sont suivis sans doublon avec les fonctions existantes.
+- Les étapes communes restent présentes ; les étapes complémentaires peuvent être gérées sans casser les progressions existantes.
+- Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
+- Les administrateurs de centre ne consultent, ne modifient et ne publient que les contenus de leurs centres ; les tests couvrent les accès croisés et les rôles existants.
+- Le parcours, les états vides, la sauvegarde/reprise, les exports et les permissions sont testés ; CI verte.
+
+**État :** socle du parcours et personnalisation CFA livrés ; la suite porte sur l’enrichissement pédagogique, l’intégration aux démarches réelles, les exports et la validation utilisateur.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -375,7 +391,9 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 28/12/2026 — A2 : proposition d’un parcours guidé inspiré du livret AFPA fourni (CV, pitch, entretien, candidatures/suivi), adaptable au rythme et aux pratiques de chaque CFA ; les fonctions existantes doivent être réutilisées.
 - 28/12/2026 — A2 : les questions, exercices, exemples et checklists doivent être adaptables par l’administrateur de chaque centre ; préserver les réponses déjà enregistrées lors des évolutions de contenu.
 - 28/12/2026 — A2 : le stagiaire doit pouvoir exporter son livret personnalisé en DOCX ou PDF pour le conserver ou l’emporter.
-- 30/12/2026 — A1/A2 : décision de séparer l’autorisation d’administrer un centre du rôle global `admin`. Les contenus et paramètres CFA seront limités côté serveur aux centres affectés au compte ; l’administration globale existante reste inchangée.
+- 30/12/2026 — A1/A2 : le socle d’autorisation d’administration de centre et ses contrôles serveur sont livrés ; le rôle global `admin` conserve son périmètre global.
+- 30/12/2026 — A2 : les versions de parcours, les quatre étapes communes, l’ajout d’étapes complémentaires, la gestion des sous-étapes et la progression stagiaire avec autoévaluation, aide et prochaine action sont livrés sur `main` (commit `02a355b`).
+- 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
