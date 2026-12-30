@@ -1,12 +1,13 @@
 """Administration du contenu du parcours, cloisonnée par centre CFA."""
+from uuid import uuid4
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
 from django.db.models import Max
-from uuid import uuid4
+from django.views.decorators.http import require_POST
 
 from comptes.centre_permissions import centres_administrables
 from .forms import EtapeParcoursForm, EtapePersonnaliseeForm
