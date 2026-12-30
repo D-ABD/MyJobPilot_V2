@@ -146,3 +146,24 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
         self.publier()
         response = self.client.get(reverse("parcours:etape_stagiaire", args=[autre_etape.pk]))
         self.assertEqual(response.status_code, 404)
+
+
+    def test_administrateur_d_un_autre_centre_ne_peut_pas_gerer_les_sous_etapes(self):
+        autre_admin = Utilisateur.objects.create_user(
+            username="admin_autre_centre",
+            password="secret",
+            role=Utilisateur.Role.SUPERVISEUR,
+            centre=self.autre_centre,
+            is_valide=True,
+        )
+        AdministrationCentre.objects.create(
+            administrateur=autre_admin,
+            centre=self.autre_centre,
+        )
+        self.client.force_login(autre_admin)
+        etape = self.etapes[EtapeParcours.Code.CV]
+        response = self.client.get(reverse(
+            "parcours:gerer_sous_etapes",
+            args=[self.version.pk, etape.pk],
+        ))
+        self.assertEqual(response.status_code, 404)
