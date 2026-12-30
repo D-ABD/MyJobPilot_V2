@@ -320,14 +320,24 @@ def mon_parcours(request):
     progression = _progression_stagiaire(request)
     if progression is None:
         return render(request, "parcours/mon_parcours.html", {"progression": None, "etapes": []})
-    etapes = progression.version.etapes.prefetch_related(
-        "reponses",
-        "sous_etapes",
-        "sous_etapes__progressions",
-    ).all()
+    etapes = progression.version.etapes.prefetch_related("sous_etapes").all()
+    donnees_etapes = []
+    for etape in etapes:
+        reponse = ReponseEtapeParcours.objects.get(progression=progression, etape=etape)
+        sous_etapes = [
+            (sous_etape, ProgressionSousEtape.objects.get(
+                reponse_etape=reponse, sous_etape=sous_etape
+            ))
+            for sous_etape in etape.sous_etapes.all()
+        ]
+        donnees_etapes.append({
+            "etape": etape,
+            "reponse": reponse,
+            "sous_etapes": sous_etapes,
+        })
     return render(request, "parcours/mon_parcours.html", {
         "progression": progression,
-        "etapes": etapes,
+        "etapes": donnees_etapes,
     })
 
 
