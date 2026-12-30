@@ -1,6 +1,9 @@
 """Administration du contenu du parcours, cloisonnée par centre CFA."""
 from uuid import uuid4
 
+from django.http import Http404
+from django.utils.text import slugify
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -10,8 +13,22 @@ from django.db.models import Max
 from django.views.decorators.http import require_POST
 
 from comptes.centre_permissions import centres_administrables
-from .forms import EtapeParcoursForm, EtapePersonnaliseeForm
-from .models import EtapeParcours, SousEtapeParcours, VersionParcours
+from .forms import (
+    EtapeParcoursForm,
+    EtapePersonnaliseeForm,
+    ProgressionEtapeForm,
+    ProgressionSousEtapeForm,
+    SousEtapeContenuForm,
+)
+from .models import (
+    EtapeParcours,
+    ProgressionParcours,
+    ProgressionSousEtape,
+    ReponseEtapeParcours,
+    SousEtapeParcours,
+    VersionParcours,
+)
+from comptes.models import Utilisateur
 
 
 def _centre_autorise(request, centre_pk):
@@ -175,3 +192,195 @@ def publier_version(request, version_pk):
     else:
         messages.success(request, f"La version v{version.numero} est publiée pour {version.centre.nom}.")
     return redirect("parcours:administration_version", version_pk=version.pk)
+
+
+@login_required
+@require_POST
+def gerer_sous_etapes(request, version_pk, etape_pk):
+    """Gère les sous-étapes uniquement dans un brouillon du centre autorisé."""
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    operation = request.POST.get("operation")
+
+    if operation == "ajouter":
+        form = SousEtapeContenuForm(request.POST)
+        if form.is_valid():
+            base = slugify(form.cleaned_data["titre"], allow_unicode=False)[:40] or "sous-etape"
+            code = base
+            suffixe = 2
+            while etape.sous_etapes.filter(code=code).exists():
+                code = f"{base[:44]}-{suffixe}"
+                suffixe += 1
+            ordre = (etape.sous_etapes.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
+            SousEtapeParcours.objects.create(
+                etape=etape,
+                code=code,
+                ordre=ordre,
+                titre=form.cleaned_data["titre"],
+                consigne=form.cleaned_data["consigne"],
+            )
+            messages.success(request, "La sous-étape a été ajoutée.")
+        else:
+            messages.error(request, "Vérifie le titre et la consigne de la sous-étape.")
+    elif operation in {"modifier", "supprimer", "monter", "descendre"}:
+        sous_etape = get_object_or_404(SousEtapeParcours, pk=request.POST.get("sous_etape"), etape=etape)
+        if operation == "modifier":
+            form = SousEtapeContenuForm(request.POST, instance=sous_etape)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "La sous-étape a été enregistrée.")
+            else:
+                messages.error(request, "Vérifie les informations de la sous-étape.")
+        elif operation == "supprimer":
+            if sous_etape.progressions.exists():
+                messages.error(request, "Cette sous-étape a déjà une progression et ne peut pas être supprimée.")
+            else:
+                sous_etape.delete()
+                for ordre, item in enumerate(etape.sous_etapes.order_by("ordre", "pk"), start=1):
+                    SousEtapeParcours.objects.filter(pk=item.pk).update(ordre=ordre)
+                messages.success(request, "La sous-étape a été supprimée.")
+        else:
+            autres = list(etape.sous_etapes.order_by("ordre", "pk"))
+            position = next(i for i, item in enumerate(autres) if item.pk == sous_etape.pk)
+            cible_index = position - 1 if operation == "monter" else position + 1
+            if 0 <= cible_index < len(autres):
+                cible = autres[cible_index]
+                ordre_initial = sous_etape.ordre
+                ordre_cible = cible.ordre
+                with transaction.atomic():
+                    temporaire = max(item.ordre for item in autres) + 1
+                    SousEtapeParcours.objects.filter(pk=sous_etape.pk).update(ordre=temporaire)
+                    SousEtapeParcours.objects.filter(pk=cible.pk).update(ordre=ordre_initial)
+                    SousEtapeParcours.objects.filter(pk=sous_etape.pk).update(ordre=ordre_cible)
+                messages.success(request, "L’ordre des sous-étapes a été mis à jour.")
+    else:
+        messages.error(request, "Action inconnue.")
+
+    return redirect("parcours:gerer_sous_etapes", version_pk=version.pk, etape_pk=etape.pk)
+
+
+@login_required
+def gerer_sous_etapes_page(request, version_pk, etape_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    return render(request, "parcours/gerer_sous_etapes.html", {
+        "version": version,
+        "etape": etape,
+        "sous_etapes": etape.sous_etapes.all(),
+        "modifiable": version.statut == VersionParcours.Statut.BROUILLON,
+    })
+
+
+def _progression_stagiaire(request):
+    if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
+        raise Http404
+    progression = (
+        ProgressionParcours.objects.filter(stagiaire=request.user, statut=ProgressionParcours.Statut.EN_COURS)
+        .select_related("version", "version__centre")
+        .order_by("-date_debut")
+        .first()
+    )
+    if progression is None:
+        version = VersionParcours.objects.filter(
+            centre_id=request.user.centre_id,
+            est_courante=True,
+            statut=VersionParcours.Statut.PUBLIEE,
+        ).first()
+        if version is None:
+            return None
+        progression, _ = ProgressionParcours.objects.get_or_create(
+            stagiaire=request.user,
+            version=version,
+        )
+    etapes = progression.version.etapes.prefetch_related("sous_etapes").all()
+    for etape in etapes:
+        reponse, _ = ReponseEtapeParcours.objects.get_or_create(
+            progression=progression,
+            etape=etape,
+        )
+        for sous_etape in etape.sous_etapes.all():
+            ProgressionSousEtape.objects.get_or_create(
+                reponse_etape=reponse,
+                sous_etape=sous_etape,
+            )
+    return progression
+
+
+@login_required
+def mon_parcours(request):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return render(request, "parcours/mon_parcours.html", {"progression": None, "etapes": []})
+    etapes = progression.version.etapes.prefetch_related(
+        "reponses",
+        "sous_etapes",
+        "sous_etapes__progressions",
+    ).all()
+    return render(request, "parcours/mon_parcours.html", {
+        "progression": progression,
+        "etapes": etapes,
+    })
+
+
+@login_required
+def etape_stagiaire(request, etape_pk):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return redirect("parcours:mon_parcours")
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
+    reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
+    sous_etapes = []
+    for sous_etape in etape.sous_etapes.all():
+        progression_sous_etape, _ = ProgressionSousEtape.objects.get_or_create(
+            reponse_etape=reponse,
+            sous_etape=sous_etape,
+        )
+        sous_etapes.append((sous_etape, progression_sous_etape))
+
+    if request.method == "POST":
+        form = ProgressionEtapeForm(request.POST, instance=reponse)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Ton point d’avancement a été enregistré.")
+            return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+    else:
+        form = ProgressionEtapeForm(instance=reponse)
+
+    return render(request, "parcours/etape_stagiaire.html", {
+        "progression": progression,
+        "etape": etape,
+        "reponse": reponse,
+        "sous_etapes": sous_etapes,
+        "form": form,
+    })
+
+
+@login_required
+@require_POST
+def sous_etape_stagiaire(request, etape_pk, sous_etape_pk):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return redirect("parcours:mon_parcours")
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
+    sous_etape = get_object_or_404(SousEtapeParcours, pk=sous_etape_pk, etape=etape)
+    reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
+    progression_sous_etape, _ = ProgressionSousEtape.objects.get_or_create(
+        reponse_etape=reponse,
+        sous_etape=sous_etape,
+    )
+    form = ProgressionSousEtapeForm(request.POST, instance=progression_sous_etape)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Ta progression dans la sous-étape a été enregistrée.")
+    else:
+        messages.error(request, "Vérifie les informations de cette sous-étape.")
+    return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
