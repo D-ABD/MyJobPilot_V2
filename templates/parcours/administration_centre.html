@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Parcours — {{ centre.nom }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:administration_index' %}">← Centres</a></p>
+<h1>Parcours — {{ centre.nom }}</h1>
+<p>Les réponses des stagiaires restent rattachées à la version qu’ils ont commencée.</p>
+{% if version_courante %}<div class="alert alert-success">Version courante publiée : v{{ version_courante.numero }}.</div>{% else %}<div class="alert alert-info">Aucune version n’est encore publiée pour ce centre.</div>{% endif %}
+<form method="post" action="{% url 'parcours:creer_brouillon' centre.pk %}" class="mb-4">{% csrf_token %}
+  <button class="btn btn-primary" type="submit">Créer un brouillon {% if version_courante %}à partir de la version courante{% else %}avec les quatre étapes{% endif %}</button>
+</form>
+<h2 class="h4">Versions</h2>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Version</th><th>État</th><th>Créée le</th><th></th></tr></thead><tbody>
+{% for version in versions %}<tr><td>v{{ version.numero }}</td><td>{{ version.get_statut_display }}{% if version.est_courante %} · courante{% endif %}</td><td>{{ version.date_creation|date:"d/m/Y H:i" }}</td><td><a href="{% url 'parcours:administration_version' version.pk %}">Ouvrir</a></td></tr>
+{% empty %}<tr><td colspan="4">Aucune version.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

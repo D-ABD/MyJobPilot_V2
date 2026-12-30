@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Adapter le parcours — MyJobPilot{% endblock %}
+{% block content %}
+<h1>Adapter le parcours</h1>
+<p>Choisis un centre que tu es autorisé à administrer. Les contenus des autres centres ne sont pas accessibles ici.</p>
+<div class="row g-3">
+  {% for centre in centres %}
+  <div class="col-md-6 col-xl-4"><article class="card h-100"><div class="card-body">
+    <h2 class="h5">{{ centre.nom }}</h2><p class="text-muted">{{ centre.departement }}</p>
+    <a class="btn btn-primary" href="{% url 'parcours:administration_centre' centre.pk %}">Gérer son parcours</a>
+  </div></article></div>
+  {% empty %}<p>Aucun centre n’est associé à une autorisation d’administration active.</p>{% endfor %}
+</div>
+{% endblock %}

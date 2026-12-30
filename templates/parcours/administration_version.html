@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Version v{{ version.numero }} — {{ version.centre.nom }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:administration_centre' version.centre_id %}">← Versions de {{ version.centre.nom }}</a></p>
+<h1>Parcours v{{ version.numero }}</h1>
+<p>État : <strong>{{ version.get_statut_display }}</strong>{% if version.est_courante %} · version courante{% endif %}</p>
+{% if modifiable %}<div class="alert alert-warning">Brouillon modifiable. Sa publication le figera pour les stagiaires du centre.</div>{% else %}<div class="alert alert-secondary">Version figée. Crée un nouveau brouillon pour l’adapter.</div>{% endif %}
+<div class="list-group mb-4">{% for etape in etapes %}
+  <div class="list-group-item d-flex justify-content-between align-items-start gap-3"><div>
+    <h2 class="h5 mb-1">{{ etape.ordre }}. {{ etape.titre }}</h2><p class="mb-1">{{ etape.objectif|truncatechars:180 }}</p><small>{{ etape.sous_etapes.count }} sous-étape(s)</small>
+  </div>{% if modifiable %}<a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:modifier_etape' version.pk etape.pk %}">Modifier</a>{% endif %}</div>
+{% endfor %}</div>
+{% if modifiable %}<form method="post" action="{% url 'parcours:publier_version' version.pk %}">{% csrf_token %}<button class="btn btn-success" type="submit">Publier cette version</button></form>{% endif %}
+{% endblock %}
