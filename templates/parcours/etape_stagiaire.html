@@ -1,43 +1,133 @@
 {% extends "base.html" %}
 {% block title %}{{ etape.titre }} — Mon parcours{% endblock %}
+{% block page_heading %}Mon parcours{% endblock %}
 {% block content %}
-<p><a href="{% url 'parcours:mon_parcours' %}">← Mon parcours</a></p>
-<h1>{{ etape.ordre }}. {{ etape.titre }}</h1>
-<p class="lead">{{ etape.objectif }}</p>
+<div class="parcours-shell">
+  <nav class="parcours-breadcrumb" aria-label="Fil d’Ariane">
+    <a href="{% url 'parcours:mon_parcours' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à mon parcours</a>
+    <span aria-hidden="true">/</span>
+    <span>Étape {{ etape.ordre }}</span>
+  </nav>
 
-{% if etape.actions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Actions à essayer</h2><ul>{% for item in etape.actions %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
-{% if etape.questions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Questions et exercices</h2>{% for item in questions_reponses %}<div class="mb-3"><label class="form-label" for="reponse-{{ forloop.counter }}">{{ item.question }}</label><textarea class="form-control" id="reponse-{{ forloop.counter }}" name="reponse_{{ forloop.counter0 }}" form="etape-form" rows="3">{{ item.reponse }}</textarea></div>{% endfor %}</div></section>{% endif %}
-{% if etape.exemples %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Exemples</h2><ul>{% for item in etape.exemples %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
-{% if etape.checklist %}<section class="card mb-3"><div class="card-body"><h2 class="h4">À vérifier</h2><ul>{% for item in etape.checklist %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
-{% if etape.ressources %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Ressources</h2><ul>{% for item in etape.ressources %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
+  <header class="parcours-detail-hero">
+    <div class="parcours-detail-kicker">
+      <span class="parcours-step-pill">Étape {{ etape.ordre }}</span>
+      {% if etape.est_personnalisee %}<span class="parcours-custom-label">Proposée par ton CFA</span>{% endif %}
+      <span class="parcours-current-state"><i class="bi bi-circle-half" aria-hidden="true"></i> {{ reponse.get_etat_display }}</span>
+    </div>
+    <h1>{{ etape.titre }}</h1>
+    <p>{{ etape.objectif }}</p>
+    <span class="parcours-detail-note"><i class="bi bi-clock-history" aria-hidden="true"></i> Tu peux avancer à ton rythme et enregistrer ton point d’avancement quand tu le souhaites.</span>
+  </header>
 
-{% if sous_etapes %}
-<section class="mb-4"><h2 class="h3">Sous-étapes</h2>
-  {% for item, avancement in sous_etapes %}
-  <article class="card mb-3"><div class="card-body">
-    <h3 class="h5">{{ item.ordre }}. {{ item.titre }}</h3>
-    {% if item.consigne %}<p>{{ item.consigne|linebreaksbr }}</p>{% endif %}
-    <form method="post" action="{% url 'parcours:sous_etape_stagiaire' etape.pk item.pk %}" class="vstack gap-2">
-      {% csrf_token %}
-      <div><label class="form-label" for="etat-sous-{{ item.pk }}">Mon avancement</label><select class="form-select" id="etat-sous-{{ item.pk }}" name="etat">{% for value,label in sous_etape_etats %}<option value="{{ value }}" {% if avancement.etat == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-      <div><label class="form-label" for="action-sous-{{ item.pk }}">Ce que je fais / ai fait</label><textarea class="form-control" id="action-sous-{{ item.pk }}" name="action_en_cours" rows="2">{{ avancement.action_en_cours }}</textarea></div>
-      <div><label class="form-label" for="aide-sous-{{ item.pk }}">Aide souhaitée</label><textarea class="form-control" id="aide-sous-{{ item.pk }}" name="aide_souhaitee" rows="2">{{ avancement.aide_souhaitee }}</textarea></div>
-      <div><label class="form-label" for="suite-sous-{{ item.pk }}">Ma prochaine action</label><textarea class="form-control" id="suite-sous-{{ item.pk }}" name="prochaine_action" rows="2">{{ avancement.prochaine_action }}</textarea></div>
-      <button class="btn btn-outline-primary align-self-start" type="submit">Enregistrer cette sous-étape</button>
-    </form>
-  </div></article>
-  {% endfor %}
-</section>
-{% endif %}
+  <div class="parcours-detail-grid">
+    <main class="parcours-detail-main">
+      {% if etape.actions %}
+      <section class="parcours-panel" aria-labelledby="actions-title">
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-brand"><i class="bi bi-compass" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">Pour avancer</span><h2 id="actions-title">Actions à essayer</h2></div>
+        </div>
+        <ol class="parcours-action-list">{% for item in etape.actions %}<li>{{ item }}</li>{% endfor %}</ol>
+      </section>
+      {% endif %}
 
-<form method="post" id="etape-form" class="card"><div class="card-body vstack gap-3">
-  {% csrf_token %}<h2 class="h3">Mon bilan d’étape</h2>
-  {% if form.errors %}<div class="alert alert-danger" role="alert">Vérifie les champs signalés : {{ form.errors }}</div>{% endif %}
-  <div><label class="form-label" for="{{ form.etat.id_for_label }}">Avancement</label>{{ form.etat }}</div>
-  <div><label class="form-label" for="{{ form.auto_evaluation.id_for_label }}">Mon bilan</label>{{ form.auto_evaluation }}</div>
-  <div class="form-check">{{ form.demande_aide }}<label class="form-check-label" for="{{ form.demande_aide.id_for_label }}">Je souhaite demander de l’aide</label></div>
-  <div><label class="form-label" for="{{ form.detail_aide.id_for_label }}">De quelle aide ai-je besoin ?</label>{{ form.detail_aide }}</div>
-  <div><label class="form-label" for="{{ form.prochaine_action.id_for_label }}">Ma prochaine action</label>{{ form.prochaine_action }}</div>
-  <button class="btn btn-primary align-self-start" type="submit">Enregistrer mon étape</button>
-</div></form>
+      {% if etape.questions %}
+      <section class="parcours-panel" aria-labelledby="questions-title">
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-violet"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">À toi de jouer</span><h2 id="questions-title">Questions et exercices</h2></div>
+        </div>
+        <p class="parcours-panel-intro">Prends le temps de répondre. Tes réponses seront enregistrées avec le bilan d’étape.</p>
+        {% for item in questions_reponses %}
+        <div class="parcours-question">
+          <label for="reponse-{{ forloop.counter }}">{{ item.question }}</label>
+          <textarea class="form-control" id="reponse-{{ forloop.counter }}" name="reponse_{{ forloop.counter0 }}" form="etape-form" rows="3">{{ item.reponse }}</textarea>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if etape.exemples %}
+      <section class="parcours-panel" aria-labelledby="examples-title">
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-sky"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">Pour t’inspirer</span><h2 id="examples-title">Exemples</h2></div>
+        </div>
+        <ul class="parcours-simple-list">{% for item in etape.exemples %}<li>{{ item }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if sous_etapes %}
+      <section class="parcours-substeps" aria-labelledby="substeps-title">
+        <div class="parcours-section-heading">
+          <div><span class="parcours-eyebrow">Petit à petit</span><h2 id="substeps-title">Mes sous-étapes</h2></div>
+          <p>Choisis une action, puis note ce qu’il te reste à faire.</p>
+        </div>
+        {% for item, avancement in sous_etapes %}
+        <article class="parcours-substep-card">
+          <div class="parcours-substep-heading">
+            <span class="parcours-substep-number">{{ item.ordre }}</span>
+            <div class="min-w-0">
+              <h3>{{ item.titre }}</h3>
+              <span class="parcours-stage-status{% if avancement.etat == 'terminee' %} is-complete{% elif avancement.etat == 'en_cours' %} is-active{% endif %}">
+                <i class="bi {% if avancement.etat == 'terminee' %}bi-check-circle{% elif avancement.etat == 'en_cours' %}bi-arrow-repeat{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+                {{ avancement.get_etat_display }}
+              </span>
+            </div>
+          </div>
+          {% if item.consigne %}<p class="parcours-substep-prompt">{{ item.consigne|linebreaksbr }}</p>{% endif %}
+          <form method="post" action="{% url 'parcours:sous_etape_stagiaire' etape.pk item.pk %}" class="parcours-substep-form">
+            {% csrf_token %}
+            <div class="parcours-form-field"><label for="etat-sous-{{ item.pk }}">Mon avancement</label><select class="form-select" id="etat-sous-{{ item.pk }}" name="etat">{% for value,label in sous_etape_etats %}<option value="{{ value }}" {% if avancement.etat == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="parcours-form-field"><label for="action-sous-{{ item.pk }}">Ce que je fais ou ai fait</label><textarea class="form-control" id="action-sous-{{ item.pk }}" name="action_en_cours" rows="2">{{ avancement.action_en_cours }}</textarea></div>
+            <div class="parcours-form-field"><label for="aide-sous-{{ item.pk }}">Aide souhaitée</label><textarea class="form-control" id="aide-sous-{{ item.pk }}" name="aide_souhaitee" rows="2">{{ avancement.aide_souhaitee }}</textarea></div>
+            <div class="parcours-form-field"><label for="suite-sous-{{ item.pk }}">Ma prochaine action</label><textarea class="form-control" id="suite-sous-{{ item.pk }}" name="prochaine_action" rows="2">{{ avancement.prochaine_action }}</textarea></div>
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer cette sous-étape</button>
+          </form>
+        </article>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </main>
+
+    <aside class="parcours-detail-aside">
+      {% if etape.checklist %}
+      <section class="parcours-panel parcours-checklist" aria-labelledby="checklist-title">
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-accent"><i class="bi bi-check2-square" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">Avant de continuer</span><h2 id="checklist-title">À vérifier</h2></div>
+        </div>
+        <ul class="parcours-check-list">{% for item in etape.checklist %}<li><i class="bi bi-check2" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if etape.ressources %}
+      <section class="parcours-panel" aria-labelledby="resources-title">
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-amber"><i class="bi bi-folder2-open" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">À portée de main</span><h2 id="resources-title">Ressources</h2></div>
+        </div>
+        <ul class="parcours-simple-list">{% for item in etape.ressources %}<li>{{ item }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      <form method="post" id="etape-form" class="parcours-panel parcours-bilan">
+        {% csrf_token %}
+        <div class="parcours-panel-heading">
+          <span class="parcours-panel-icon is-brand"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+          <div><span class="parcours-eyebrow">Sans note</span><h2>Mon bilan d’étape</h2></div>
+        </div>
+        <p class="parcours-panel-intro">C’est ton point de repère. Choisis ce qui correspond à ton ressenti, puis indique la suite qui t’aiderait.</p>
+        {% if form.errors %}<div class="alert alert-danger" role="alert">Vérifie les champs signalés : {{ form.errors }}</div>{% endif %}
+        <div class="parcours-form-field"><label for="{{ form.etat.id_for_label }}">Mon avancement</label>{{ form.etat }}</div>
+        <div class="parcours-form-field"><label for="{{ form.auto_evaluation.id_for_label }}">Je me sens capable de continuer</label>{{ form.auto_evaluation }}</div>
+        <div class="form-check parcours-help-check">{{ form.demande_aide }}<label class="form-check-label" for="{{ form.demande_aide.id_for_label }}">Je souhaite demander de l’aide</label></div>
+        <div class="parcours-form-field"><label for="{{ form.detail_aide.id_for_label }}">De quelle aide ai-je besoin ?</label>{{ form.detail_aide }}</div>
+        <div class="parcours-form-field"><label for="{{ form.prochaine_action.id_for_label }}">Ma prochaine action</label>{{ form.prochaine_action }}</div>
+        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-floppy" aria-hidden="true"></i> Enregistrer mon bilan</button>
+      </form>
+    </aside>
+  </div>
+</div>
 {% endblock %}
