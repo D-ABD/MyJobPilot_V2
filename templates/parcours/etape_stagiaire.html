@@ -32,6 +32,7 @@
 
 <form method="post" id="etape-form" class="card"><div class="card-body vstack gap-3">
   {% csrf_token %}<h2 class="h3">Mon bilan d’étape</h2>
+  {% if form.errors %}<div class="alert alert-danger" role="alert">Vérifie les champs signalés : {{ form.errors }}</div>{% endif %}
   <div><label class="form-label" for="{{ form.etat.id_for_label }}">Avancement</label>{{ form.etat }}</div>
   <div><label class="form-label" for="{{ form.auto_evaluation.id_for_label }}">Mon bilan</label>{{ form.auto_evaluation }}</div>
   <div class="form-check">{{ form.demande_aide }}<label class="form-check-label" for="{{ form.demande_aide.id_for_label }}">Je souhaite demander de l’aide</label></div>
