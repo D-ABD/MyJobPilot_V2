@@ -751,3 +751,246 @@ body {
   .hero-public { border-radius: var(--radius-lg); }
   .hero-public-actions { align-items: stretch; flex-direction: column; }
 }
+
+
+/* Parcours stagiaire : hiérarchie visuelle, lecture confortable et responsive. */
+.parcours-shell { width: min(100%, 1120px); margin-inline: auto; }
+.parcours-hero,
+.parcours-detail-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: var(--space-6);
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(125deg, var(--brand-50), var(--surface) 66%, var(--sky-50));
+  box-shadow: var(--shadow-sm);
+}
+.parcours-hero::after {
+  position: absolute;
+  right: -44px;
+  bottom: -72px;
+  width: 190px;
+  height: 190px;
+  border: 30px solid color-mix(in srgb, var(--brand-200) 36%, transparent);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.parcours-hero > *,
+.parcours-detail-hero > * { position: relative; z-index: 1; }
+.parcours-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--brand-600);
+  font-size: .76rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.parcours-hero h1,
+.parcours-detail-hero h1 {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-size: clamp(1.8rem, 3.8vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.parcours-hero > p,
+.parcours-detail-hero > p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.parcours-context { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+.parcours-context > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: .83rem;
+  font-weight: 600;
+}
+.parcours-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+.parcours-section-heading h2 { margin: 0; color: var(--text); font-size: clamp(1.25rem, 2vw, 1.55rem); font-weight: 750; letter-spacing: -.02em; }
+.parcours-section-heading > p { max-width: 440px; margin: 0; color: var(--text-muted); font-size: .9rem; }
+.parcours-stage-list-items { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.parcours-stage-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 32px;
+  align-items: start;
+  gap: var(--space-4);
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.parcours-stage-card:hover,
+.parcours-stage-card:focus-visible { transform: translateY(-2px); border-color: var(--brand-300); box-shadow: var(--shadow-md); color: var(--text); }
+.parcours-stage-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-300) 40%, transparent); outline-offset: 3px; }
+.parcours-stage-number,
+.parcours-substep-number {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-50);
+  color: var(--brand-600);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.parcours-stage-content { display: grid; min-width: 0; gap: var(--space-2); }
+.parcours-stage-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text); font-size: 1.08rem; font-weight: 750; }
+.parcours-stage-objective { color: var(--text-secondary); font-size: .92rem; line-height: 1.55; }
+.parcours-stage-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); color: var(--text-muted); font-size: .82rem; }
+.parcours-stage-meta > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.parcours-stage-status,
+.parcours-current-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.parcours-stage-status.is-active { background: var(--sky-50); color: var(--info); }
+.parcours-stage-status.is-complete { background: var(--accent-50); color: var(--success); }
+.parcours-stage-arrow { display: grid; width: 32px; height: 32px; place-items: center; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--brand-600); }
+.parcours-custom-label,
+.parcours-step-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--violet-50);
+  color: var(--violet-500);
+  font-size: .73rem;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.parcours-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--sky-100);
+  border-radius: var(--radius-lg);
+  background: var(--sky-50);
+}
+.parcours-empty-icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: var(--radius-md); background: var(--surface); color: var(--info); font-size: 1.2rem; }
+.parcours-empty h2 { margin: 0 0 var(--space-1); color: var(--text); font-size: 1.05rem; font-weight: 750; }
+.parcours-empty p { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+.parcours-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); color: var(--text-muted); font-size: .88rem; }
+.parcours-breadcrumb a { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-600); font-weight: 650; text-decoration: none; }
+.parcours-breadcrumb a:hover { text-decoration: underline; }
+.parcours-detail-hero { margin-bottom: var(--space-5); }
+.parcours-detail-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+.parcours-step-pill { background: var(--brand-100); color: var(--brand-700); }
+.parcours-current-state { margin-left: auto; }
+.parcours-detail-note { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); color: var(--text-muted); font-size: .86rem; }
+.parcours-detail-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .75fr); align-items: start; gap: var(--space-5); }
+.parcours-detail-main,
+.parcours-detail-aside { display: grid; min-width: 0; gap: var(--space-4); }
+.parcours-detail-aside { position: sticky; top: 84px; }
+.parcours-panel,
+.parcours-substep-card {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.parcours-panel-heading { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.parcours-panel-heading h2 { margin: 0; color: var(--text); font-size: 1.06rem; font-weight: 750; }
+.parcours-panel-heading .parcours-eyebrow { margin-bottom: 2px; font-size: .68rem; }
+.parcours-panel-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: var(--radius-sm); font-size: 1.05rem; }
+.parcours-panel-icon.is-brand { background: var(--brand-50); color: var(--brand-600); }
+.parcours-panel-icon.is-violet { background: var(--violet-50); color: var(--violet-500); }
+.parcours-panel-icon.is-sky { background: var(--sky-50); color: var(--sky-500); }
+.parcours-panel-icon.is-accent { background: var(--accent-50); color: var(--accent-600); }
+.parcours-panel-icon.is-amber { background: var(--amber-50); color: var(--warning); }
+.parcours-panel-intro { margin: calc(-1 * var(--space-2)) 0 var(--space-4); color: var(--text-secondary); font-size: .88rem; line-height: 1.55; }
+.parcours-action-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: parcours-action; }
+.parcours-action-list li { position: relative; min-height: 32px; padding: 3px 0 3px 44px; color: var(--text-secondary); line-height: 1.55; counter-increment: parcours-action; }
+.parcours-action-list li::before { position: absolute; top: 0; left: 0; display: grid; width: 30px; height: 30px; place-items: center; border-radius: var(--radius-pill); background: var(--brand-50); color: var(--brand-600); content: counter(parcours-action); font-size: .8rem; font-weight: 750; }
+.parcours-question + .parcours-question { margin-top: var(--space-4); }
+.parcours-question label,
+.parcours-form-field label { display: block; margin-bottom: var(--space-2); color: var(--text); font-size: .88rem; font-weight: 650; }
+.parcours-question .form-control,
+.parcours-form-field .form-control,
+.parcours-form-field .form-select { border-color: var(--border-strong); background-color: var(--surface); color: var(--text); }
+.parcours-question .form-control:focus,
+.parcours-form-field .form-control:focus,
+.parcours-form-field .form-select:focus { border-color: var(--brand-400); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--brand-300) 28%, transparent); }
+.parcours-simple-list { display: grid; gap: var(--space-3); margin: 0; padding-left: 1.2rem; color: var(--text-secondary); line-height: 1.6; }
+.parcours-check-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.parcours-check-list li { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--text-secondary); line-height: 1.5; }
+.parcours-check-list li > i { flex: 0 0 auto; margin-top: 2px; color: var(--success); }
+.parcours-substeps { margin-top: var(--space-2); }
+.parcours-substep-card + .parcours-substep-card { margin-top: var(--space-3); }
+.parcours-substep-heading { display: flex; align-items: flex-start; gap: var(--space-3); }
+.parcours-substep-number { width: 36px; height: 36px; flex-basis: 36px; border-radius: var(--radius-sm); font-size: .9rem; }
+.parcours-substep-heading h3 { margin: 0 0 var(--space-2); color: var(--text); font-size: 1rem; font-weight: 750; }
+.parcours-substep-prompt { margin: var(--space-3) 0 var(--space-4); color: var(--text-secondary); line-height: 1.55; }
+.parcours-substep-form { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.parcours-form-field textarea { min-height: 72px; }
+.parcours-substep-form .btn { justify-self: start; }
+.parcours-help-check { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-2) 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface-muted); }
+.parcours-help-check .form-check-input { float: none; flex: 0 0 auto; margin: 3px 0 0; }
+.parcours-help-check .form-check-label { color: var(--text-secondary); font-size: .88rem; font-weight: 600; }
+.parcours-bilan { border-top: 3px solid var(--brand-500); }
+.parcours-bilan > .parcours-panel-heading { margin-bottom: var(--space-3); }
+.parcours-bilan > .btn { min-height: 44px; margin-top: var(--space-2); font-weight: 700; }
+[data-bs-theme="dark"] .parcours-hero,
+[data-bs-theme="dark"] .parcours-detail-hero { background: linear-gradient(125deg, var(--brand-50), var(--surface) 68%, var(--sky-50)); }
+[data-bs-theme="dark"] .parcours-stage-card,
+[data-bs-theme="dark"] .parcours-panel,
+[data-bs-theme="dark"] .parcours-substep-card { background: var(--surface); color: var(--text); }
+[data-bs-theme="dark"] .parcours-empty { border-color: var(--border); background: var(--surface-muted); }
+[data-bs-theme="dark"] .parcours-empty-icon { background: var(--surface-raised); }
+@media (max-width: 900px) {
+  .parcours-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .parcours-detail-aside { position: static; }
+}
+@media (max-width: 575.98px) {
+  .parcours-hero,
+  .parcours-detail-hero { padding: 22px 18px; border-radius: var(--radius-lg); }
+  .parcours-stage-card { grid-template-columns: 38px minmax(0, 1fr) 24px; gap: var(--space-3); padding: 16px 14px; }
+  .parcours-stage-number { width: 36px; height: 36px; flex-basis: 36px; border-radius: var(--radius-sm); font-size: .9rem; }
+  .parcours-stage-arrow { width: 24px; height: 24px; }
+  .parcours-stage-title { font-size: 1rem; }
+  .parcours-section-heading { align-items: flex-start; flex-direction: column; }
+  .parcours-current-state { margin-left: 0; }
+  .parcours-empty { gap: var(--space-3); }
+  .parcours-panel,
+  .parcours-substep-card { padding: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcours-stage-card { transition: none; }
+}

@@ -1,21 +1,63 @@
 {% extends "base.html" %}
 {% block title %}Mon parcours{% endblock %}
+{% block page_heading %}Mon parcours{% endblock %}
 {% block content %}
-<h1>Mon parcours vers l’alternance</h1>
-<p>Avance à ton rythme. Tu peux reprendre une étape plus tard et demander de l’aide quand tu en as besoin.</p>
-{% if not progression %}
-<div class="alert alert-info">Le parcours n’est pas encore publié par ton centre.</div>
-{% else %}
-<p class="text-body-secondary">{{ progression.version.centre.nom }} · Version {{ progression.version.numero }}</p>
-<div class="list-group">
-  {% for item in etapes %}
-  <a class="list-group-item list-group-item-action" href="{% url 'parcours:etape_stagiaire' item.etape.pk %}">
-    <div class="d-flex justify-content-between gap-3">
-      <div><h2 class="h5 mb-1">{{ item.etape.ordre }}. {{ item.etape.titre }}</h2><p class="mb-1">{{ item.etape.objectif|truncatechars:180 }}</p><small>{{ item.sous_etapes|length }} sous-étape(s)</small></div>
-      <span class="badge text-bg-light align-self-start">{{ item.reponse.get_etat_display }}</span>
+<div class="parcours-shell">
+  <header class="parcours-hero">
+    <div class="parcours-eyebrow"><i class="bi bi-signpost-2" aria-hidden="true"></i> Mon accompagnement</div>
+    <h1>Mon parcours vers l’alternance</h1>
+    <p>Avance à ton rythme. Tu peux reprendre une étape plus tard et demander de l’aide quand tu en as besoin.</p>
+    {% if progression %}
+    <div class="parcours-context">
+      <span><i class="bi bi-building" aria-hidden="true"></i> {{ progression.version.centre.nom }}</span>
+      <span><i class="bi bi-journal-check" aria-hidden="true"></i> Parcours v{{ progression.version.numero }}</span>
     </div>
-  </a>
-  {% endfor %}
+    {% endif %}
+  </header>
+
+  {% if not progression %}
+  <section class="parcours-empty" aria-labelledby="parcours-empty-title">
+    <div class="parcours-empty-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+    <div>
+      <h2 id="parcours-empty-title">Ton parcours arrive bientôt</h2>
+      <p>Le CFA n’a pas encore publié de parcours. Tu pourras le retrouver ici dès qu’il sera prêt.</p>
+    </div>
+  </section>
+  {% else %}
+  <section class="parcours-stage-list" aria-labelledby="parcours-stage-list-title">
+    <div class="parcours-section-heading">
+      <div>
+        <span class="parcours-eyebrow">Les étapes</span>
+        <h2 id="parcours-stage-list-title">Choisis où tu veux avancer</h2>
+      </div>
+      <p>Tu peux revenir sur une étape à tout moment.</p>
+    </div>
+
+    <ol class="parcours-stage-list-items">
+      {% for item in etapes %}
+      <li>
+        <a class="parcours-stage-card" href="{% url 'parcours:etape_stagiaire' item.etape.pk %}">
+          <span class="parcours-stage-number" aria-hidden="true">{{ item.etape.ordre }}</span>
+          <span class="parcours-stage-content">
+            <span class="parcours-stage-title">
+              {{ item.etape.titre }}
+              {% if item.etape.est_personnalisee %}<span class="parcours-custom-label">Étape du CFA</span>{% endif %}
+            </span>
+            <span class="parcours-stage-objective">{{ item.etape.objectif|truncatechars:180 }}</span>
+            <span class="parcours-stage-meta">
+              <span><i class="bi bi-list-check" aria-hidden="true"></i> {{ item.sous_etapes|length }} sous-étape{{ item.sous_etapes|length|pluralize }}</span>
+              <span class="parcours-stage-status{% if item.reponse.etat == 'terminee' %} is-complete{% elif item.reponse.etat == 'en_cours' %} is-active{% endif %}">
+                <i class="bi {% if item.reponse.etat == 'terminee' %}bi-check-circle{% elif item.reponse.etat == 'en_cours' %}bi-arrow-repeat{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+                {{ item.reponse.get_etat_display }}
+              </span>
+            </span>
+          </span>
+          <span class="parcours-stage-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
 </div>
-{% endif %}
 {% endblock %}

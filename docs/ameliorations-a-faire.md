@@ -129,7 +129,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les administrateurs de centre ne consultent, ne modifient et ne publient que les contenus de leurs centres ; les tests couvrent les accès croisés et les rôles existants.
 - Le parcours, les états vides, la sauvegarde/reprise, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et personnalisation CFA livrés. Le contenu initial de démarrage est proposé dans la PR A2.1 ; après fusion, la suite portera sur sa validation avec un CFA pilote, la gestion complète des étapes ajoutées, l’intégration aux démarches réelles et les exports.
+**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20). La suite porte sur la validation des contenus avec un CFA pilote, la gestion complète des étapes ajoutées, l’intégration aux démarches réelles et les exports.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -393,7 +393,8 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 28/12/2026 — A2 : le stagiaire doit pouvoir exporter son livret personnalisé en DOCX ou PDF pour le conserver ou l’emporter.
 - 30/12/2026 — A1/A2 : le socle d’autorisation d’administration de centre et ses contrôles serveur sont livrés ; le rôle global `admin` conserve son périmètre global.
 - 30/12/2026 — A2 : les versions de parcours, les quatre étapes communes, l’ajout d’étapes complémentaires, la gestion des sous-étapes et la progression stagiaire avec autoévaluation, aide et prochaine action sont livrés sur `main` (commit `02a355b`).
-- 30/12/2026 — A2.1 : ajout d’un contenu pédagogique de démarrage pour les quatre étapes, copié uniquement dans le premier brouillon d’un centre sans version publiée. Le contenu est modifiable par l’administrateur du CFA ; les versions existantes et leurs progressions ne sont pas modifiées.
+- 30/12/2026 — A2.1 : contenu pédagogique de démarrage livré dans la PR #20, copié uniquement dans un brouillon créé sans version publiée. Le contenu est modifiable par l’administrateur du CFA ; les versions existantes et leurs progressions ne sont pas modifiées.
+- 30/12/2026 — A2 : une première amélioration de présentation des pages stagiaire est proposée dans une PR séparée ; elle ne change pas les données ni les règles de progression.
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
