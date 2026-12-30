@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "documents.apps.DocumentsConfig",
     "rgpd.apps.RgpdConfig",
     "admin_dashboard.apps.AdminDashboardConfig",
+    "parcours.apps.ParcoursConfig",
 ]
 
 MIDDLEWARE = [
