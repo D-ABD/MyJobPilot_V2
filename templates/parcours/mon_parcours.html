@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Mon parcours{% endblock %}
+{% block content %}
+<h1>Mon parcours vers l’alternance</h1>
+<p>Avance à ton rythme. Tu peux reprendre une étape plus tard et demander de l’aide quand tu en as besoin.</p>
+{% if not progression %}
+<div class="alert alert-info">Le parcours n’est pas encore publié par ton centre.</div>
+{% else %}
+<p class="text-body-secondary">{{ progression.version.centre.nom }} · Version {{ progression.version.numero }}</p>
+<div class="list-group">
+  {% for item in etapes %}
+  <a class="list-group-item list-group-item-action" href="{% url 'parcours:etape_stagiaire' item.etape.pk %}">
+    <div class="d-flex justify-content-between gap-3">
+      <div><h2 class="h5 mb-1">{{ item.etape.ordre }}. {{ item.etape.titre }}</h2><p class="mb-1">{{ item.etape.objectif|truncatechars:180 }}</p><small>{{ item.sous_etapes|length }} sous-étape(s)</small></div>
+      <span class="badge text-bg-light align-self-start">{{ item.reponse.get_etat_display }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
