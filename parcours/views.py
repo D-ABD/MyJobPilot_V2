@@ -5,9 +5,11 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.db.models import Max
+from uuid import uuid4
 
 from comptes.centre_permissions import centres_administrables
-from .forms import EtapeParcoursForm
+from .forms import EtapeParcoursForm, EtapePersonnaliseeForm
 from .models import EtapeParcours, SousEtapeParcours, VersionParcours
 
 
@@ -70,6 +72,26 @@ def creer_brouillon(request, centre_pk):
                             etape=etape, code=item.code, ordre=item.ordre,
                             titre=item.titre, consigne=item.consigne,
                         )
+            if source:
+                for origine in source.etapes.filter(est_personnalisee=True):
+                    etape = EtapeParcours.objects.create(
+                        version=brouillon,
+                        code=origine.code,
+                        est_personnalisee=True,
+                        ordre=origine.ordre,
+                        titre=origine.titre,
+                        objectif=origine.objectif,
+                        actions=origine.actions,
+                        questions=origine.questions,
+                        exemples=origine.exemples,
+                        checklist=origine.checklist,
+                        ressources=origine.ressources,
+                    )
+                    for item in origine.sous_etapes.all():
+                        SousEtapeParcours.objects.create(
+                            etape=etape, code=item.code, ordre=item.ordre,
+                            titre=item.titre, consigne=item.consigne,
+                        )
     except IntegrityError:
         messages.error(request, "Une version a été créée simultanément. Recharge la page et réessaie.")
         return redirect("parcours:administration_centre", centre_pk=centre.pk)
@@ -108,6 +130,33 @@ def modifier_etape(request, version_pk, etape_pk):
     return render(request, "parcours/modifier_etape.html", {
         "version": version, "etape": etape, "form": form,
     })
+
+
+@login_required
+@require_POST
+def ajouter_etape_personnalisee(request, version_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    form = EtapePersonnaliseeForm(request.POST)
+    if not form.is_valid():
+        erreurs = " ".join(error for values in form.errors.values() for error in values)
+        messages.error(request, "Étape non ajoutée : " + erreurs)
+        return redirect("parcours:administration_version", version_pk=version.pk)
+    ordre = (version.etapes.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
+    EtapeParcours.objects.create(
+        version=version,
+        code=f"complement-{uuid4().hex[:12]}",
+        est_personnalisee=True,
+        ordre=ordre,
+        titre=form.cleaned_data["titre"],
+        objectif=form.cleaned_data["objectif"],
+    )
+    messages.success(request, "L’étape complémentaire a été ajoutée au brouillon.")
+    return redirect("parcours:administration_version", version_pk=version.pk)
 
 
 @login_required
