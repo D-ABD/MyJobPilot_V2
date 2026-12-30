@@ -57,17 +57,17 @@ class AdministrationParcoursTests(TestCase):
             {
                 "titre": "Mon CV",
                 "objectif": "Présenter mes expériences.",
-                "actions": '["Lister mes expériences"]',
-                "questions": '["Qu’ai-je appris ?"]',
-                "exemples": "[]",
-                "checklist": '["Coordonnées à jour"]',
-                "ressources": "[]",
+                "actions": "Lister mes expériences\\nDemander un avis",
+                "questions": "Qu’ai-je appris ?",
+                "exemples": "",
+                "checklist": "Coordonnées à jour",
+                "ressources": "",
             },
         )
         self.assertEqual(response.status_code, 302)
         etape.refresh_from_db()
         self.assertEqual(etape.titre, "Mon CV")
-        self.assertEqual(etape.actions, ["Lister mes expériences"])
+        self.assertEqual(etape.actions, ["Lister mes expériences", "Demander un avis"])
 
     def test_un_centre_sans_droit_ne_peut_pas_creer_de_brouillon(self):
         response = self.client.post(
