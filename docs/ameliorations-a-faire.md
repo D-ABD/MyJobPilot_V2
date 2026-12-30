@@ -122,7 +122,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Prévoir des ressources propres au CFA (contacts, fiches formation, métiers, aides et liens), avec un contenu commun clairement distingué de ce que chaque centre personnalise.
 
 **Reste à cadrer et réaliser :**
-- Construire l’étape CV comme pilote : objectifs, sous-étapes, contenu pédagogique, visuels utiles, checklist, autoévaluation et QCM par objectif.
+- Relire et valider la proposition d’étape CV pilote dans [docs/parcours/etape-cv-pedagogie.md](parcours/etape-cv-pedagogie.md) avec le CFA pilote ; ajuster les objectifs, formulations, exemples et QCM avant développement.
 - Définir et implémenter le calcul du score en pourcentage, le seuil de validation de 70 % et les tentatives illimitées. Chaque tentative est conservée ; un nouvel essai ne pénalise pas et n’efface pas les précédents.
 - Définir les formats de questions et de corrections nécessaires au QCM initial.
 - Définir l’historique conservé pour l’autoévaluation, les tentatives et les changements de version, sans écraser les résultats déjà obtenus.
@@ -134,7 +134,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Critères de fin du lot A2 complet :**
 - Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail et demander de l’aide.
-- Chaque objectif dispose de sous-étapes suivables, de contenu pédagogique, d’une autoévaluation et d’un QCM de validation.
+- L’étape CV pilote dispose d’objectifs, sous-étapes, contenu pédagogique, autoévaluation et QCM validés avec un CFA ; les objectifs suivants peuvent reprendre la trame validée.
 - L’autoévaluation est enregistrée séparément du QCM ; elle ne valide jamais seule une compétence.
 - Les QCM conservent les tentatives, réponses, scores, dates et statuts ; une nouvelle tentative ne détruit pas l’historique.
 - Une tentative de QCM à 70 % ou plus valide l’objectif ; les tentatives ultérieures moins réussies ne révoquent pas la validation. Le livret/bilan n’annonce comme validées que les compétences ayant atteint ce seuil.
@@ -143,7 +143,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique est acté ci-dessus, avec un seuil de réussite de 70 % et des tentatives illimitées ; la structure détaillée de l’étape CV reste à définir avant développement.
+**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique est acté ci-dessus, avec un seuil de réussite de 70 % et des tentatives illimitées. Une proposition détaillée pour l’étape CV pilote et ses QCM est disponible dans [docs/parcours/etape-cv-pedagogie.md](parcours/etape-cv-pedagogie.md) ; elle reste à valider avant développement.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
