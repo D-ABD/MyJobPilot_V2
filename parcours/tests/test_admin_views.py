@@ -94,3 +94,42 @@ class AdministrationParcoursTests(TestCase):
         from django.core.exceptions import ValidationError
         with self.assertRaises(ValidationError):
             etapes[0].save()
+
+    def test_ajouter_et_publier_une_etape_complementaire(self):
+        self.client.post(reverse("parcours:creer_brouillon", args=[self.centre_a.pk]))
+        version = VersionParcours.objects.get(centre=self.centre_a)
+        response = self.client.post(
+            reverse("parcours:ajouter_etape_personnalisee", args=[version.pk]),
+            {"titre": "Découvrir les métiers", "objectif": "Explorer les pistes."},
+        )
+        self.assertEqual(response.status_code, 302)
+        etape = version.etapes.get(est_personnalisee=True)
+        self.assertEqual(etape.ordre, 5)
+        response = self.client.post(reverse("parcours:publier_version", args=[version.pk]))
+        self.assertEqual(response.status_code, 302)
+        version.refresh_from_db()
+        self.assertEqual(version.statut, VersionParcours.Statut.PUBLIEE)
+        self.assertEqual(version.etapes.count(), 5)
+
+    def test_nouveau_brouillon_recopie_les_etapes_complementaires(self):
+        version = VersionParcours.objects.create(
+            centre=self.centre_a, numero=1, cree_par=self.admin_cfa
+        )
+        for ordre, code in enumerate(EtapeParcours.Code.values, start=1):
+            EtapeParcours.objects.create(
+                version=version, code=code, ordre=ordre, titre=code, objectif="Objectif"
+            )
+        EtapeParcours.objects.create(
+            version=version, code="complement-stage", est_personnalisee=True,
+            ordre=5, titre="Étape complémentaire", objectif="Objectif complémentaire",
+        )
+        version.publier()
+        response = self.client.post(
+            reverse("parcours:creer_brouillon", args=[self.centre_a.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        brouillon = VersionParcours.objects.get(centre=self.centre_a, numero=2)
+        self.assertEqual(brouillon.etapes.count(), 5)
+        self.assertTrue(brouillon.etapes.filter(
+            est_personnalisee=True, titre="Étape complémentaire"
+        ).exists())

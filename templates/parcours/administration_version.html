@@ -7,8 +7,17 @@
 {% if modifiable %}<div class="alert alert-warning">Brouillon modifiable. Sa publication le figera pour les stagiaires du centre.</div>{% else %}<div class="alert alert-secondary">Version figée. Crée un nouveau brouillon pour l’adapter.</div>{% endif %}
 <div class="list-group mb-4">{% for etape in etapes %}
   <div class="list-group-item d-flex justify-content-between align-items-start gap-3"><div>
-    <h2 class="h5 mb-1">{{ etape.ordre }}. {{ etape.titre }}</h2><p class="mb-1">{{ etape.objectif|truncatechars:180 }}</p><small>{{ etape.sous_etapes.count }} sous-étape(s)</small>
+    <h2 class="h5 mb-1">{{ etape.ordre }}. {{ etape.titre }}{% if etape.est_personnalisee %} <span class="badge text-bg-info">Étape CFA</span>{% endif %}</h2><p class="mb-1">{{ etape.objectif|truncatechars:180 }}</p><small>{{ etape.sous_etapes.count }} sous-étape(s)</small>
   </div>{% if modifiable %}<a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:modifier_etape' version.pk etape.pk %}">Modifier</a>{% endif %}</div>
 {% endfor %}</div>
-{% if modifiable %}<form method="post" action="{% url 'parcours:publier_version' version.pk %}">{% csrf_token %}<button class="btn btn-success" type="submit">Publier cette version</button></form>{% endif %}
+{% if modifiable %}
+<form method="post" action="{% url 'parcours:ajouter_etape_personnalisee' version.pk %}" class="mb-3">
+  {% csrf_token %}
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="etape-titre">Titre de l’étape complémentaire</label><input class="form-control" id="etape-titre" name="titre" maxlength="160" required></div>
+    <div class="col-md-6"><label class="form-label" for="etape-objectif">Objectif</label><input class="form-control" id="etape-objectif" name="objectif" required></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Ajouter une étape</button></div>
+  </div>
+</form>
+<form method="post" action="{% url 'parcours:publier_version' version.pk %}">{% csrf_token %}<button class="btn btn-success" type="submit">Publier cette version</button></form>{% endif %}
 {% endblock %}
