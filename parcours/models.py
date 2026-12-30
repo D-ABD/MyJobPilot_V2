@@ -69,9 +69,9 @@ class VersionParcours(models.Model):
         """Publie cette version complète et archive l’ancienne version courante."""
         codes_requis = set(EtapeParcours.Code.values)
         codes_presents = set(self.etapes.values_list("code", flat=True))
-        if codes_presents != codes_requis:
+        if not codes_requis.issubset(codes_presents):
             raise ValidationError(
-                "La version doit contenir exactement les quatre étapes du parcours avant publication."
+                "La version doit contenir les quatre étapes communes avant publication."
             )
         with transaction.atomic():
             VersionParcours.objects.filter(
@@ -105,7 +105,8 @@ class EtapeParcours(models.Model):
         related_name="etapes",
         verbose_name="version",
     )
-    code = models.CharField("code", max_length=16, choices=Code.choices)
+    code = models.SlugField("code", max_length=60)
+    est_personnalisee = models.BooleanField("étape complémentaire du CFA", default=False)
     ordre = models.PositiveSmallIntegerField("ordre")
     titre = models.CharField("titre", max_length=160)
     objectif = models.TextField("objectif")
@@ -140,6 +141,11 @@ class EtapeParcours(models.Model):
             raise ValidationError(
                 "Le contenu d’une version publiée ou archivée est conservé. Créez une nouvelle version pour le modifier."
             )
+        code_est_commun = self.code in self.Code.values
+        if self.est_personnalisee and code_est_commun:
+            raise ValidationError({"code": "Une étape complémentaire doit avoir un code distinct des quatre étapes communes."})
+        if not self.est_personnalisee and not code_est_commun:
+            raise ValidationError({"code": "Une étape non complémentaire doit utiliser l’un des quatre codes communs."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
