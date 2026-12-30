@@ -45,7 +45,7 @@
             </span>
             <span class="parcours-stage-objective">{{ item.etape.objectif|truncatechars:180 }}</span>
             <span class="parcours-stage-meta">
-              <span><i class="bi bi-list-check" aria-hidden="true"></i> {{ item.sous_etapes|length }} sous-étape{{ item.sous_etapes|length|pluralize }}</span>
+              {% if item.total_objectifs %}<span><i class="bi bi-patch-check" aria-hidden="true"></i> {{ item.objectifs_valides }}/{{ item.total_objectifs }} objectif{{ item.total_objectifs|pluralize }} validé{{ item.objectifs_valides|pluralize }}</span>{% else %}<span><i class="bi bi-list-check" aria-hidden="true"></i> {{ item.sous_etapes|length }} sous-étape{{ item.sous_etapes|length|pluralize }}</span>{% endif %}
               <span class="parcours-stage-status{% if item.reponse.etat == 'terminee' %} is-complete{% elif item.reponse.etat == 'en_cours' %} is-active{% endif %}">
                 <i class="bi {% if item.reponse.etat == 'terminee' %}bi-check-circle{% elif item.reponse.etat == 'en_cours' %}bi-arrow-repeat{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
                 {{ item.reponse.get_etat_display }}

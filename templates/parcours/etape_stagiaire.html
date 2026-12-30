@@ -22,6 +22,56 @@
 
   <div class="parcours-detail-grid">
     <main class="parcours-detail-main">
+      {% if objectifs_data %}
+      <section class="parcours-substeps" aria-labelledby="objectifs-title">
+        <div class="parcours-section-heading">
+          <div><span class="parcours-eyebrow">Compétences à développer</span><h2 id="objectifs-title">Mes objectifs CV</h2></div>
+          <p>Pour chaque objectif, avance à ton rythme, fais le point sur ton ressenti, puis essaie le QCM.</p>
+        </div>
+        {% for item in objectifs_data %}
+        <article class="parcours-panel mb-4" aria-labelledby="objectif-{{ item.objectif.pk }}">
+          <div class="parcours-panel-heading">
+            <span class="parcours-panel-icon is-brand"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+            <div class="flex-grow-1"><span class="parcours-eyebrow">Objectif {{ forloop.counter }}</span><h3 id="objectif-{{ item.objectif.pk }}">{{ item.objectif.titre }}</h3></div>
+            {% if item.est_valide %}<span class="badge text-bg-success">Compétence validée</span>{% else %}<span class="badge text-bg-secondary">À ton rythme</span>{% endif %}
+          </div>
+          <p><strong>Compétence visée :</strong> {{ item.objectif.competence }}</p>
+          {% if item.objectif.contenu %}<div class="parcours-panel-intro">{{ item.objectif.contenu|linebreaks }}</div>{% endif %}
+          {% if item.objectif.exemple %}<div class="alert alert-info"><strong>Exemple :</strong> {{ item.objectif.exemple|linebreaksbr }}</div>{% endif %}
+
+          {% if item.sous_etapes %}
+          <form method="post" action="{% url 'parcours:enregistrer_checklist_objectif' etape.pk item.objectif.pk %}" class="mb-4">
+            {% csrf_token %}<fieldset><legend class="h5">Mes sous-étapes</legend>
+              {% for sous in item.sous_etapes %}<div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="objectif-{{ item.objectif.pk }}-sous-{{ sous.index }}" name="sous_etape_{{ sous.index }}" {% if sous.faite %}checked{% endif %}><label class="form-check-label" for="objectif-{{ item.objectif.pk }}-sous-{{ sous.index }}">{{ sous.texte }}</label></div>{% endfor %}
+            </fieldset><button class="btn btn-outline-secondary btn-sm" type="submit">Enregistrer ma progression</button>
+          </form>
+          {% endif %}
+
+          <form method="post" action="{% url 'parcours:auto_evaluer_objectif' etape.pk item.objectif.pk %}" class="mb-4">
+            {% csrf_token %}<fieldset><legend class="h5">Je fais le point sur cette compétence</legend>
+              {% for value,label in auto_evaluation_choices %}<div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="auto_evaluation" id="auto-{{ item.objectif.pk }}-{{ value }}" value="{{ value }}" {% if item.progression.auto_evaluation == value %}checked{% endif %} required><label class="form-check-label" for="auto-{{ item.objectif.pk }}-{{ value }}">{{ label }}</label></div>{% endfor %}
+            </fieldset><button class="btn btn-outline-primary btn-sm mt-2" type="submit">Enregistrer mon autoévaluation</button>
+          </form>
+
+          <section aria-labelledby="qcm-{{ item.objectif.pk }}">
+            <h4 class="h5" id="qcm-{{ item.objectif.pk }}">QCM de validation</h4>
+            {% if item.questions %}
+              {% if item.tentative_recente %}<p class="alert {% if item.est_valide %}alert-success{% else %}alert-warning{% endif %}" role="status">{% if item.est_valide %}Objectif validé{% else %}Résultat de ta dernière tentative{% endif %} : {{ item.tentative_recente.score }} %. Meilleur résultat : {{ item.meilleur_score }} %. Tentatives : {{ item.nombre_tentatives }}.</p>{% endif %}
+              <form method="post" action="{% url 'parcours:soumettre_qcm_objectif' etape.pk item.objectif.pk %}">
+                {% csrf_token %}
+                {% for question_item in item.questions %}<fieldset class="mb-3"><legend class="h6">{{ forloop.counter }}. {{ question_item.question.texte }}</legend>
+                  {% for choix in question_item.question.choix %}<div class="form-check"><input class="form-check-input" type="radio" name="question_{{ question_item.question.pk }}" id="qcm-{{ question_item.question.pk }}-{{ forloop.counter }}" value="{{ forloop.counter }}" {% if question_item.selected == forloop.counter %}checked{% endif %} required><label class="form-check-label" for="qcm-{{ question_item.question.pk }}-{{ forloop.counter }}">{{ choix }}</label></div>{% endfor %}
+                </fieldset>{% endfor %}
+                <button class="btn btn-primary" type="submit">{% if item.tentative_recente %}Recommencer le QCM{% else %}Valider mes réponses{% endif %}</button>
+              </form>
+            {% if item.tentative_recente %}<div class="mt-3"><h5 class="h6">Correction de ta dernière tentative</h5><ul class="list-group">{% for question_item in item.questions %}<li class="list-group-item"><strong>{{ question_item.question.texte }}</strong><div>{% if question_item.est_correcte %}<span class="text-success">Ta réponse est correcte : {{ question_item.selected_text }}</span>{% else %}<span class="text-muted">Ta réponse :</span> {{ question_item.selected_text }}{% endif %}</div><div>Réponse attendue : {{ question_item.bonne_reponse_texte }}</div><p class="mb-0">{{ question_item.question.explication }}</p></li>{% endfor %}</ul></div>{% endif %}
+            {% else %}<div class="alert alert-secondary">Le CFA prépare encore le QCM de cet objectif.</div>{% endif %}
+          </section>
+        </article>
+        {% endfor %}
+      </section>
+      {% endif %}
+
       {% if etape.actions %}
       <section class="parcours-panel" aria-labelledby="actions-title">
         <div class="parcours-panel-heading">
@@ -58,7 +108,7 @@
       </section>
       {% endif %}
 
-      {% if sous_etapes %}
+      {% if sous_etapes and not objectifs_data %}
       <section class="parcours-substeps" aria-labelledby="substeps-title">
         <div class="parcours-section-heading">
           <div><span class="parcours-eyebrow">Petit à petit</span><h2 id="substeps-title">Mes sous-étapes</h2></div>
@@ -118,13 +168,13 @@
           <span class="parcours-panel-icon is-brand"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
           <div><span class="parcours-eyebrow">Sans note</span><h2>Mon bilan d’étape</h2></div>
         </div>
-        <p class="parcours-panel-intro">C’est ton point de repère. Choisis ce qui correspond à ton ressenti, puis indique la suite qui t’aiderait.</p>
+        <p class="parcours-panel-intro">{% if objectifs_data %}Tu peux demander de l’aide si tu en as besoin. Chaque objectif comporte sa propre autoévaluation et son QCM.{% else %}C’est ton point de repère. Choisis ce qui correspond à ton ressenti, puis indique la suite qui t’aiderait.{% endif %}</p>
         {% if form.errors %}<div class="alert alert-danger" role="alert">Vérifie les champs signalés : {{ form.errors }}</div>{% endif %}
-        <div class="parcours-form-field"><label for="{{ form.etat.id_for_label }}">Mon avancement</label>{{ form.etat }}</div>
-        <div class="parcours-form-field"><label for="{{ form.auto_evaluation.id_for_label }}">Je me sens capable de continuer</label>{{ form.auto_evaluation }}</div>
+        {% if not objectifs_data %}<div class="parcours-form-field"><label for="{{ form.etat.id_for_label }}">Mon avancement</label>{{ form.etat }}</div>
+        <div class="parcours-form-field"><label for="{{ form.auto_evaluation.id_for_label }}">Je me sens capable de continuer</label>{{ form.auto_evaluation }}</div>{% endif %}
         <div class="form-check parcours-help-check">{{ form.demande_aide }}<label class="form-check-label" for="{{ form.demande_aide.id_for_label }}">Je souhaite demander de l’aide</label></div>
         <div class="parcours-form-field"><label for="{{ form.detail_aide.id_for_label }}">De quelle aide ai-je besoin ?</label>{{ form.detail_aide }}</div>
-        <div class="parcours-form-field"><label for="{{ form.prochaine_action.id_for_label }}">Ma prochaine action</label>{{ form.prochaine_action }}</div>
+        {% if not objectifs_data %}<div class="parcours-form-field"><label for="{{ form.prochaine_action.id_for_label }}">Ma prochaine action</label>{{ form.prochaine_action }}</div>{% endif %}
         <button class="btn btn-primary w-100" type="submit"><i class="bi bi-floppy" aria-hidden="true"></i> Enregistrer mon bilan</button>
       </form>
     </aside>

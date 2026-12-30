@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Modifier une question — {{ objectif.titre }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:modifier_objectif' version.pk etape.pk objectif.pk %}">← {{ objectif.titre }}</a></p>
+<h1>Modifier une question du QCM</h1>
+<form method="post" class="card card-body" novalidate>{% csrf_token %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <button class="btn btn-primary" type="submit">Enregistrer la question</button>
+</form>
+{% endblock %}

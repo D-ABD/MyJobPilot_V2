@@ -122,10 +122,10 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Prévoir des ressources propres au CFA (contacts, fiches formation, métiers, aides et liens), avec un contenu commun clairement distingué de ce que chaque centre personnalise.
 
 **Reste à cadrer et réaliser :**
-- Relire et valider la proposition d’étape CV pilote dans [docs/parcours/etape-cv-pedagogie.md](parcours/etape-cv-pedagogie.md) avec le CFA pilote ; ajuster les objectifs, formulations, exemples et QCM avant développement.
-- Définir et implémenter le calcul du score en pourcentage, le seuil de validation de 70 % et les tentatives illimitées. Chaque tentative est conservée ; un nouvel essai ne pénalise pas et n’efface pas les précédents.
-- Définir les formats de questions et de corrections nécessaires au QCM initial.
-- Définir l’historique conservé pour l’autoévaluation, les tentatives et les changements de version, sans écraser les résultats déjà obtenus.
+- Faire valider avec le CFA pilote le contenu CV proposé dans [docs/parcours/etape-cv-pedagogie.md](parcours/etape-cv-pedagogie.md) et les quatre objectifs intégrés ; ajuster les formulations, exemples et QCM à partir de ses retours.
+- Vérifier dans l’application le calcul du score, le seuil de 70 %, les tentatives illimitées et la conservation des résultats ; l’implémentation est dans la PR du pilote CV.
+- Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
+- Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
 - Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
@@ -143,7 +143,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique est acté ci-dessus, avec un seuil de réussite de 70 % et des tentatives illimitées. Une proposition détaillée pour l’étape CV pilote et ses QCM est disponible dans [docs/parcours/etape-cv-pedagogie.md](parcours/etape-cv-pedagogie.md) ; elle reste à valider avant développement.
+**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). L’implémentation pilote des objectifs, autoévaluations et QCM CV est en cours de revue dans une PR dédiée ; elle ajoute quatre objectifs, des sous-étapes cochables, l’historique des autoévaluations et des tentatives, le seuil de 70 % et la conservation d’une validation acquise. Le contenu reste à valider avec le CFA pilote. Les autres étapes, la consultation référent et les exports du livret et du bilan restent à réaliser.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 

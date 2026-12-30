@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Objectifs — {{ etape.titre }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:administration_version' version.pk %}">← Parcours v{{ version.numero }}</a></p>
+<h1>Objectifs — {{ etape.titre }}</h1>
+<p>Chaque objectif décrit une compétence à développer. Le QCM associé permet de valider les acquis du stagiaire.</p>
+<section class="card mb-4"><div class="card-body">
+  <h2 class="h4">Objectifs du brouillon</h2>
+  {% if objectifs %}<ol class="list-group list-group-numbered">{% for objectif in objectifs %}
+    <li class="list-group-item d-flex justify-content-between align-items-start gap-3"><div><strong>{{ objectif.titre }}</strong><div>{{ objectif.competence|truncatechars:180 }}</div><small>{{ objectif.questions_qcm.count }} question{{ objectif.questions_qcm.count|pluralize }} au QCM</small></div><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:modifier_objectif' version.pk etape.pk objectif.pk %}">Modifier</a></li>
+  {% endfor %}</ol>{% else %}<p>Aucun objectif n’est encore défini pour cette étape.</p>{% endif %}
+</div></section>
+<section class="card"><div class="card-body">
+  <h2 class="h4">Ajouter un objectif</h2>
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <button class="btn btn-primary" type="submit">Ajouter l’objectif</button>
+  </form>
+</div></section>
+{% endblock %}
