@@ -22,6 +22,7 @@ urlpatterns = [
     path("offline/", project_views.offline_view, name="offline"),
     path("static/manifest.json", project_views.manifest_json, name="manifest"),
     path("admin/", admin.site.urls),
+    path("parcours/", include("parcours.urls", namespace="parcours")),
     path("", include("comptes.urls")),
     path("staff/", include("staff.urls", namespace="staff")),
     path("documents/", include("documents.urls", namespace="documents")),
