@@ -96,6 +96,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "myjobpilot.context_processors.notifications_non_lues",
+                "parcours.context_processors.parcours_permissions",
             ],
         },
     },

@@ -62,6 +62,9 @@
             {% elif user.role == "admin" %}
               <a class="nav-link-custom" href="{% url 'admin_dashboard:dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard admin</a>
             {% endif %}
+            {% if parcours_peut_administrer %}
+              <a class="nav-link-custom" href="{% url 'parcours:administration_index' %}"><i class="bi bi-journal-check" aria-hidden="true"></i>Adapter le parcours</a>
+            {% endif %}
           </section>
 
           <section class="sidebar-section" aria-labelledby="nav-decouvrir-label">
