@@ -6,7 +6,7 @@
 <p class="lead">{{ etape.objectif }}</p>
 
 {% if etape.actions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Actions à essayer</h2><ul>{% for item in etape.actions %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
-{% if etape.questions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Questions et exercices</h2>{% for question in etape.questions %}<div class="mb-3"><label class="form-label" for="reponse-{{ forloop.counter }}">{{ question }}</label><textarea class="form-control" id="reponse-{{ forloop.counter }}" name="reponse_{{ forloop.counter0 }}" form="etape-form" rows="3">{{ reponse.reponses|get_item:forloop.counter0 }}</textarea></div>{% endfor %}</div></section>{% endif %}
+{% if etape.questions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Questions et exercices</h2>{% for item in questions_reponses %}<div class="mb-3"><label class="form-label" for="reponse-{{ forloop.counter }}">{{ item.question }}</label><textarea class="form-control" id="reponse-{{ forloop.counter }}" name="reponse_{{ forloop.counter0 }}" form="etape-form" rows="3">{{ item.reponse }}</textarea></div>{% endfor %}</div></section>{% endif %}
 {% if etape.exemples %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Exemples</h2><ul>{% for item in etape.exemples %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
 {% if etape.checklist %}<section class="card mb-3"><div class="card-body"><h2 class="h4">À vérifier</h2><ul>{% for item in etape.checklist %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
 {% if etape.ressources %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Ressources</h2><ul>{% for item in etape.ressources %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
@@ -19,7 +19,7 @@
     {% if item.consigne %}<p>{{ item.consigne|linebreaksbr }}</p>{% endif %}
     <form method="post" action="{% url 'parcours:sous_etape_stagiaire' etape.pk item.pk %}" class="vstack gap-2">
       {% csrf_token %}
-      <div><label class="form-label" for="etat-sous-{{ item.pk }}">Mon avancement</label><select class="form-select" id="etat-sous-{{ item.pk }}" name="etat">{% for value,label in avancement.Etat.choices %}<option value="{{ value }}" {% if avancement.etat == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label class="form-label" for="etat-sous-{{ item.pk }}">Mon avancement</label><select class="form-select" id="etat-sous-{{ item.pk }}" name="etat">{% for value,label in sous_etape_etats %}<option value="{{ value }}" {% if avancement.etat == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
       <div><label class="form-label" for="action-sous-{{ item.pk }}">Ce que je fais / ai fait</label><textarea class="form-control" id="action-sous-{{ item.pk }}" name="action_en_cours" rows="2">{{ avancement.action_en_cours }}</textarea></div>
       <div><label class="form-label" for="aide-sous-{{ item.pk }}">Aide souhaitée</label><textarea class="form-control" id="aide-sous-{{ item.pk }}" name="aide_souhaitee" rows="2">{{ avancement.aide_souhaitee }}</textarea></div>
       <div><label class="form-label" for="suite-sous-{{ item.pk }}">Ma prochaine action</label><textarea class="form-control" id="suite-sous-{{ item.pk }}" name="prochaine_action" rows="2">{{ avancement.prochaine_action }}</textarea></div>
