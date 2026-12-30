@@ -58,3 +58,16 @@ class EtapeParcoursForm(forms.ModelForm):
             text = cleaned.get(field) or ""
             cleaned[field] = [line.strip() for line in text.splitlines() if line.strip()]
         return cleaned
+
+
+
+class EtapePersonnaliseeForm(forms.Form):
+    titre = forms.CharField(
+        label="Titre de l’étape",
+        max_length=160,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    objectif = forms.CharField(
+        label="Objectif",
+        widget=forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
+    )
