@@ -977,7 +977,6 @@ body {
 @media (max-width: 900px) {
   .parcours-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .parcours-detail-aside { position: static; }
-  .parcours-detail-aside { grid-row: 1; }
 }
 @media (max-width: 575.98px) {
   .parcours-hero,
