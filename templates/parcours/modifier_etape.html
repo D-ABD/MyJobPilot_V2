@@ -3,7 +3,7 @@
 {% block content %}
 <p><a href="{% url 'parcours:administration_version' version.pk %}">← Parcours v{{ version.numero }}</a></p>
 <h1>Modifier : {{ etape.titre }}</h1>
-<p>Les listes ci-dessous attendent un tableau JSON de textes, par exemple <code>["Action 1", "Action 2"]</code>.</p>
+<p>Pour les actions, questions, exemples, checklists et ressources, écris un élément par ligne. Tu peux modifier chaque ligne sans connaître de format particulier.</p>
 <form method="post" novalidate>{% csrf_token %}
   {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
   {% for field in form %}<div class="mb-3">
