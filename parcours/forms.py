@@ -1,6 +1,11 @@
 from django import forms
 
-from .models import EtapeParcours
+from .models import (
+    EtapeParcours,
+    ProgressionSousEtape,
+    ReponseEtapeParcours,
+    SousEtapeParcours,
+)
 
 
 class EtapeParcoursForm(forms.ModelForm):
@@ -75,8 +80,6 @@ class EtapePersonnaliseeForm(forms.Form):
 
 class SousEtapeContenuForm(forms.ModelForm):
     class Meta:
-        from .models import SousEtapeParcours
-
         model = SousEtapeParcours
         fields = ["titre", "consigne"]
         widgets = {
@@ -87,8 +90,6 @@ class SousEtapeContenuForm(forms.ModelForm):
 
 class ProgressionEtapeForm(forms.ModelForm):
     class Meta:
-        from .models import ReponseEtapeParcours
-
         model = ReponseEtapeParcours
         fields = ["etat", "auto_evaluation", "demande_aide", "detail_aide", "prochaine_action"]
         widgets = {
@@ -102,8 +103,6 @@ class ProgressionEtapeForm(forms.ModelForm):
 
 class ProgressionSousEtapeForm(forms.ModelForm):
     class Meta:
-        from .models import ProgressionSousEtape
-
         model = ProgressionSousEtape
         fields = ["etat", "action_en_cours", "aide_souhaitee", "prochaine_action"]
         widgets = {
