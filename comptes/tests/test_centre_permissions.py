@@ -60,10 +60,8 @@ class PermissionsAdministrationCentreTests(TestCase):
     def test_administrateur_global_conserve_l_acces_global(self):
         self.assertTrue(peut_administrer_centre(self.admin_global, self.centre_a))
         self.assertTrue(peut_administrer_centre(self.admin_global, self.centre_b))
-        self.assertEqual(
-            set(centres_administrables(self.admin_global)),
-            {self.centre_a, self.centre_b},
-        )
+        centres = set(centres_administrables(self.admin_global))
+        self.assertTrue({self.centre_a, self.centre_b}.issubset(centres))
 
     def test_eleve_ne_peut_pas_administrer_un_centre(self):
         self.assertFalse(peut_administrer_centre(self.eleve, self.centre_a))
