@@ -119,13 +119,13 @@ class ParcoursVersionneTests(TestCase):
 
     def test_sous_etape_doit_appartenir_a_l_etape_repondue(self):
         version, etapes = self.creer_version_complete()
-        version.publier()
         sous_etape = SousEtapeParcours.objects.create(
             etape=etapes[EtapeParcours.Code.DEMARCHES],
             code="rechercher",
             ordre=1,
             titre="Rechercher des entreprises",
         )
+        version.publier()
         progression = ProgressionParcours.objects.create(
             stagiaire=self.stagiaire,
             version=version,
