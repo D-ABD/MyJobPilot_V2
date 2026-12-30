@@ -85,7 +85,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 ## A2 — Construire un parcours guidé du stagiaire vers l’alternance
 
-**Objectif :** accompagner le stagiaire dans ses démarches, à son rythme, avec des actions concrètes, un bilan sans note et une prochaine action claire.
+**Objectif :** accompagner le stagiaire dans ses démarches à son rythme, développer ses compétences par objectifs et conserver séparément son autoévaluation et les validations par QCM, sans note globale.
 
 **Référence pédagogique :** le livret AFPA fourni apporte une structure réutilisable pour chaque étape : objectif, méthode et bons réflexes, exemple, préparation/exercice, vérification, bilan, aide et prochaine action. MyJobPilot reprend cette logique sans imposer de calendrier par jours. Les exemples et contenus devront être contextualisables par métier et adaptables par CFA.
 
@@ -97,39 +97,53 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
 - Le stagiaire dispose d’une vue d’ensemble et d’une page par étape. Ses réponses, états d’avancement, autoévaluation « seul / avec de l’aide / pas encore », demande d’aide et prochaine action sont enregistrés.
 - Les sous-étapes ont leur propre état, action en cours, aide souhaitée et prochaine action.
-- Le parcours n’attribue pas de note automatique. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
+- Le socle livré n’attribue pas de note automatique. Dans l’enrichissement décidé, le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
+
+**Décisions actées pour l’enrichissement pédagogique :**
+- Organiser le parcours en trois niveaux : étape → objectif pédagogique → sous-étapes. Chaque objectif décrit une compétence concrète et compréhensible par le stagiaire.
+- Pour chaque objectif, proposer une explication ou méthode, des conseils, un exemple, une activité d’entraînement et une checklist de progression. Des visuels utiles (schéma, exemple annoté, illustration) peuvent accompagner le contenu.
+- Distinguer trois informations : l’état de réalisation des sous-étapes (« à faire », « en cours », « terminé », « à reprendre »), l’autoévaluation du stagiaire et la validation par QCM.
+- Prévoir une autoévaluation pour chaque objectif, avec un seul choix parmi « seul(e) », « avec de l’aide » et « pas encore ». Le stagiaire peut la faire évoluer ; les changements et leurs dates sont conservés. Elle exprime son ressenti et ne valide pas, à elle seule, une compétence.
+- Dans la première version, prévoir un QCM de validation par objectif, pas par petite sous-étape. Le résultat du QCM est la règle de validation initiale ; les évaluations pratiques ou validations manuelles restent hors du premier périmètre.
+- Conserver en base les réponses, scores, dates et tentatives des QCM, ainsi que l’état de validation de l’objectif. Une nouvelle tentative ne remplace pas l’historique.
+- Afficher la correction ou une explication après le QCM. Le seuil de réussite et les modalités de nouvelle tentative restent à définir avant implémentation.
+- Calculer la progression de l’étape à partir de ses objectifs requis. Ne jamais confondre l’autoévaluation et le résultat du QCM.
+- Dans le livret/bilan final, présenter séparément l’autoévaluation et les compétences validées par QCM. Le document peut ainsi reprendre toutes les compétences effectivement validées.
+- Le bouton « J’ai besoin d’aide » reste accessible pendant le parcours ; aucune rédaction obligatoire d’un bilan ou d’une prochaine action n’est imposée pour valider un QCM.
+- Les administrateurs CFA autorisés peuvent adapter les objectifs, sous-étapes, contenus, exemples, visuels et QCM dans leur centre. Les résultats restent attachés à la version suivie par le stagiaire si le CFA publie ensuite une nouvelle version.
 
 **Inspirations du livret à transformer en contenu et expérience :**
-- Utiliser une trame répétée pour aider le stagiaire à comprendre où il va et quoi faire ensuite : objectif → méthode/bons réflexes → exemple → préparation et entraînement → points à vérifier → bilan → demande d’aide → prochaine action.
+- Utiliser une trame répétée pour aider le stagiaire à comprendre où il va et quoi faire ensuite : objectif → méthode/bons réflexes → exemple → préparation et entraînement → points à vérifier → autoévaluation → QCM de validation → demande d’aide.
 - Garder des exemples concrets et les relier au métier visé, au code ROME et à l’entreprise ciblée lorsque c’est utile.
 - Réutiliser une trame de communication cohérente pour le pitch, l’entretien, le courriel, l’appel et la visite en entreprise ; permettre au CFA d’adapter ses questions, exemples et exercices.
-- Prévoir des mises en situation, répétitions et objections à traiter, surtout pour le pitch et l’entretien.
-- Séparer la checklist de préparation du bilan personnel : la checklist aide à se préparer, le bilan exprime la perception du stagiaire et ne constitue pas une note.
+- Prévoir des mises en situation, répétitions et objections à traiter comme activités d’entraînement, sans en faire des validations manuelles dans le premier périmètre.
 - Faire du suivi des candidatures un apprentissage de démarches répétées auprès de plusieurs entreprises et pour plusieurs métiers, avec une prochaine action adaptée à chaque démarche.
 - Relier progressivement le parcours aux fonctionnalités MyJobPilot déjà présentes : documents, offres, entreprises, prospections, statuts, relances et tâches.
 - Prévoir des ressources propres au CFA (contacts, fiches formation, métiers, aides et liens), avec un contenu commun clairement distingué de ce que chaque centre personnalise.
 
 **Reste à cadrer et réaliser :**
-- Valider cette trame pédagogique et le contenu initial avec des stagiaires et un CFA pilote, puis ajuster les exemples, ressources et exercices selon leurs retours.
-- Vérifier l’expérience de progression libre, de reprise et de navigation entre étapes ; garder l’interface compréhensible sur mobile.
-- Décider si les points de checklist doivent être cochables et enregistrés individuellement ou rester des repères de préparation.
-- Compléter la gestion des étapes complémentaires : réordonner et retirer une étape d’un brouillon avec une règle qui protège les progressions déjà enregistrées.
+- Construire l’étape CV comme pilote : objectifs, sous-étapes, contenu pédagogique, visuels utiles, checklist, autoévaluation et QCM par objectif.
+- Définir le seuil de réussite, la règle de calcul du résultat et les modalités de nouvelle tentative. Garder ces règles simples pour la première version.
+- Définir les formats de questions et de corrections nécessaires au QCM initial.
+- Définir l’historique conservé pour l’autoévaluation, les tentatives et les changements de version, sans écraser les résultats déjà obtenus.
+- Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
-- Définir la publication d’une nouvelle version et la reprise des progressions existantes, en conservant les réponses et bilans de chaque version.
-- Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, bilans déclarés, besoins d’aide et prochaines actions.
-- Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export. Aucun export ne doit transformer l’autoévaluation en note.
-- Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre autorisé.
+- Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
+- Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
+- Permettre au référent de comprendre la progression et les demandes d’aide dans son périmètre autorisé.
 
 **Critères de fin du lot A2 complet :**
-- Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail, demander de l’aide et identifier une prochaine action.
-- Les contenus de chaque étape suivent la trame pédagogique décidée et peuvent être adaptés par centre sans effacer les réponses antérieures.
-- Les démarches de prospection multiples et les métiers ciblés sont suivis sans doublon avec les fonctions existantes.
-- Les étapes communes restent présentes ; les étapes complémentaires peuvent être gérées sans casser les progressions existantes.
+- Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail et demander de l’aide.
+- Chaque objectif dispose de sous-étapes suivables, de contenu pédagogique, d’une autoévaluation et d’un QCM de validation.
+- L’autoévaluation est enregistrée séparément du QCM ; elle ne valide jamais seule une compétence.
+- Les QCM conservent les tentatives, réponses, scores, dates et statuts ; une nouvelle tentative ne détruit pas l’historique.
+- Les compétences annoncées comme validées dans le livret/bilan correspondent aux règles de réussite des QCM.
+- Les contenus, objectifs et QCM peuvent être adaptés par le CFA sans exposer ou modifier les données d’un autre centre.
 - Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
-- Les administrateurs de centre ne consultent, ne modifient et ne publient que les contenus de leurs centres ; les tests couvrent les accès croisés et les rôles existants.
-- Le parcours, les états vides, la sauvegarde/reprise, les exports et les permissions sont testés ; CI verte.
+- La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
+- Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20). La suite porte sur la validation des contenus avec un CFA pilote, la gestion complète des étapes ajoutées, l’intégration aux démarches réelles et les exports.
+**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique de la suite est acté ci-dessus ; seuil de réussite, règles de retentative et structure détaillée de l’étape CV restent à définir avant développement.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
