@@ -321,6 +321,56 @@ class ScopeSuperviseur(models.Model):
         )
 
 
+
+class AdministrationCentre(models.Model):
+    """Autorisation explicite d'administrer le contenu CFA d'un centre."""
+
+    administrateur = models.ForeignKey(
+        "comptes.Utilisateur",
+        related_name="administrations_de_centre",
+        on_delete=models.CASCADE,
+        verbose_name="administrateur",
+    )
+    centre = models.ForeignKey(
+        Centre,
+        related_name="administrations_centre",
+        on_delete=models.CASCADE,
+        verbose_name="centre",
+    )
+    is_active = models.BooleanField("autorisation active", default=True)
+    date_creation = models.DateTimeField("date de création", auto_now_add=True)
+    cree_par = models.ForeignKey(
+        "comptes.Utilisateur",
+        related_name="administrations_centre_creees",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        verbose_name="créé par",
+    )
+
+    class Meta:
+        ordering = ["centre__nom", "administrateur__username"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["administrateur", "centre"],
+                name="unique_administration_par_centre",
+            ),
+        ]
+        verbose_name = "autorisation administrateur de centre"
+        verbose_name_plural = "autorisations administrateur de centre"
+
+    def __str__(self):
+        statut = "active" if self.is_active else "inactive"
+        return f"{self.administrateur.username} → {self.centre.nom} ({statut})"
+
+    def clean(self):
+        super().clean()
+        if self.administrateur_id and self.administrateur.role != Utilisateur.Role.SUPERVISEUR:
+            raise ValidationError({
+                "administrateur": "Seul un compte superviseur peut recevoir une autorisation d’administration de centre."
+            })
+
+
 class TypeNotification(models.TextChoices):
     COMPTE_VALIDE = "compte_valide", "Compte validé"
     COMPTE_REFUSE = "compte_refuse", "Compte refusé"
