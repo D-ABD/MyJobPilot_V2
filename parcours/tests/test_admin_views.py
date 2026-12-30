@@ -57,7 +57,7 @@ class AdministrationParcoursTests(TestCase):
             {
                 "titre": "Mon CV",
                 "objectif": "Présenter mes expériences.",
-                "actions": "Lister mes expériences\\nDemander un avis",
+                "actions": "Lister mes expériences\nDemander un avis",
                 "questions": "Qu’ai-je appris ?",
                 "exemples": "",
                 "checklist": "Coordonnées à jour",
