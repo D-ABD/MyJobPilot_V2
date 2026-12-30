@@ -106,7 +106,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Prévoir une autoévaluation pour chaque objectif, avec un seul choix parmi « seul(e) », « avec de l’aide » et « pas encore ». Le stagiaire peut la faire évoluer ; les changements et leurs dates sont conservés. Elle exprime son ressenti et ne valide pas, à elle seule, une compétence.
 - Dans la première version, prévoir un QCM de validation par objectif, pas par petite sous-étape. Le résultat du QCM est la règle de validation initiale ; les évaluations pratiques ou validations manuelles restent hors du premier périmètre.
 - Conserver en base les réponses, scores, dates et tentatives des QCM, ainsi que l’état de validation de l’objectif. Une nouvelle tentative ne remplace pas l’historique.
-- Afficher la correction ou une explication après le QCM. Le seuil de réussite et les modalités de nouvelle tentative restent à définir avant implémentation.
+- Fixer le seuil de réussite à 70 %. Le stagiaire peut recommencer le QCM autant de fois qu’il le souhaite. Dès qu’une tentative atteint 70 %, l’objectif est validé ; une tentative ultérieure moins réussie ne retire pas cette validation. Afficher la correction ou une explication après chaque tentative et conserver l’historique complet pour accompagner les progrès.
 - Calculer la progression de l’étape à partir de ses objectifs requis. Ne jamais confondre l’autoévaluation et le résultat du QCM.
 - Dans le livret/bilan final, présenter séparément l’autoévaluation et les compétences validées par QCM. Le document peut ainsi reprendre toutes les compétences effectivement validées.
 - Le bouton « J’ai besoin d’aide » reste accessible pendant le parcours ; aucune rédaction obligatoire d’un bilan ou d’une prochaine action n’est imposée pour valider un QCM.
@@ -123,7 +123,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Reste à cadrer et réaliser :**
 - Construire l’étape CV comme pilote : objectifs, sous-étapes, contenu pédagogique, visuels utiles, checklist, autoévaluation et QCM par objectif.
-- Définir le seuil de réussite, la règle de calcul du résultat et les modalités de nouvelle tentative. Garder ces règles simples pour la première version.
+- Définir et implémenter le calcul du score en pourcentage, le seuil de validation de 70 % et les tentatives illimitées. Chaque tentative est conservée ; un nouvel essai ne pénalise pas et n’efface pas les précédents.
 - Définir les formats de questions et de corrections nécessaires au QCM initial.
 - Définir l’historique conservé pour l’autoévaluation, les tentatives et les changements de version, sans écraser les résultats déjà obtenus.
 - Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
@@ -137,13 +137,13 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Chaque objectif dispose de sous-étapes suivables, de contenu pédagogique, d’une autoévaluation et d’un QCM de validation.
 - L’autoévaluation est enregistrée séparément du QCM ; elle ne valide jamais seule une compétence.
 - Les QCM conservent les tentatives, réponses, scores, dates et statuts ; une nouvelle tentative ne détruit pas l’historique.
-- Les compétences annoncées comme validées dans le livret/bilan correspondent aux règles de réussite des QCM.
+- Une tentative de QCM à 70 % ou plus valide l’objectif ; les tentatives ultérieures moins réussies ne révoquent pas la validation. Le livret/bilan n’annonce comme validées que les compétences ayant atteint ce seuil.
 - Les contenus, objectifs et QCM peuvent être adaptés par le CFA sans exposer ou modifier les données d’un autre centre.
 - Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique de la suite est acté ci-dessus ; seuil de réussite, règles de retentative et structure détaillée de l’étape CV restent à définir avant développement.
+**État :** socle du parcours et contenu initial de démarrage livrés sur `main` (PR #20), puis interface stagiaire améliorée (PR #21). Le périmètre pédagogique est acté ci-dessus, avec un seuil de réussite de 70 % et des tentatives illimitées ; la structure détaillée de l’étape CV reste à définir avant développement.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
