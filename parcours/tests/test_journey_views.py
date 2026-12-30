@@ -100,7 +100,7 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
         response = self.client.get(reverse("parcours:mon_parcours"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Mon parcours vers l’alternance")
-        self.assertContains(response, "Rédiger le CV")
+        self.assertContains(response, "1 sous-étape(s)")
 
         detail_url = reverse("parcours:etape_stagiaire", args=[etape.pk])
         response = self.client.get(detail_url)
