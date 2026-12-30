@@ -284,7 +284,11 @@ def _progression_stagiaire(request):
     if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
         raise Http404
     progression = (
-        ProgressionParcours.objects.filter(stagiaire=request.user, statut=ProgressionParcours.Statut.EN_COURS)
+        ProgressionParcours.objects.filter(
+            stagiaire=request.user,
+            version__centre_id=request.user.centre_id,
+            statut=ProgressionParcours.Statut.EN_COURS,
+        )
         .select_related("version", "version__centre")
         .order_by("-date_debut")
         .first()
