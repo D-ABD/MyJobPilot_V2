@@ -20,6 +20,7 @@ from .forms import (
     ProgressionSousEtapeForm,
     SousEtapeContenuForm,
 )
+from .contenu_initial import CONTENU_INITIAL
 from .models import (
     EtapeParcours,
     ProgressionParcours,
@@ -72,23 +73,33 @@ def creer_brouillon(request, centre_pk):
             )
             for ordre, (code, libelle) in enumerate(EtapeParcours.Code.choices, start=1):
                 origine = source.etapes.filter(code=code).first() if source else None
+                contenu = CONTENU_INITIAL[code]
                 etape = EtapeParcours.objects.create(
                     version=brouillon,
                     code=code,
                     ordre=ordre,
                     titre=origine.titre if origine else libelle,
-                    objectif=origine.objectif if origine else "À définir par le CFA.",
-                    actions=origine.actions if origine else [],
-                    questions=origine.questions if origine else [],
-                    exemples=origine.exemples if origine else [],
-                    checklist=origine.checklist if origine else [],
-                    ressources=origine.ressources if origine else [],
+                    objectif=origine.objectif if origine else contenu["objectif"],
+                    actions=origine.actions if origine else contenu["actions"],
+                    questions=origine.questions if origine else contenu["questions"],
+                    exemples=origine.exemples if origine else contenu["exemples"],
+                    checklist=origine.checklist if origine else contenu["checklist"],
+                    ressources=origine.ressources if origine else contenu["ressources"],
                 )
                 if origine:
                     for item in origine.sous_etapes.all():
                         SousEtapeParcours.objects.create(
                             etape=etape, code=item.code, ordre=item.ordre,
                             titre=item.titre, consigne=item.consigne,
+                        )
+                else:
+                    for sous_ordre, item in enumerate(contenu["sous_etapes"], start=1):
+                        SousEtapeParcours.objects.create(
+                            etape=etape,
+                            code=item["code"],
+                            ordre=sous_ordre,
+                            titre=item["titre"],
+                            consigne=item["consigne"],
                         )
             if source:
                 for origine in source.etapes.filter(est_personnalisee=True):
