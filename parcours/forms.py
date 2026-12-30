@@ -2,6 +2,8 @@ from django import forms
 
 from .models import (
     EtapeParcours,
+    ObjectifParcours,
+    QuestionQCM,
     ProgressionSousEtape,
     ReponseEtapeParcours,
     SousEtapeParcours,
@@ -110,4 +112,81 @@ class ProgressionSousEtapeForm(forms.ModelForm):
             "action_en_cours": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
             "aide_souhaitee": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
             "prochaine_action": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+        }
+
+
+class ObjectifParcoursForm(forms.ModelForm):
+    sous_etapes = forms.CharField(
+        required=False,
+        label="Sous-étapes à cocher",
+        widget=forms.Textarea(attrs={"rows": 5, "class": "form-control"}),
+        help_text="Une sous-étape par ligne.",
+    )
+
+    class Meta:
+        model = ObjectifParcours
+        fields = ["titre", "competence", "contenu", "exemple", "sous_etapes"]
+        widgets = {
+            "titre": forms.TextInput(attrs={"class": "form-control"}),
+            "competence": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+            "contenu": forms.Textarea(attrs={"rows": 5, "class": "form-control"}),
+            "exemple": forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound and self.instance and self.instance.pk:
+            self.initial["sous_etapes"] = "\n".join(self.instance.sous_etapes or [])
+
+    def clean_sous_etapes(self):
+        return [line.strip() for line in (self.cleaned_data.get("sous_etapes") or "").splitlines() if line.strip()]
+
+
+class QuestionQCMForm(forms.ModelForm):
+    choix = forms.CharField(
+        label="Propositions de réponse",
+        widget=forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
+        help_text="Une proposition par ligne. Numérote ensuite la bonne réponse ci-dessous.",
+    )
+    bonne_reponse = forms.IntegerField(
+        label="Numéro de la bonne réponse",
+        min_value=1,
+        widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}),
+    )
+
+    class Meta:
+        model = QuestionQCM
+        fields = ["texte", "choix", "bonne_reponse", "explication"]
+        widgets = {
+            "texte": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+            "explication": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound and self.instance and self.instance.pk:
+            self.initial["choix"] = "\n".join(self.instance.choix or [])
+
+    def clean_choix(self):
+        values = [line.strip() for line in (self.cleaned_data.get("choix") or "").splitlines() if line.strip()]
+        if len(values) < 2:
+            raise forms.ValidationError("Ajoute au moins deux propositions.")
+        return values
+
+    def clean(self):
+        cleaned = super().clean()
+        choices = cleaned.get("choix") or []
+        correct = cleaned.get("bonne_reponse")
+        if correct is not None and correct > len(choices):
+            self.add_error("bonne_reponse", "Le numéro doit correspondre à une proposition existante.")
+        return cleaned
+
+
+class AideEtapeForm(forms.ModelForm):
+    class Meta:
+        model = ReponseEtapeParcours
+        fields = ["demande_aide", "detail_aide"]
+        widgets = {
+            "demande_aide": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "detail_aide": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
         }

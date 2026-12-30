@@ -14,19 +14,28 @@ from django.views.decorators.http import require_POST
 
 from comptes.centre_permissions import centres_administrables
 from .forms import (
+    AideEtapeForm,
     EtapeParcoursForm,
     EtapePersonnaliseeForm,
+    ObjectifParcoursForm,
     ProgressionEtapeForm,
     ProgressionSousEtapeForm,
+    QuestionQCMForm,
     SousEtapeContenuForm,
 )
 from .contenu_initial import CONTENU_INITIAL
+from .contenu_cv import OBJECTIFS_CV_INITIAUX
 from .models import (
     EtapeParcours,
+    HistoriqueAutoEvaluationObjectif,
+    ObjectifParcours,
     ProgressionParcours,
+    ProgressionObjectif,
     ProgressionSousEtape,
+    QuestionQCM,
     ReponseEtapeParcours,
     SousEtapeParcours,
+    TentativeQCM,
     VersionParcours,
 )
 from comptes.models import Utilisateur
@@ -34,6 +43,52 @@ from comptes.models import Utilisateur
 
 def _centre_autorise(request, centre_pk):
     return get_object_or_404(centres_administrables(request.user), pk=centre_pk)
+
+
+def _creer_objectifs(etape, definitions):
+    for ordre, definition in enumerate(definitions, start=1):
+        objectif = ObjectifParcours.objects.create(
+            etape=etape,
+            code=definition["code"],
+            ordre=ordre,
+            titre=definition["titre"],
+            competence=definition["competence"],
+            contenu=definition.get("contenu", ""),
+            exemple=definition.get("exemple", ""),
+            sous_etapes=definition.get("sous_etapes", []),
+        )
+        for question_ordre, question in enumerate(definition.get("questions", []), start=1):
+            QuestionQCM.objects.create(
+                objectif=objectif,
+                ordre=question_ordre,
+                texte=question["texte"],
+                choix=question["choix"],
+                bonne_reponse=question["bonne_reponse"],
+                explication=question["explication"],
+            )
+
+
+def _serialiser_objectifs(etape_source):
+    return [
+        {
+            "code": objectif.code,
+            "titre": objectif.titre,
+            "competence": objectif.competence,
+            "contenu": objectif.contenu,
+            "exemple": objectif.exemple,
+            "sous_etapes": objectif.sous_etapes,
+            "questions": [
+                {
+                    "texte": question.texte,
+                    "choix": question.choix,
+                    "bonne_reponse": question.bonne_reponse,
+                    "explication": question.explication,
+                }
+                for question in objectif.questions_qcm.all()
+            ],
+        }
+        for objectif in etape_source.objectifs.prefetch_related("questions_qcm").all()
+    ]
 
 
 @login_required
@@ -68,7 +123,7 @@ def creer_brouillon(request, centre_pk):
             )
             source = (
                 VersionParcours.objects.filter(centre=centre, est_courante=True)
-                .prefetch_related("etapes__sous_etapes")
+                .prefetch_related("etapes__sous_etapes", "etapes__objectifs__questions_qcm")
                 .first()
             )
             for ordre, (code, libelle) in enumerate(EtapeParcours.Code.choices, start=1):
@@ -101,6 +156,11 @@ def creer_brouillon(request, centre_pk):
                             titre=item["titre"],
                             consigne=item["consigne"],
                         )
+                objectifs_origine = _serialiser_objectifs(origine) if origine else []
+                if objectifs_origine:
+                    _creer_objectifs(etape, objectifs_origine)
+                elif code == EtapeParcours.Code.CV:
+                    _creer_objectifs(etape, OBJECTIFS_CV_INITIAUX)
             if source:
                 for origine in source.etapes.filter(est_personnalisee=True):
                     etape = EtapeParcours.objects.create(
@@ -121,6 +181,9 @@ def creer_brouillon(request, centre_pk):
                             etape=etape, code=item.code, ordre=item.ordre,
                             titre=item.titre, consigne=item.consigne,
                         )
+                    objectifs_origine = _serialiser_objectifs(origine)
+                    if objectifs_origine:
+                        _creer_objectifs(etape, objectifs_origine)
     except IntegrityError:
         messages.error(request, "Une version a été créée simultanément. Recharge la page et réessaie.")
         return redirect("parcours:administration_centre", centre_pk=centre.pk)
@@ -137,7 +200,7 @@ def administration_version(request, version_pk):
     )
     return render(request, "parcours/administration_version.html", {
         "version": version,
-        "etapes": version.etapes.prefetch_related("sous_etapes").all(),
+        "etapes": version.etapes.prefetch_related("sous_etapes", "objectifs").all(),
         "modifiable": version.statut == VersionParcours.Statut.BROUILLON,
     })
 
@@ -159,6 +222,134 @@ def modifier_etape(request, version_pk, etape_pk):
     return render(request, "parcours/modifier_etape.html", {
         "version": version, "etape": etape, "form": form,
     })
+
+
+@login_required
+def gerer_objectifs(request, version_pk, etape_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    form = ObjectifParcoursForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        base = slugify(form.cleaned_data["titre"], allow_unicode=False)[:48] or "objectif"
+        code = base
+        suffixe = 2
+        while etape.objectifs.filter(code=code).exists():
+            code = f"{base[:48]}-{suffixe}"
+            suffixe += 1
+        ordre = (etape.objectifs.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
+        objectif = form.save(commit=False)
+        objectif.etape = etape
+        objectif.code = code
+        objectif.ordre = ordre
+        objectif.save()
+        messages.success(request, "L’objectif pédagogique a été ajouté au brouillon.")
+        return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+    return render(request, "parcours/gerer_objectifs.html", {
+        "version": version,
+        "etape": etape,
+        "objectifs": etape.objectifs.all(),
+        "form": form,
+    })
+
+
+@login_required
+def modifier_objectif(request, version_pk, etape_pk, objectif_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    form = ObjectifParcoursForm(request.POST or None, instance=objectif)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "L’objectif a été enregistré dans le brouillon.")
+        return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+    return render(request, "parcours/modifier_objectif.html", {
+        "version": version,
+        "etape": etape,
+        "objectif": objectif,
+        "form": form,
+        "questions": objectif.questions_qcm.all(),
+        "question_form": QuestionQCMForm(),
+    })
+
+
+@login_required
+@require_POST
+def ajouter_question_qcm(request, version_pk, etape_pk, objectif_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    form = QuestionQCMForm(request.POST)
+    if form.is_valid():
+        question = form.save(commit=False)
+        question.objectif = objectif
+        question.ordre = (objectif.questions_qcm.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
+        question.save()
+        messages.success(request, "La question a été ajoutée au QCM.")
+    else:
+        messages.error(request, "Vérifie la question, les propositions et le numéro de la bonne réponse.")
+    return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+
+
+@login_required
+def modifier_question_qcm(request, version_pk, etape_pk, objectif_pk, question_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    question = get_object_or_404(QuestionQCM, pk=question_pk, objectif=objectif)
+    form = QuestionQCMForm(request.POST or None, instance=question)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "La question du QCM a été enregistrée.")
+        return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+    return render(request, "parcours/modifier_question_qcm.html", {
+        "version": version,
+        "etape": etape,
+        "objectif": objectif,
+        "question": question,
+        "form": form,
+    })
+
+
+@login_required
+@require_POST
+def supprimer_question_qcm(request, version_pk, etape_pk, objectif_pk, question_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    question = get_object_or_404(QuestionQCM, pk=question_pk, objectif=objectif)
+    if objectif.progressions.exists():
+        messages.error(request, "Cette question est déjà utilisée par une progression ; elle ne peut pas être supprimée.")
+    else:
+        question.delete()
+        for ordre, item in enumerate(objectif.questions_qcm.order_by("ordre", "pk"), start=1):
+            QuestionQCM.objects.filter(pk=item.pk).update(ordre=ordre)
+        messages.success(request, "La question a été supprimée du brouillon.")
+    return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
 
 
 @login_required
@@ -335,7 +526,7 @@ def mon_parcours(request):
     progression = _progression_stagiaire(request)
     if progression is None:
         return render(request, "parcours/mon_parcours.html", {"progression": None, "etapes": []})
-    etapes = progression.version.etapes.prefetch_related("sous_etapes").all()
+    etapes = progression.version.etapes.prefetch_related("sous_etapes", "objectifs").all()
     donnees_etapes = []
     for etape in etapes:
         reponse = ReponseEtapeParcours.objects.get(progression=progression, etape=etape)
@@ -349,11 +540,47 @@ def mon_parcours(request):
             "etape": etape,
             "reponse": reponse,
             "sous_etapes": sous_etapes,
+            "total_objectifs": etape.objectifs.count(),
+            "objectifs_valides": sum(
+                TentativeQCM.objects.filter(
+                    progression_objectif__reponse_etape=reponse,
+                    progression_objectif__objectif=objectif,
+                    est_validee=True,
+                ).exists()
+                for objectif in etape.objectifs.all()
+            ),
         })
     return render(request, "parcours/mon_parcours.html", {
         "progression": progression,
         "etapes": donnees_etapes,
     })
+
+
+def _recalculer_etat_etape_objectifs(reponse):
+    objectifs = list(reponse.etape.objectifs.all())
+    if not objectifs:
+        return
+    valides = [
+        TentativeQCM.objects.filter(
+            progression_objectif__reponse_etape=reponse,
+            progression_objectif__objectif=objectif,
+            est_validee=True,
+        ).exists()
+        for objectif in objectifs
+    ]
+    if all(valides):
+        nouvel_etat = ReponseEtapeParcours.Etat.TERMINEE
+    elif any(valides) or reponse.progressions_objectifs.exclude(auto_evaluation="").exists() or reponse.progressions_objectifs.exclude(
+        sous_etapes_etats={}
+    ).exists() or TentativeQCM.objects.filter(
+        progression_objectif__reponse_etape=reponse
+    ).exists():
+        nouvel_etat = ReponseEtapeParcours.Etat.EN_COURS
+    else:
+        nouvel_etat = ReponseEtapeParcours.Etat.A_FAIRE
+    if reponse.etat != nouvel_etat:
+        reponse.etat = nouvel_etat
+        reponse.save()
 
 
 @login_required
@@ -371,8 +598,53 @@ def etape_stagiaire(request, etape_pk):
         )
         sous_etapes.append((sous_etape, progression_sous_etape))
 
+    objectifs_data = []
+    for objectif in etape.objectifs.prefetch_related("questions_qcm").all():
+        progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
+            reponse_etape=reponse,
+            objectif=objectif,
+        )
+        tentatives = list(progression_objectif.tentatives_qcm.all())
+        tentative_recente = tentatives[0] if tentatives else None
+        questions_qcm = []
+        for question in objectif.questions_qcm.all():
+            selected = None
+            est_correcte = None
+            if tentative_recente:
+                selected = tentative_recente.reponses.get(str(question.pk))
+                est_correcte = selected == question.bonne_reponse
+            questions_qcm.append({
+                "question": question,
+                "selected": selected,
+                "selected_text": (
+                    question.choix[selected - 1]
+                    if selected and 0 < selected <= len(question.choix)
+                    else ""
+                ),
+                "est_correcte": est_correcte,
+                "bonne_reponse_texte": (
+                    question.choix[question.bonne_reponse - 1]
+                    if 0 < question.bonne_reponse <= len(question.choix)
+                    else ""
+                ),
+            })
+        objectifs_data.append({
+            "objectif": objectif,
+            "progression": progression_objectif,
+            "sous_etapes": [
+                {"index": index, "texte": texte, "faite": progression_objectif.sous_etapes_etats.get(str(index), False)}
+                for index, texte in enumerate(objectif.sous_etapes or [])
+            ],
+            "questions": questions_qcm,
+            "tentative_recente": tentative_recente,
+            "nombre_tentatives": len(tentatives),
+            "meilleur_score": max((item.score for item in tentatives), default=None),
+            "est_valide": any(item.est_validee for item in tentatives),
+        })
+
     if request.method == "POST":
-        form = ProgressionEtapeForm(request.POST, instance=reponse)
+        form_class = AideEtapeForm if objectifs_data else ProgressionEtapeForm
+        form = form_class(request.POST, instance=reponse)
         if form.is_valid():
             reponse = form.save(commit=False)
             reponse.reponses = {
@@ -401,10 +673,112 @@ def etape_stagiaire(request, etape_pk):
         "etape": etape,
         "reponse": reponse,
         "sous_etapes": sous_etapes,
+        "objectifs_data": objectifs_data,
+        "objectifs_total": len(objectifs_data),
+        "objectifs_valides": sum(item["est_valide"] for item in objectifs_data),
+        "auto_evaluation_choices": ProgressionObjectif.AutoEvaluation.choices,
         "questions_reponses": questions_reponses,
         "sous_etape_etats": ProgressionSousEtape.Etat.choices,
         "form": form,
     })
+
+
+@login_required
+@require_POST
+def auto_evaluer_objectif(request, etape_pk, objectif_pk):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return redirect("parcours:mon_parcours")
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    valeur = request.POST.get("auto_evaluation", "")
+    if valeur not in ProgressionObjectif.AutoEvaluation.values:
+        messages.error(request, "Choisis une autoévaluation avant de l’enregistrer.")
+        return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+    reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
+    progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
+        reponse_etape=reponse,
+        objectif=objectif,
+    )
+    if progression_objectif.auto_evaluation != valeur:
+        progression_objectif.auto_evaluation = valeur
+        progression_objectif.save()
+        HistoriqueAutoEvaluationObjectif.objects.create(
+            progression_objectif=progression_objectif,
+            valeur=valeur,
+        )
+    _recalculer_etat_etape_objectifs(reponse)
+    messages.success(request, "Ton autoévaluation a été enregistrée.")
+    return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+
+
+@login_required
+@require_POST
+def enregistrer_checklist_objectif(request, etape_pk, objectif_pk):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return redirect("parcours:mon_parcours")
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
+    progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
+        reponse_etape=reponse,
+        objectif=objectif,
+    )
+    progression_objectif.sous_etapes_etats = {
+        str(index): request.POST.get(f"sous_etape_{index}") == "on"
+        for index, _ in enumerate(objectif.sous_etapes or [])
+    }
+    progression_objectif.save()
+    _recalculer_etat_etape_objectifs(reponse)
+    messages.success(request, "Ta checklist a été enregistrée.")
+    return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+
+
+@login_required
+@require_POST
+def soumettre_qcm_objectif(request, etape_pk, objectif_pk):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        return redirect("parcours:mon_parcours")
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
+    objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    questions = list(objectif.questions_qcm.all())
+    if not questions:
+        messages.error(request, "Ce QCM n’est pas encore disponible.")
+        return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+    reponses = {}
+    correctes = 0
+    for question in questions:
+        raw = request.POST.get(f"question_{question.pk}", "")
+        try:
+            choix = int(raw)
+        except (TypeError, ValueError):
+            choix = 0
+        if choix < 1 or choix > len(question.choix):
+            messages.error(request, "Réponds à chaque question avant de valider le QCM.")
+            return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+        reponses[str(question.pk)] = choix
+        if choix == question.bonne_reponse:
+            correctes += 1
+    score = round(correctes * 100 / len(questions))
+    reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
+    progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
+        reponse_etape=reponse,
+        objectif=objectif,
+    )
+    tentative = TentativeQCM.objects.create(
+        progression_objectif=progression_objectif,
+        reponses=reponses,
+        score=score,
+        est_validee=score >= 70,
+    )
+    _recalculer_etat_etape_objectifs(reponse)
+    if tentative.est_validee:
+        messages.success(request, f"Objectif validé avec {score} %. Tu peux recommencer pour t’entraîner si tu le souhaites.")
+    else:
+        messages.info(request, f"Tu as obtenu {score} %. Revois les explications et recommence quand tu veux.")
+    return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
 
 
 @login_required

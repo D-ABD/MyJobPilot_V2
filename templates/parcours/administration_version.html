@@ -7,8 +7,8 @@
 {% if modifiable %}<div class="alert alert-warning">Brouillon modifiable. Sa publication le figera pour les stagiaires du centre.</div>{% else %}<div class="alert alert-secondary">Version figée. Crée un nouveau brouillon pour l’adapter.</div>{% endif %}
 <div class="list-group mb-4">{% for etape in etapes %}
   <div class="list-group-item d-flex justify-content-between align-items-start gap-3"><div>
-    <h2 class="h5 mb-1">{{ etape.ordre }}. {{ etape.titre }}{% if etape.est_personnalisee %} <span class="badge text-bg-info">Étape CFA</span>{% endif %}</h2><p class="mb-1">{{ etape.objectif|truncatechars:180 }}</p><small>{{ etape.sous_etapes.count }} sous-étape(s)</small>
-  </div>{% if modifiable %}<div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary btn-sm" href="{% url 'parcours:modifier_etape' version.pk etape.pk %}">Modifier l’étape</a><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}">Gérer les sous-étapes</a></div>{% endif %}</div>
+    <h2 class="h5 mb-1">{{ etape.ordre }}. {{ etape.titre }}{% if etape.est_personnalisee %} <span class="badge text-bg-info">Étape CFA</span>{% endif %}</h2><p class="mb-1">{{ etape.objectif|truncatechars:180 }}</p><small>{{ etape.sous_etapes.count }} sous-étape(s) · {{ etape.objectifs.count }} objectif(s)</small>
+  </div>{% if modifiable %}<div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary btn-sm" href="{% url 'parcours:modifier_etape' version.pk etape.pk %}">Modifier l’étape</a><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:gerer_objectifs' version.pk etape.pk %}">Gérer les objectifs et QCM</a><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}">Gérer les sous-étapes</a></div>{% endif %}</div>
 {% endfor %}</div>
 {% if modifiable %}
 <form method="post" action="{% url 'parcours:ajouter_etape_personnalisee' version.pk %}" class="mb-3">

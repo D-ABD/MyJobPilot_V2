@@ -73,6 +73,17 @@ class VersionParcours(models.Model):
             raise ValidationError(
                 "La version doit contenir les quatre étapes communes avant publication."
             )
+        objectifs_incomplets = [
+            objectif.titre
+            for etape in self.etapes.prefetch_related("objectifs__questions_qcm")
+            for objectif in etape.objectifs.all()
+            if not objectif.questions_qcm.exists()
+        ]
+        if objectifs_incomplets:
+            raise ValidationError(
+                "Chaque objectif doit avoir au moins une question de QCM avant publication : "
+                + ", ".join(objectifs_incomplets)
+            )
         with transaction.atomic():
             VersionParcours.objects.filter(
                 centre=self.centre,
@@ -188,6 +199,89 @@ class SousEtapeParcours(models.Model):
             raise ValidationError(
                 "Les sous-étapes d’une version publiée ou archivée sont conservées."
             )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class ObjectifParcours(models.Model):
+    """Compétence visée et contenu pédagogique d’une étape versionnée."""
+
+    etape = models.ForeignKey(
+        EtapeParcours,
+        on_delete=models.CASCADE,
+        related_name="objectifs",
+        verbose_name="étape",
+    )
+    code = models.SlugField("code stable", max_length=60)
+    ordre = models.PositiveSmallIntegerField("ordre")
+    titre = models.CharField("objectif pédagogique", max_length=180)
+    competence = models.TextField("compétence visée")
+    contenu = models.TextField("explication et méthode", blank=True)
+    exemple = models.TextField("exemple", blank=True)
+    sous_etapes = models.JSONField("sous-étapes", default=list, blank=True)
+
+    class Meta:
+        ordering = ["etape__ordre", "ordre"]
+        constraints = [
+            models.UniqueConstraint(fields=["etape", "code"], name="uniq_objectif_etape_code"),
+            models.UniqueConstraint(fields=["etape", "ordre"], name="uniq_objectif_etape_ordre"),
+        ]
+        verbose_name = "objectif pédagogique"
+        verbose_name_plural = "objectifs pédagogiques"
+
+    def __str__(self):
+        return f"{self.etape.titre} — {self.titre}"
+
+    def clean(self):
+        super().clean()
+        if self.etape_id and self.etape.version.statut != VersionParcours.Statut.BROUILLON:
+            raise ValidationError("Les objectifs d’une version publiée ou archivée sont conservés.")
+        if not isinstance(self.sous_etapes, list) or not all(
+            isinstance(item, str) and item.strip() for item in self.sous_etapes
+        ):
+            raise ValidationError({"sous_etapes": "Les sous-étapes doivent être une liste de textes non vides."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class QuestionQCM(models.Model):
+    objectif = models.ForeignKey(
+        ObjectifParcours,
+        on_delete=models.CASCADE,
+        related_name="questions_qcm",
+        verbose_name="objectif",
+    )
+    ordre = models.PositiveSmallIntegerField("ordre")
+    texte = models.TextField("question")
+    choix = models.JSONField("propositions", default=list)
+    bonne_reponse = models.PositiveSmallIntegerField("numéro de la bonne réponse")
+    explication = models.TextField("correction expliquée")
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["objectif", "ordre"], name="uniq_qcm_question_ordre"),
+        ]
+        verbose_name = "question de QCM"
+        verbose_name_plural = "questions de QCM"
+
+    def __str__(self):
+        return f"{self.objectif.titre} — question {self.ordre}"
+
+    def clean(self):
+        super().clean()
+        if self.objectif_id and self.objectif.etape.version.statut != VersionParcours.Statut.BROUILLON:
+            raise ValidationError("Les questions d’une version publiée ou archivée sont conservées.")
+        if not isinstance(self.choix, list) or len(self.choix) < 2 or not all(
+            isinstance(item, str) and item.strip() for item in self.choix
+        ):
+            raise ValidationError({"choix": "Il faut au moins deux propositions non vides."})
+        if self.bonne_reponse is None or self.bonne_reponse < 1 or self.bonne_reponse > len(self.choix):
+            raise ValidationError({"bonne_reponse": "Choisis le numéro d’une proposition existante."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -380,6 +474,110 @@ class ProgressionSousEtape(models.Model):
             raise ValidationError(
                 {"sous_etape": "La sous-étape doit appartenir à l’étape de la réponse."}
             )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class ProgressionObjectif(models.Model):
+    class AutoEvaluation(models.TextChoices):
+        SEUL = "seul", "Seul(e)"
+        AVEC_AIDE = "avec_aide", "Avec de l’aide"
+        PAS_ENCORE = "pas_encore", "Pas encore"
+
+    reponse_etape = models.ForeignKey(
+        ReponseEtapeParcours,
+        on_delete=models.CASCADE,
+        related_name="progressions_objectifs",
+        verbose_name="réponse d’étape",
+    )
+    objectif = models.ForeignKey(
+        ObjectifParcours,
+        on_delete=models.PROTECT,
+        related_name="progressions",
+        verbose_name="objectif",
+    )
+    auto_evaluation = models.CharField(
+        "autoévaluation",
+        max_length=16,
+        choices=AutoEvaluation.choices,
+        blank=True,
+        default="",
+    )
+    sous_etapes_etats = models.JSONField("état des sous-étapes", default=dict, blank=True)
+    date_modification = models.DateTimeField("date de modification", auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["reponse_etape", "objectif"],
+                name="uniq_progression_objectif",
+            ),
+        ]
+        verbose_name = "progression d’objectif"
+        verbose_name_plural = "progressions d’objectifs"
+
+    def clean(self):
+        super().clean()
+        if self.reponse_etape_id and self.objectif_id:
+            if self.reponse_etape.etape_id != self.objectif.etape_id:
+                raise ValidationError({"objectif": "L’objectif doit appartenir à l’étape suivie."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class HistoriqueAutoEvaluationObjectif(models.Model):
+    progression_objectif = models.ForeignKey(
+        ProgressionObjectif,
+        on_delete=models.CASCADE,
+        related_name="historique_auto_evaluations",
+        verbose_name="progression d’objectif",
+    )
+    valeur = models.CharField("autoévaluation", max_length=16, choices=ProgressionObjectif.AutoEvaluation.choices)
+    date_creation = models.DateTimeField("date de création", auto_now_add=True)
+
+    class Meta:
+        ordering = ["date_creation", "pk"]
+        verbose_name = "historique d’autoévaluation"
+        verbose_name_plural = "historiques d’autoévaluation"
+
+    def clean(self):
+        super().clean()
+        if self.progression_objectif_id and self.valeur not in ProgressionObjectif.AutoEvaluation.values:
+            raise ValidationError({"valeur": "Choisis une autoévaluation valide."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class TentativeQCM(models.Model):
+    progression_objectif = models.ForeignKey(
+        ProgressionObjectif,
+        on_delete=models.CASCADE,
+        related_name="tentatives_qcm",
+        verbose_name="progression d’objectif",
+    )
+    reponses = models.JSONField("réponses sélectionnées", default=dict)
+    score = models.PositiveSmallIntegerField("score en pourcentage")
+    est_validee = models.BooleanField("objectif validé", default=False)
+    date_tentative = models.DateTimeField("date de tentative", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date_tentative", "-pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(score__lte=100), name="qcm_score_max_100"),
+        ]
+        verbose_name = "tentative de QCM"
+        verbose_name_plural = "tentatives de QCM"
+
+    def clean(self):
+        super().clean()
+        if self.est_validee != (self.score >= 70):
+            raise ValidationError({"est_validee": "La validation doit correspondre au seuil de 70 %."})
 
     def save(self, *args, **kwargs):
         self.full_clean()

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ objectif.titre }} — v{{ version.numero }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:gerer_objectifs' version.pk etape.pk %}">← Objectifs de {{ etape.titre }}</a></p>
+<h1>{{ objectif.titre }}</h1>
+<p>Les QCM sont copiés avec le brouillon et figés lors de sa publication.</p>
+<section class="card mb-4"><div class="card-body">
+  <h2 class="h4">Contenu pédagogique</h2>
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <button class="btn btn-primary" type="submit">Enregistrer l’objectif</button>
+  </form>
+</div></section>
+<section class="card mb-4"><div class="card-body">
+  <h2 class="h4">Questions de validation</h2>
+  {% if questions %}<ol class="list-group list-group-numbered mb-4">{% for question in questions %}
+    <li class="list-group-item"><div class="d-flex justify-content-between gap-3"><div><strong>{{ question.texte }}</strong><ol type="A">{% for choix in question.choix %}<li>{{ choix }}{% if forloop.counter == question.bonne_reponse %} <span class="badge text-bg-success">Bonne réponse</span>{% endif %}</li>{% endfor %}</ol><p class="mb-0">{{ question.explication }}</p></div><div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm align-self-start" href="{% url 'parcours:modifier_question_qcm' version.pk etape.pk objectif.pk question.pk %}">Modifier</a><form method="post" action="{% url 'parcours:supprimer_question_qcm' version.pk etape.pk objectif.pk question.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button></form></div></div></li>
+  {% endfor %}</ol>{% else %}<p>Aucune question. Ajoute au moins une question avant de publier.</p>{% endif %}
+  <h3 class="h5">Ajouter une question</h3>
+  <form method="post" action="{% url 'parcours:ajouter_question_qcm' version.pk etape.pk objectif.pk %}" novalidate>{% csrf_token %}
+    {% for field in question_form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    <button class="btn btn-outline-primary" type="submit">Ajouter la question</button>
+  </form>
+</div></section>
+{% endblock %}
