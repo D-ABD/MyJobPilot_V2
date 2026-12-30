@@ -1,7 +1,7 @@
 # Suivi des améliorations MyJobPilot
 
 **Référence :** branche `main` après livraison du parcours stagiaire et des sous-étapes (commit `02a355b`, 30/12/2026).  
-**But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les lots ne sont pas démarrés ; leur présence ici ne vaut pas décision de développement.
+**But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
 
@@ -24,17 +24,17 @@
 | A14 | P2 | Aide et accompagnement intégrés | À cadrer |
 | A15 | P3 | Espace entreprise | À cadrer |
 
-Ordre proposé : A0 est un contrôle ciblé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque lot.
+Ordre proposé : A0 est validé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque nouveau lot.
 
 ## A0 — Vérifier le cache multi-processus
 
 **Pourquoi :** le code accepte `CACHE_URL` pour Redis. Sans cette variable, Django utilise `LocMemCache`, dont les valeurs ne sont pas partagées entre les trois workers Gunicorn rapportés.
 
-**Travail à faire :**
-- Vérifier sur le VPS si `CACHE_URL` est configurée et si Redis est réellement utilisé.
-- Ne pas afficher ni copier la valeur de cette variable : elle peut contenir un secret.
-- Identifier les fonctionnalités qui utilisent le cache et le comportement attendu entre workers.
-- Si le cache local est suffisant, documenter la décision. Sinon, proposer une activation Redis avec supervision, tests et retour arrière.
+**Vérifications réalisées :**
+- Le backend Redis configuré pointait vers `localhost:6379`, sans service Redis actif ; la connexion était refusée.
+- La valeur de `CACHE_URL` n’a pas été affichée ni copiée.
+- `CACHE_URL` a été retirée de la configuration de production puis le service a été redémarré.
+- Django confirme maintenant `LocMemCache`; les recherches LBA et entreprises ont été vérifiées fonctionnelles.
 
 **Critères de fin :**
 - Le backend effectif est établi sans divulguer le DSN.
@@ -397,5 +397,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
-- 28/12/2026 — A0 : `CACHE_URL` retirée, service redémarré actif et `LocMemCache` confirmé ; recherche La Bonne Alternance à valider.
+- 28/12/2026 — A0 : `CACHE_URL` retirée, service redémarré actif et `LocMemCache` confirmé ; les recherches La Bonne Alternance et entreprises fonctionnent.
 - 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
