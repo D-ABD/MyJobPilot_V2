@@ -359,17 +359,28 @@ def etape_stagiaire(request, etape_pk):
     if request.method == "POST":
         form = ProgressionEtapeForm(request.POST, instance=reponse)
         if form.is_valid():
-            form.save()
+            reponse = form.save(commit=False)
+            reponse.reponses = {
+                str(index): request.POST.get(f"reponse_{index}", "").strip()
+                for index, _ in enumerate(etape.questions)
+            }
+            reponse.save()
             messages.success(request, "Ton point d’avancement a été enregistré.")
             return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
     else:
         form = ProgressionEtapeForm(instance=reponse)
 
+    questions_reponses = [
+        {"question": question, "reponse": reponse.reponses.get(str(index), "")}
+        for index, question in enumerate(etape.questions)
+    ]
     return render(request, "parcours/etape_stagiaire.html", {
         "progression": progression,
         "etape": etape,
         "reponse": reponse,
         "sous_etapes": sous_etapes,
+        "questions_reponses": questions_reponses,
+        "sous_etape_etats": ProgressionSousEtape.Etat.choices,
         "form": form,
     })
 
