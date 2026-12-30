@@ -71,7 +71,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 **Décisions prises le 28/12/2026 :**
 - L’identité du CFA doit aussi apparaître sur les documents exportés.
 - Seul un administrateur du centre concerné peut modifier l’identité de ce centre.
-- Le code actuel ne définit pas de rôle « administrateur de centre » dédié ; ce rôle et son périmètre devront être spécifiés. Un administrateur ne doit pas pouvoir modifier l’identité d’un autre centre.
+- Le code actuel ne définit pas de rôle « administrateur de centre » dédié. Pour A1 et A2, prévoir une autorisation explicite rattachée à un ou plusieurs centres, distincte du rôle global `admin` existant ; ce dernier conserve son périmètre actuel. Un administrateur de centre ne peut modifier que les paramètres des centres qui lui sont affectés.
 
 **Critères de fin :**
 - Un administrateur du centre peut créer et modifier les paramètres de son centre.
@@ -97,7 +97,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Permettre l’export du bilan individuel de parcours du stagiaire, avec étapes réalisées, prochaines actions et besoins d’aide, selon les permissions du demandeur. Les bilans et indicateurs agrégés du CFA restent traités dans A11.
 - Permettre au stagiaire de télécharger son livret de parcours personnalisé en Word (DOCX) ou PDF, afin de le conserver ou de l’emporter. Le document reprend ses éléments de parcours et ses bilans, dans le respect des permissions et de la confidentialité.
 - Permettre au référent de comprendre la progression et de proposer un accompagnement dans son périmètre.
-- Permettre à l’administrateur du centre d’adapter les questions, exercices, exemples et checklists de chaque étape, notamment pour le pitch et l’entretien, sans modifier le contenu des autres centres.
+- Permettre à un utilisateur explicitement autorisé comme administrateur d’un centre d’adapter les questions, exercices, exemples et checklists de chaque étape, notamment pour le pitch et l’entretien, uniquement pour les centres qui lui sont affectés. Cette autorisation est distincte du rôle global `admin` existant ; aucun accès à un autre centre n’est accordé par défaut.
 - Définir comment publier une nouvelle version d’un exercice sans écraser les réponses ou bilans déjà enregistrés.
 - Prévoir l’adaptation des contenus au métier visé et aux supports choisis par le CFA.
 - Garder le parcours utilisable sur mobile et avec des états vides, sans transformer les bilans en notation automatique du stagiaire.
@@ -109,6 +109,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les règles de progression, les états vides et les droits sont testés.
 - Les étapes sont utilisables au rythme du stagiaire et configurables pour éviter de figer le parcours d’un CFA dans le code.
 - Les contenus du parcours peuvent être adaptés par centre, et les modifications ne détruisent pas les réponses déjà saisies.
+- Un administrateur de centre ne peut consulter, modifier ni publier les contenus que pour les centres qui lui sont affectés ; ces contrôles sont faits côté serveur.
+- L’administration globale existante conserve son rôle et ses accès ; les tests couvrent deux centres, l’administrateur global, les administrateurs de centre, les superviseurs et les élèves.
 - Le stagiaire peut télécharger le livret personnalisé en DOCX ou PDF et le document n’inclut que les informations auxquelles il a droit.
 
 **État :** proposition prioritaire à cadrer avec des stagiaires et un CFA pilote.
@@ -373,6 +375,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 28/12/2026 — A2 : proposition d’un parcours guidé inspiré du livret AFPA fourni (CV, pitch, entretien, candidatures/suivi), adaptable au rythme et aux pratiques de chaque CFA ; les fonctions existantes doivent être réutilisées.
 - 28/12/2026 — A2 : les questions, exercices, exemples et checklists doivent être adaptables par l’administrateur de chaque centre ; préserver les réponses déjà enregistrées lors des évolutions de contenu.
 - 28/12/2026 — A2 : le stagiaire doit pouvoir exporter son livret personnalisé en DOCX ou PDF pour le conserver ou l’emporter.
+- 30/12/2026 — A1/A2 : décision de séparer l’autorisation d’administrer un centre du rôle global `admin`. Les contenus et paramètres CFA seront limités côté serveur aux centres affectés au compte ; l’administration globale existante reste inchangée.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
