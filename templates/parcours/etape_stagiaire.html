@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ etape.titre }} — Mon parcours{% endblock %}
+{% block content %}
+<p><a href="{% url 'parcours:mon_parcours' %}">← Mon parcours</a></p>
+<h1>{{ etape.ordre }}. {{ etape.titre }}</h1>
+<p class="lead">{{ etape.objectif }}</p>
+
+{% if etape.actions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Actions à essayer</h2><ul>{% for item in etape.actions %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
+{% if etape.questions %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Questions et exercices</h2>{% for question in etape.questions %}<div class="mb-3"><label class="form-label" for="reponse-{{ forloop.counter }}">{{ question }}</label><textarea class="form-control" id="reponse-{{ forloop.counter }}" name="reponse_{{ forloop.counter0 }}" form="etape-form" rows="3">{{ reponse.reponses|get_item:forloop.counter0 }}</textarea></div>{% endfor %}</div></section>{% endif %}
+{% if etape.exemples %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Exemples</h2><ul>{% for item in etape.exemples %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
+{% if etape.checklist %}<section class="card mb-3"><div class="card-body"><h2 class="h4">À vérifier</h2><ul>{% for item in etape.checklist %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
+{% if etape.ressources %}<section class="card mb-3"><div class="card-body"><h2 class="h4">Ressources</h2><ul>{% for item in etape.ressources %}<li>{{ item }}</li>{% endfor %}</ul></div></section>{% endif %}
+
+{% if sous_etapes %}
+<section class="mb-4"><h2 class="h3">Sous-étapes</h2>
+  {% for item, avancement in sous_etapes %}
+  <article class="card mb-3"><div class="card-body">
+    <h3 class="h5">{{ item.ordre }}. {{ item.titre }}</h3>
+    {% if item.consigne %}<p>{{ item.consigne|linebreaksbr }}</p>{% endif %}
+    <form method="post" action="{% url 'parcours:sous_etape_stagiaire' etape.pk item.pk %}" class="vstack gap-2">
+      {% csrf_token %}
+      <div><label class="form-label" for="etat-sous-{{ item.pk }}">Mon avancement</label><select class="form-select" id="etat-sous-{{ item.pk }}" name="etat">{% for value,label in avancement.Etat.choices %}<option value="{{ value }}" {% if avancement.etat == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label class="form-label" for="action-sous-{{ item.pk }}">Ce que je fais / ai fait</label><textarea class="form-control" id="action-sous-{{ item.pk }}" name="action_en_cours" rows="2">{{ avancement.action_en_cours }}</textarea></div>
+      <div><label class="form-label" for="aide-sous-{{ item.pk }}">Aide souhaitée</label><textarea class="form-control" id="aide-sous-{{ item.pk }}" name="aide_souhaitee" rows="2">{{ avancement.aide_souhaitee }}</textarea></div>
+      <div><label class="form-label" for="suite-sous-{{ item.pk }}">Ma prochaine action</label><textarea class="form-control" id="suite-sous-{{ item.pk }}" name="prochaine_action" rows="2">{{ avancement.prochaine_action }}</textarea></div>
+      <button class="btn btn-outline-primary align-self-start" type="submit">Enregistrer cette sous-étape</button>
+    </form>
+  </div></article>
+  {% endfor %}
+</section>
+{% endif %}
+
+<form method="post" id="etape-form" class="card"><div class="card-body vstack gap-3">
+  {% csrf_token %}<h2 class="h3">Mon bilan d’étape</h2>
+  <div><label class="form-label" for="{{ form.etat.id_for_label }}">Avancement</label>{{ form.etat }}</div>
+  <div><label class="form-label" for="{{ form.auto_evaluation.id_for_label }}">Mon bilan</label>{{ form.auto_evaluation }}</div>
+  <div class="form-check">{{ form.demande_aide }}<label class="form-check-label" for="{{ form.demande_aide.id_for_label }}">Je souhaite demander de l’aide</label></div>
+  <div><label class="form-label" for="{{ form.detail_aide.id_for_label }}">De quelle aide ai-je besoin ?</label>{{ form.detail_aide }}</div>
+  <div><label class="form-label" for="{{ form.prochaine_action.id_for_label }}">Ma prochaine action</label>{{ form.prochaine_action }}</div>
+  <button class="btn btn-primary align-self-start" type="submit">Enregistrer mon étape</button>
+</div></form>
+{% endblock %}
