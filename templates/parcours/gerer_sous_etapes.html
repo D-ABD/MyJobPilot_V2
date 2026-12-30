@@ -11,16 +11,16 @@
   <div class="card-body">
     <h2 class="h5">Sous-étape {{ item.ordre }}</h2>
     {% if modifiable %}
-    <form method="post" action="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}" class="vstack gap-2">
+    <form method="post" action="{% url 'parcours:gerer_sous_etapes_action' version.pk etape.pk %}" class="vstack gap-2">
       {% csrf_token %}<input type="hidden" name="operation" value="modifier"><input type="hidden" name="sous_etape" value="{{ item.pk }}">
       <div><label class="form-label" for="titre-{{ item.pk }}">Titre</label><input class="form-control" id="titre-{{ item.pk }}" name="titre" maxlength="160" value="{{ item.titre }}" required></div>
       <div><label class="form-label" for="consigne-{{ item.pk }}">Consigne</label><textarea class="form-control" id="consigne-{{ item.pk }}" name="consigne" rows="3">{{ item.consigne }}</textarea></div>
       <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
     </form>
-    <form method="post" action="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}">{% csrf_token %}<input type="hidden" name="operation" value="monter"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-secondary btn-sm" type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Monter {{ item.titre }}">↑ Monter</button></form>
-    <form method="post" action="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}">{% csrf_token %}<input type="hidden" name="operation" value="descendre"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-secondary btn-sm" type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Descendre {{ item.titre }}">↓ Descendre</button></form>
-    <form method="post" action="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}" onsubmit="return confirm('Supprimer cette sous-étape du brouillon ?');">{% csrf_token %}<input type="hidden" name="operation" value="supprimer"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button></form>
+    <form method="post" action="{% url 'parcours:gerer_sous_etapes_action' version.pk etape.pk %}">{% csrf_token %}<input type="hidden" name="operation" value="monter"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-secondary btn-sm" type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Monter {{ item.titre }}">↑ Monter</button></form>
+    <form method="post" action="{% url 'parcours:gerer_sous_etapes_action' version.pk etape.pk %}">{% csrf_token %}<input type="hidden" name="operation" value="descendre"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-secondary btn-sm" type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Descendre {{ item.titre }}">↓ Descendre</button></form>
+    <form method="post" action="{% url 'parcours:gerer_sous_etapes_action' version.pk etape.pk %}" onsubmit="return confirm('Supprimer cette sous-étape du brouillon ?');">{% csrf_token %}<input type="hidden" name="operation" value="supprimer"><input type="hidden" name="sous_etape" value="{{ item.pk }}"><button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button></form>
       </div>
     {% else %}
     <h3 class="h6">{{ item.titre }}</h3><p class="mb-0">{{ item.consigne|linebreaksbr }}</p>
@@ -34,7 +34,7 @@
 {% if modifiable %}
 <section class="card mt-4"><div class="card-body">
   <h2 class="h4">Ajouter une sous-étape</h2>
-  <form method="post" action="{% url 'parcours:gerer_sous_etapes' version.pk etape.pk %}" class="vstack gap-3">
+  <form method="post" action="{% url 'parcours:gerer_sous_etapes_action' version.pk etape.pk %}" class="vstack gap-3">
     {% csrf_token %}<input type="hidden" name="operation" value="ajouter">
     <div><label class="form-label" for="nouveau-titre">Titre</label><input class="form-control" id="nouveau-titre" name="titre" maxlength="160" required></div>
     <div><label class="form-label" for="nouvelle-consigne">Consigne</label><textarea class="form-control" id="nouvelle-consigne" name="consigne" rows="3"></textarea></div>
