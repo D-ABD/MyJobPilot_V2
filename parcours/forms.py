@@ -1,6 +1,11 @@
 from django import forms
 
-from .models import EtapeParcours
+from .models import (
+    EtapeParcours,
+    ProgressionSousEtape,
+    ReponseEtapeParcours,
+    SousEtapeParcours,
+)
 
 
 class EtapeParcoursForm(forms.ModelForm):
@@ -71,3 +76,38 @@ class EtapePersonnaliseeForm(forms.Form):
         label="Objectif",
         widget=forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
     )
+
+
+class SousEtapeContenuForm(forms.ModelForm):
+    class Meta:
+        model = SousEtapeParcours
+        fields = ["titre", "consigne"]
+        widgets = {
+            "titre": forms.TextInput(attrs={"class": "form-control"}),
+            "consigne": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+        }
+
+
+class ProgressionEtapeForm(forms.ModelForm):
+    class Meta:
+        model = ReponseEtapeParcours
+        fields = ["etat", "auto_evaluation", "demande_aide", "detail_aide", "prochaine_action"]
+        widgets = {
+            "etat": forms.Select(attrs={"class": "form-select"}),
+            "auto_evaluation": forms.Select(attrs={"class": "form-select"}),
+            "demande_aide": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "detail_aide": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+            "prochaine_action": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+        }
+
+
+class ProgressionSousEtapeForm(forms.ModelForm):
+    class Meta:
+        model = ProgressionSousEtape
+        fields = ["etat", "action_en_cours", "aide_souhaitee", "prochaine_action"]
+        widgets = {
+            "etat": forms.Select(attrs={"class": "form-select"}),
+            "action_en_cours": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "aide_souhaitee": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "prochaine_action": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+        }

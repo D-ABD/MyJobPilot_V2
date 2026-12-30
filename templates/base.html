@@ -64,6 +64,8 @@
             {% endif %}
             {% if parcours_peut_administrer %}
               <a class="nav-link-custom" href="{% url 'parcours:administration_index' %}"><i class="bi bi-journal-check" aria-hidden="true"></i>Adapter le parcours</a>
+            {% elif user.role == "eleve" and user.is_valide %}
+              <a class="nav-link-custom" href="{% url 'parcours:mon_parcours' %}"><i class="bi bi-signpost-2" aria-hidden="true"></i>Mon parcours</a>
             {% endif %}
           </section>
 
