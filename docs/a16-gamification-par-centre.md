@@ -54,8 +54,9 @@ Aujourd’hui, une nouvelle prospection ou relance continue d’alimenter les co
 5. Ajouter des tests d’isolation : deux centres, toutes les surfaces élève/staff/admin, historique intact, absence d’attribution/notification pendant la pause et rattrapage après réactivation.
 6. Ne pas déployer sur le VPS avant revue et validation du travail complet.
 
-## Décisions laissées ouvertes
+## Décisions prises le 31/12/2026
 
-- Confirmer que le réglage masque les XP/badges mais laisse les démarches continuer à alimenter les compteurs, comme aujourd’hui.
-- Confirmer l’envoi des notifications lorsque des badges sont rattrapés à la réactivation.
-- Décider si les futurs réglages CFA apparaîtront dans une page générale unique ; le premier interrupteur du parcours est actuellement dans l’administration du centre.
+- Le réglage masque la gamification pendant la pause, mais les prospections et relances continuent. Les XP restent calculés depuis ces activités, conformément au fonctionnement actuel.
+- Les badges dont le seuil est atteint pendant la pause sont conservés comme acquis et rattrapés à la réactivation.
+- Le comportement actuel de notification est conservé : l’attribution d’un badge rattrapé déclenche sa notification quand elle est effectuée après réactivation.
+- Les futurs réglages seront organisés dans une administration qui reste accessible au rôle global `admin` pour tous les centres et aux administrateurs CFA pour leurs seuls centres affectés.
