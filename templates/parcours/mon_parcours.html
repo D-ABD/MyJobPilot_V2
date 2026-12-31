@@ -78,12 +78,12 @@
     <section class="card card-body mb-4" aria-labelledby="ajouter-parcours-title">
       <h2 class="h5" id="ajouter-parcours-title">Ajouter un parcours en parallèle</h2>
       <p>Tu peux commencer un autre parcours publié sans arrêter celui-ci. Si tu veux remplacer ton parcours actuel, utilise la demande au référent plus bas.</p>
-      <form method="post" action="{% url 'parcours:commencer_parcours' versions_disponibles.0.pk %}" id="ajout-parcours-form">
+      <form method="post" action="{% url 'parcours:commencer_parcours_selection' %}">
         {% csrf_token %}
         <label class="form-label" for="parcours-a-ajouter">Parcours publié</label>
-        <select class="form-select mb-3" id="parcours-a-ajouter" required onchange="document.getElementById('ajout-parcours-form').action=this.value">
+        <select class="form-select mb-3" id="parcours-a-ajouter" name="version_pk" required>
           {% for version in versions_disponibles %}
-          <option value="{% url 'parcours:commencer_parcours' version.pk %}">{{ version.parcours.nom }} · v{{ version.numero }}</option>
+          <option value="{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }}</option>
           {% endfor %}
         </select>
         <button class="btn btn-primary" type="submit">Ajouter à mes parcours</button>
