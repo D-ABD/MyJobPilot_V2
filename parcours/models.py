@@ -166,6 +166,11 @@ class VersionParcours(models.Model):
             self.save()
 
     def save(self, *args, **kwargs):
+        if self.centre_id and not self.parcours_id:
+            self.parcours, _ = ParcoursCentre.objects.get_or_create(
+                centre_id=self.centre_id,
+                nom="Parcours vers l’alternance",
+            )
         self.full_clean()
         return super().save(*args, **kwargs)
 
