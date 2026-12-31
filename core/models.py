@@ -198,3 +198,37 @@ class Niveau(models.Model):
 
     def __str__(self):
         return f"{self.nom} ({self.seuil_min} XP)"
+
+
+
+class ConfigurationGamificationCentre(models.Model):
+    """Réglage d’activation de la gamification pour un centre CFA."""
+
+    centre = models.OneToOneField(
+        "comptes.Centre",
+        on_delete=models.CASCADE,
+        related_name="configuration_gamification",
+        verbose_name="centre",
+    )
+    est_active = models.BooleanField(
+        "gamification active",
+        default=True,
+        help_text="La pause masque les indicateurs sans effacer les badges acquis ni les démarches.",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="configurations_gamification_modifiees",
+        null=True,
+        blank=True,
+        verbose_name="modifié par",
+    )
+    date_modification = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "configuration de gamification par centre"
+        verbose_name_plural = "configurations de gamification par centre"
+
+    def __str__(self):
+        etat = "active" if self.est_active else "suspendue"
+        return f"Gamification {etat} — {self.centre.nom}"
