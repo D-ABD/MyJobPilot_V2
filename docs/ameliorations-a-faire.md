@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et QCM présents ; gestion multi-parcours et transitions validées à cadrer puis développer |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Implémentation multi-parcours et transitions en revue dans la PR brouillon #40 ; aucun déploiement VPS |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -163,7 +163,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** le socle de parcours, les supports PDF, la gestion des questions QCM par objectif et le contenu générique des quatre étapes sont présents sur `main`. Le modèle actuel gère une seule version courante par centre et conserve les progressions sur leur version d’origine. Le multi-parcours nommé, la duplication/suppression protégée des brouillons et le changement de version ou de parcours approuvé par le référent sont cadrés dans [Gestion des parcours et transitions](parcours/gestion-parcours-et-transitions.md) et restent à développer. La consultation référent, les exports du livret et du bilan et la validation pédagogique avec un CFA pilote restent également à faire. Aucun déploiement VPS.
+**État :** le socle de parcours, les supports PDF, la gestion des questions QCM par objectif et le contenu générique des quatre étapes sont présents sur `main`. Le multi-parcours nommé, les opérations de duplication/suppression et les transitions approuvées par le référent sont en cours de revue dans la PR brouillon #40. La migration rattache les versions existantes à un parcours par défaut par centre et ne supprime pas automatiquement V1 ; l’administrateur peut supprimer explicitement un parcours sans aucune progression. Le changement de version démarre une progression distincte, sans transfert automatique des acquis, et conserve l’historique antérieur. La CI et la vérification fonctionnelle restent à confirmer. Les exports du livret et du bilan et la validation pédagogique avec un CFA pilote restent à faire. Aucun déploiement VPS.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -489,3 +489,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
 - 28/12/2026 — A0 : `CACHE_URL` retirée, service redémarré actif et `LocMemCache` confirmé ; les recherches La Bonne Alternance et entreprises fonctionnent.
 - 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
+
+- 31/12/2026 — A2 : mise en œuvre du modèle multi-parcours et du changement de version/parcours approuvé par un référent dans la PR brouillon #40. Décision confirmée : les tentatives et compétences de l’ancien parcours restent à l’historique et ne valident pas automatiquement le nouveau. L’administrateur CFA peut supprimer explicitement un parcours sans progression ; la migration ne supprime aucune version.
