@@ -133,10 +133,7 @@
     if (!recherche || !selection || !resultat || !bouton) return;
 
     const options = Array.from(selection.options);
-    const normaliser = (valeur) => valeur
-      .normalize("NFD")
-      .replace(/[\\u0300-\\u036f]/g, "")
-      .toLocaleLowerCase();
+    const normaliser = (valeur) => valeur.trim().toLocaleLowerCase();
 
     recherche.addEventListener("input", () => {
       const terme = normaliser(recherche.value.trim());
