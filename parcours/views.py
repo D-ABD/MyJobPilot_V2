@@ -6,6 +6,7 @@ from uuid import uuid4
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
 from django.utils.text import slugify
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -934,22 +935,30 @@ def _progression_stagiaire(request):
             version__centre_id=request.user.centre_id,
             statut=ProgressionParcours.Statut.EN_COURS,
         )
-        .select_related("version", "version__centre")
+        .select_related("version", "version__centre", "version__parcours")
         .order_by("-date_debut")
         .first()
     )
     if progression is None:
-        version = VersionParcours.objects.filter(
-            centre_id=request.user.centre_id,
-            est_courante=True,
-            statut=VersionParcours.Statut.PUBLIEE,
-        ).first()
-        if version is None:
+        versions = list(
+            VersionParcours.objects.filter(
+                centre_id=request.user.centre_id,
+                est_courante=True,
+                statut=VersionParcours.Statut.PUBLIEE,
+            ).order_by("parcours__nom")
+        )
+        if len(versions) != 1:
             return None
+        version = versions[0]
         progression, _ = ProgressionParcours.objects.get_or_create(
             stagiaire=request.user,
             version=version,
+            defaults={"statut": ProgressionParcours.Statut.EN_COURS},
         )
+        if progression.statut == ProgressionParcours.Statut.ABANDONNEE:
+            progression.statut = ProgressionParcours.Statut.EN_COURS
+            progression.date_fin = None
+            progression.save(update_fields=["statut", "date_fin", "date_modification"])
     etapes = progression.version.etapes.prefetch_related("sous_etapes").all()
     for etape in etapes:
         reponse, _ = ReponseEtapeParcours.objects.get_or_create(
@@ -967,10 +976,24 @@ def _progression_stagiaire(request):
 @login_required
 def mon_parcours(request):
     progression = _progression_stagiaire(request)
+    versions_disponibles = VersionParcours.objects.filter(
+        centre_id=request.user.centre_id,
+        est_courante=True,
+        statut=VersionParcours.Statut.PUBLIEE,
+    ).select_related("parcours").order_by("parcours__nom")
+    demande_en_attente = None
+    if progression:
+        versions_disponibles = versions_disponibles.exclude(pk=progression.version_id)
+        demande_en_attente = DemandeChangementParcours.objects.filter(
+            stagiaire=request.user,
+            statut=DemandeChangementParcours.Statut.EN_ATTENTE,
+        ).select_related("version_cible", "version_cible__parcours").first()
     if progression is None:
         return render(request, "parcours/mon_parcours.html", {
             "progression": None,
             "etapes": [],
+            "versions_disponibles": versions_disponibles,
+            "demande_en_attente": None,
             "parcours_desactive": not _parcours_est_actif(request.user.centre_id),
         })
     etapes = progression.version.etapes.prefetch_related("sous_etapes", "objectifs").all()
@@ -1000,8 +1023,199 @@ def mon_parcours(request):
     return render(request, "parcours/mon_parcours.html", {
         "progression": progression,
         "etapes": donnees_etapes,
+        "versions_disponibles": versions_disponibles,
+        "demande_en_attente": demande_en_attente,
     })
 
+
+@login_required
+@require_POST
+def commencer_parcours(request, version_pk):
+    if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
+        raise Http404
+    if not _parcours_est_actif(request.user.centre_id):
+        raise Http404
+    if ProgressionParcours.objects.filter(
+        stagiaire=request.user,
+        version__centre_id=request.user.centre_id,
+        statut=ProgressionParcours.Statut.EN_COURS,
+    ).exists():
+        messages.error(request, "Pour changer de parcours, demande l’accord de ton référent.")
+        return redirect("parcours:mon_parcours")
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre_id=request.user.centre_id,
+        est_courante=True,
+        statut=VersionParcours.Statut.PUBLIEE,
+    )
+    progression, _ = ProgressionParcours.objects.get_or_create(
+        stagiaire=request.user,
+        version=version,
+        defaults={"statut": ProgressionParcours.Statut.EN_COURS},
+    )
+    if progression.statut == ProgressionParcours.Statut.ABANDONNEE:
+        progression.statut = ProgressionParcours.Statut.EN_COURS
+        progression.date_fin = None
+        progression.save(update_fields=["statut", "date_fin", "date_modification"])
+    messages.success(request, f"Tu as commencé « {version.parcours.nom} », v{version.numero}.")
+    return redirect("parcours:mon_parcours")
+
+
+@login_required
+@require_POST
+def demander_changement_parcours(request):
+    progression = _progression_stagiaire(request)
+    if progression is None:
+        messages.error(request, "Commence d’abord un parcours publié.")
+        return redirect("parcours:mon_parcours")
+    if DemandeChangementParcours.objects.filter(
+        stagiaire=request.user,
+        statut=DemandeChangementParcours.Statut.EN_ATTENTE,
+    ).exists():
+        messages.info(request, "Une demande de changement est déjà en attente de décision.")
+        return redirect("parcours:mon_parcours")
+    version = get_object_or_404(
+        VersionParcours,
+        pk=request.POST.get("version_cible"),
+        centre_id=request.user.centre_id,
+        est_courante=True,
+        statut=VersionParcours.Statut.PUBLIEE,
+    )
+    motif = (request.POST.get("motif") or "").strip()
+    try:
+        demande = DemandeChangementParcours(
+            stagiaire=request.user,
+            progression_source=progression,
+            version_cible=version,
+            motif=motif,
+        )
+        demande.full_clean()
+        demande.save()
+    except (ValidationError, IntegrityError) as exc:
+        erreurs = " ".join(exc.messages) if isinstance(exc, ValidationError) else "Une autre demande vient d’être créée."
+        messages.error(request, "Demande non enregistrée : " + erreurs)
+    else:
+        messages.success(
+            request,
+            f"Ta demande pour « {version.parcours.nom} », v{version.numero}, a été envoyée à ton référent. "
+            "Ton parcours actuel reste accessible jusqu’à sa décision.",
+        )
+    return redirect("parcours:mon_parcours")
+
+
+def _version_est_dans_perimetre_referent(user, centre_id):
+    if user.is_superuser or user.role == Utilisateur.Role.ADMIN:
+        return True
+    return (
+        user.role == Utilisateur.Role.SUPERVISEUR
+        and user.is_valide
+        and ScopeSuperviseur.objects.filter(
+            superviseur=user,
+            centre_id=centre_id,
+            is_active=True,
+        ).exists()
+    )
+
+
+@login_required
+def demandes_changement_parcours(request):
+    if request.user.is_superuser or request.user.role == Utilisateur.Role.ADMIN:
+        demandes = DemandeChangementParcours.objects.all()
+    elif request.user.role == Utilisateur.Role.SUPERVISEUR and request.user.is_valide:
+        centres = ScopeSuperviseur.objects.filter(
+            superviseur=request.user,
+            is_active=True,
+        ).values_list("centre_id", flat=True)
+        demandes = DemandeChangementParcours.objects.filter(
+            version_cible__centre_id__in=centres
+        )
+    else:
+        raise Http404
+    demandes = demandes.select_related(
+        "stagiaire", "progression_source__version__parcours",
+        "version_cible__parcours", "decide_par",
+    )
+    return render(request, "parcours/demandes_changement.html", {
+        "demandes": demandes,
+        "en_attente": DemandeChangementParcours.Statut.EN_ATTENTE,
+    })
+
+
+@login_required
+@require_POST
+def traiter_demande_changement(request, demande_pk):
+    demande = get_object_or_404(
+        DemandeChangementParcours.objects.select_related(
+            "stagiaire", "progression_source", "version_cible", "version_cible__parcours"
+        ),
+        pk=demande_pk,
+    )
+    if not _version_est_dans_perimetre_referent(request.user, demande.version_cible.centre_id):
+        raise Http404
+    action = request.POST.get("action")
+    if action not in {"accepter", "refuser"}:
+        messages.error(request, "Décision inconnue.")
+        return redirect("parcours:demandes_changement_parcours")
+
+    try:
+        with transaction.atomic():
+            demande = DemandeChangementParcours.objects.select_for_update().select_related(
+                "progression_source", "version_cible", "version_cible__parcours"
+            ).get(pk=demande.pk)
+            if demande.statut != DemandeChangementParcours.Statut.EN_ATTENTE:
+                messages.info(request, "Cette demande a déjà été traitée.")
+                return redirect("parcours:demandes_changement_parcours")
+            if action == "accepter":
+                source = ProgressionParcours.objects.select_for_update().get(
+                    pk=demande.progression_source_id
+                )
+                cible = demande.version_cible
+                if source.statut != ProgressionParcours.Statut.EN_COURS:
+                    messages.error(request, "La progression de départ a changé ; la demande doit être réexaminée.")
+                    return redirect("parcours:demandes_changement_parcours")
+                if cible.statut != VersionParcours.Statut.PUBLIEE or not cible.est_courante:
+                    messages.error(request, "La version demandée n’est plus courante ; la demande reste en attente.")
+                    return redirect("parcours:demandes_changement_parcours")
+                cible_existante = ProgressionParcours.objects.filter(
+                    stagiaire=demande.stagiaire,
+                    version=cible,
+                ).first()
+                if cible_existante and cible_existante.statut == ProgressionParcours.Statut.TERMINEE:
+                    messages.error(request, "Le stagiaire a déjà terminé cette version ; choisis une autre version.")
+                    return redirect("parcours:demandes_changement_parcours")
+                source.statut = ProgressionParcours.Statut.ABANDONNEE
+                source.date_fin = timezone.now()
+                source.save(update_fields=["statut", "date_fin", "date_modification"])
+                if cible_existante:
+                    cible_existante.statut = ProgressionParcours.Statut.EN_COURS
+                    cible_existante.date_fin = None
+                    cible_existante.save(update_fields=["statut", "date_fin", "date_modification"])
+                else:
+                    ProgressionParcours.objects.create(
+                        stagiaire=demande.stagiaire,
+                        version=cible,
+                    )
+                demande.statut = DemandeChangementParcours.Statut.ACCEPTEE
+            else:
+                demande.statut = DemandeChangementParcours.Statut.REFUSEE
+            demande.decide_par = request.user
+            demande.motif_decision = (request.POST.get("motif_decision") or "").strip()
+            demande.date_decision = timezone.now()
+            demande.save(update_fields=[
+                "statut", "decide_par", "motif_decision", "date_decision"
+            ])
+    except IntegrityError:
+        messages.error(request, "La progression a changé pendant le traitement. Recharge et réessaie.")
+        return redirect("parcours:demandes_changement_parcours")
+
+    messages.success(
+        request,
+        "La demande est acceptée ; le nouveau parcours démarre et l’ancien reste dans l’historique."
+        if action == "accepter"
+        else "La demande est refusée ; la progression actuelle est conservée.",
+    )
+    return redirect("parcours:demandes_changement_parcours")
 
 def _recalculer_etat_etape_objectifs(reponse):
     objectifs = list(reponse.etape.objectifs.all())
