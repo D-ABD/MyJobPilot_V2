@@ -12,10 +12,12 @@
   <title>{% block title %}MyJobPilot{% endblock %}</title>
   <script>
     (() => {
-      let theme = "light";
-      try {
-        if (localStorage.getItem("theme") === "dark") theme = "dark";
-      } catch (_) {}
+      const preference = "{{ user.theme_preference|default:'system' }}";
+      const systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      let theme = preference === "system" ? systemTheme : preference;
+      {% if not user.is_authenticated %}
+      try { if (localStorage.getItem("theme") === "dark") theme = "dark"; } catch (_) {}
+      {% endif %}
       document.documentElement.setAttribute("data-bs-theme", theme);
     })();
   </script>
@@ -268,12 +270,28 @@
           });
         }
       };
-      let themeInitial = "light";
+      const preference = "{{ user.theme_preference|default:'system' }}";
+      const systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      let themeInitial = preference === "system" ? systemTheme : preference;
+      {% if not user.is_authenticated %}
       try { if (localStorage.getItem("theme") === "dark") themeInitial = "dark"; } catch (_) {}
+      {% endif %}
       actualiserTheme(themeInitial);
       buttons.forEach((button) => button.addEventListener("click", () => {
         const nouveauTheme = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
-        actualiserTheme(nouveauTheme); try { localStorage.setItem("theme", nouveauTheme); } catch (_) {}
+        actualiserTheme(nouveauTheme);
+        try { localStorage.setItem("theme", nouveauTheme); } catch (_) {}
+        {% if user.is_authenticated %}
+        const csrf = document.cookie.split("; ").find((item) => item.startsWith("csrftoken="))?.split("=")[1];
+        if (csrf) {
+          fetch("{% url 'comptes:changer_theme' %}", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": decodeURIComponent(csrf)},
+            body: new URLSearchParams({theme: nouveauTheme}),
+            credentials: "same-origin"
+          }).catch(() => {});
+        }
+        {% endif %}
       }));
     })();
   </script>
