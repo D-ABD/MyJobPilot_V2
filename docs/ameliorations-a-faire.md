@@ -424,7 +424,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 **Cadrage gamification documenté :** [docs/a16-gamification-par-centre.md](a16-gamification-par-centre.md) cartographie les calculs, lecteurs, attributions, points et notifications.
 - Le réglage envisagé masque et suspend la gamification pour un centre ; il ne désactive ni prospections ni relances.
 - Les XP sont dérivés des démarches et ne sont pas un solde stocké. Le comportement recommandé est de conserver ce calcul et de réafficher à la reprise toute l’activité conservée.
-- Le mécanisme actuel pourrait attribuer à la reprise les badges dont les seuils ont été atteints pendant la pause, avec notifications. La politique de rattrapage doit être validée avant code.
+- Décision du 31/12/2026 : les démarches continuent pendant la pause, les badges atteints sont rattrapés à la réactivation et les notifications actuelles sont conservées.
 - Ne pas réutiliser `Badge.est_actif` ni `Niveau.est_actif`, qui sont globaux.
 - L’admin général gère tous les CFA ; l’admin CFA seulement ses centres affectés actifs.
 - Prochaine action après validation de ces règles : concevoir le réglage de gamification et ajouter des tests d’isolation sur deux centres. Les autres fonctions transversales restent ensuite à cadrer, en lien avec A3.
@@ -465,7 +465,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
 - 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
-- 31/12/2026 — A16 : analyse détaillée des lecteurs/écritures de gamification et du comportement de reprise consignée dans `docs/a16-gamification-par-centre.md`; le choix des notifications de rattrapage reste à valider.
+- 31/12/2026 — A16 : analyse détaillée des lecteurs/écritures de gamification consignée dans `docs/a16-gamification-par-centre.md`. Décision : les démarches continuent pendant la pause ; les badges atteints sont rattrapés à la réactivation avec les notifications habituelles.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
