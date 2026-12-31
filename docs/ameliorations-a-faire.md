@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle livré ; enrichissement et exports à faire |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et pilote CV livrés ; théorie CFA, ressources PDF et exports à compléter |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -111,6 +111,10 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Dans le livret/bilan final, présenter séparément l’autoévaluation et les compétences validées par QCM. Le document peut ainsi reprendre toutes les compétences effectivement validées.
 - Le bouton « J’ai besoin d’aide » reste accessible pendant le parcours ; aucune rédaction obligatoire d’un bilan ou d’une prochaine action n’est imposée pour valider un QCM.
 - Les administrateurs CFA autorisés peuvent adapter les objectifs, sous-étapes, contenus, exemples, visuels et QCM dans leur centre. Les résultats restent attachés à la version suivie par le stagiaire si le CFA publie ensuite une nouvelle version.
+- Le CFA peut joindre à une étape ou à un objectif des supports pédagogiques qu’il a créés ailleurs puis téléversés dans MyJobPilot, notamment des PDF de cours, fiches méthode, exercices ou exemples. Le texte pédagogique essentiel reste aussi lisible dans l’application ; le PDF le complète.
+- Pour chaque PDF, le CFA renseigne au minimum un titre et peut ajouter une courte description et un ordre d’affichage. Le stagiaire peut consulter le document dans l’application ; l’autorisation de téléchargement est réglable par document.
+- Les PDF sont attachés à la version du parcours. Ils sont modifiables uniquement dans un brouillon ; une version publiée conserve ses documents. Le remplacement ou le retrait passe par une nouvelle version.
+- Le téléversement et la consultation sont limités côté serveur aux administrateurs et stagiaires du centre concerné. Les fichiers restent dans un stockage privé, hors dépôt Git et sans URL publique directe. Le type et la taille des fichiers sont contrôlés.
 
 **Inspirations du livret à transformer en contenu et expérience :**
 - Utiliser une trame répétée pour aider le stagiaire à comprendre où il va et quoi faire ensuite : objectif → méthode/bons réflexes → exemple → préparation et entraînement → points à vérifier → autoévaluation → QCM de validation → demande d’aide.
@@ -127,6 +131,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
 - Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
 - Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
+- Concevoir et implémenter la gestion des ressources PDF : ajout, description, ordre, aperçu intégré, téléchargement activable, retrait dans un brouillon et conservation de l’accès pour les parcours déjà publiés.
+- Fixer les formats PDF acceptés, la taille maximale, les règles de stockage, de remplacement et de suppression, ainsi que l’expérience de lecture sur téléphone.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
 - Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
@@ -139,11 +145,13 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les QCM conservent les tentatives, réponses, scores, dates et statuts ; une nouvelle tentative ne détruit pas l’historique.
 - Une tentative de QCM à 70 % ou plus valide l’objectif ; les tentatives ultérieures moins réussies ne révoquent pas la validation. Le livret/bilan n’annonce comme validées que les compétences ayant atteint ce seuil.
 - Les contenus, objectifs et QCM peuvent être adaptés par le CFA sans exposer ou modifier les données d’un autre centre.
+- Un administrateur CFA peut ajouter des PDF à un brouillon de son centre ; seuls les stagiaires autorisés peuvent les consulter, et le téléchargement suit le réglage défini pour chaque document.
+- Les PDF attachés à une version publiée restent disponibles pour les stagiaires de cette version ; leur remplacement ne modifie pas silencieusement les parcours existants.
 - Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). L’implémentation pilote des objectifs, autoévaluations et QCM CV est en cours de revue dans une PR dédiée ; elle ajoute quatre objectifs, des sous-étapes cochables, l’historique des autoévaluations et des tentatives, le seuil de 70 % et la conservation d’une validation acquise. Le contenu reste à valider avec le CFA pilote. Les autres étapes, la consultation référent et les exports du livret et du bilan restent à réaliser.
+**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). Le pilote CV est livré (PR #25 à #27) : quatre objectifs avec théorie, exemples, sous-étapes cochables, autoévaluations historisées et QCM avec tentatives conservées ; le seuil est calculé précisément à 70 %. Le contenu reste à valider avec le CFA pilote. Les objectifs des autres étapes, les ressources PDF, la consultation référent et les exports du livret et du bilan restent à réaliser.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -410,6 +418,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 30/12/2026 — A2.1 : contenu pédagogique de démarrage livré dans la PR #20, copié uniquement dans un brouillon créé sans version publiée. Le contenu est modifiable par l’administrateur du CFA ; les versions existantes et leurs progressions ne sont pas modifiées.
 - 30/12/2026 — A2 : une première amélioration de présentation des pages stagiaire est proposée dans une PR séparée ; elle ne change pas les données ni les règles de progression.
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
+- 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
