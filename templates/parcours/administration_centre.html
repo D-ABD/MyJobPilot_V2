@@ -30,6 +30,18 @@
       <form method="post" action="{% url 'parcours:supprimer_parcours' item.parcours.pk %}" onsubmit="return confirm('Supprimer ce parcours et toutes ses versions inutilisées ? Cette action est définitive.');">
         {% csrf_token %}<button class="btn btn-outline-danger" type="submit">Supprimer le parcours</button>
       </form>
+      {% if item.progressions_count %}
+      <details class="mt-3 border border-danger rounded p-3">
+        <summary class="text-danger fw-semibold">Effacement définitif des données stagiaires ({{ item.progressions_count }} progression{{ item.progressions_count|pluralize }})</summary>
+        <p class="mt-3">Cette action supprimera toutes les versions du parcours, les progressions des stagiaires, leurs validations et tentatives QCM, ainsi que les demandes de changement associées. Elle est irréversible dans l’application et sera inscrite au journal d’actions.</p>
+        <form method="post" action="{% url 'parcours:supprimer_parcours_force' item.parcours.pk %}" onsubmit="return confirm('Confirmer l’effacement définitif de ce parcours et de toutes les données stagiaires associées ?');">
+          {% csrf_token %}
+          <label class="form-label" for="force-delete-{{ item.parcours.pk }}">Saisis exactement le nom du parcours : <strong>{{ item.parcours.nom }}</strong></label>
+          <input class="form-control mb-2" id="force-delete-{{ item.parcours.pk }}" name="confirmation" required autocomplete="off">
+          <button class="btn btn-danger" type="submit">Effacer définitivement le parcours et ses données</button>
+        </form>
+      </details>
+      {% endif %}
     </div>
     <form method="post" action="{% url 'parcours:creer_brouillon_parcours' item.parcours.pk %}" class="my-3">{% csrf_token %}
       <button class="btn btn-outline-primary" type="submit">Créer un brouillon {% if item.version_courante %}à partir de la version courante{% else %}avec les étapes de départ{% endif %}</button>
