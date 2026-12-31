@@ -59,3 +59,16 @@ Le code indique les fonctionnalités et leurs dépendances applicatives, mais ne
 ## Conclusion
 
 Le réglage le plus cohérent et le moins risqué à concevoir en premier est **activer/désactiver le parcours pour un centre**, en conservant intégralement les données. Le bouton « gamification » est aussi souhaitable, mais nécessite d’abord une séparation technique par centre ; les fonctions de protection et d’exploitation ne sont pas des options CFA.
+
+
+## Avancement après l’inventaire
+
+- La PR #32 a livré le premier réglage CFA : suspension/réactivation du parcours par centre, contrôle côté serveur et journalisation.
+- La migration `parcours.0007` a été appliquée en local ; l’exploitant a confirmé que `manage.py check` passe. Le test manuel des deux états et de la reprise du travail stagiaire reste à confirmer.
+- Le comportement du VPS n’a pas été modifié.
+- La suite A16 porte sur la gamification : établir tous les endroits qui lisent ou attribuent badges, points et niveaux, puis définir l’état inactif par CFA sans réutiliser les champs d’activation globaux existants et sans modifier les données acquises.
+
+
+## Périmètre d’administration des réglages
+
+Le code d’autorisation partagé confirme que le rôle global `admin` et le superutilisateur peuvent gérer tous les centres. Les administrateurs CFA de rôle superviseur restent limités aux centres qui leur sont affectés avec une autorisation active. Le réglage du parcours livré par la PR #32 appelle déjà ce contrôle serveur. Les prochains réglages A16 doivent conserver cette même règle et rester enregistrés séparément pour chaque centre.
