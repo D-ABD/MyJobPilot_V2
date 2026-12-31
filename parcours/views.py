@@ -1267,11 +1267,12 @@ def mon_parcours(request):
 
 @login_required
 @require_POST
-def commencer_parcours(request, version_pk):
+def commencer_parcours(request, version_pk=None):
     if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
         raise Http404
     if not _parcours_est_actif(request.user.centre_id):
         raise Http404
+    version_pk = version_pk or request.POST.get("version_pk")
     version = get_object_or_404(
         VersionParcours,
         pk=version_pk,
