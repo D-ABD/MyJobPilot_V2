@@ -1,6 +1,6 @@
 # Gestion des parcours et transitions avec validation du référent
 
-**Statut :** cadrage validé le 31/12/2026, avant évolution du modèle.  
+**Statut :** implémentation fusionnée dans la PR #40, CI verte ; migrations appliquées et `manage.py check` validé localement le 31/12/2026. Vérification fonctionnelle manuelle à réaliser ; aucun déploiement VPS.  
 **Périmètre :** gestion CFA des parcours et de leurs versions, ajout de questions QCM, passage d’un stagiaire vers une version ou un autre parcours.
 
 ## Point de départ constaté
