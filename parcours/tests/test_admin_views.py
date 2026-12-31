@@ -1,8 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from comptes.models import AdministrationCentre, Centre, Utilisateur
-from parcours.models import EtapeParcours, VersionParcours
+from comptes.models import AdministrationCentre, Centre, Formation, JournalAction, Utilisateur
+from parcours.models import EtapeParcours, ParcoursCentre, ProgressionParcours, VersionParcours
 
 
 class AdministrationParcoursTests(TestCase):
@@ -133,3 +133,75 @@ class AdministrationParcoursTests(TestCase):
         self.assertTrue(brouillon.etapes.filter(
             est_personnalisee=True, titre="Étape complémentaire"
         ).exists())
+
+
+    def _parcours_publie_avec_progression(self):
+        formation = Formation.objects.create(centre=self.centre_a, nom="Formation pilote")
+        stagiaire = Utilisateur.objects.create_user(
+            username="stagiaire_effacement",
+            password="secret",
+            role=Utilisateur.Role.ELEVE,
+            centre=self.centre_a,
+            formation=formation,
+            is_valide=True,
+        )
+        parcours = ParcoursCentre.objects.create(
+            centre=self.centre_a,
+            nom="Parcours à effacer",
+        )
+        version = VersionParcours.objects.create(
+            centre=self.centre_a,
+            parcours=parcours,
+            numero=1,
+            statut=VersionParcours.Statut.PUBLIEE,
+            est_courante=True,
+            cree_par=self.admin_cfa,
+        )
+        progression = ProgressionParcours.objects.create(
+            stagiaire=stagiaire,
+            version=version,
+        )
+        return parcours, version, progression
+
+    def test_effacement_force_supprime_parcours_et_progression_apres_confirmation(self):
+        parcours, version, progression = self._parcours_publie_avec_progression()
+
+        response = self.client.post(
+            reverse("parcours:supprimer_parcours_force", args=[parcours.pk]),
+            {"confirmation": parcours.nom},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("parcours:administration_centre", args=[self.centre_a.pk]),
+        )
+        self.assertFalse(ParcoursCentre.objects.filter(pk=parcours.pk).exists())
+        self.assertFalse(VersionParcours.objects.filter(pk=version.pk).exists())
+        self.assertFalse(ProgressionParcours.objects.filter(pk=progression.pk).exists())
+        action = JournalAction.objects.get(
+            action=JournalAction.Action.PARCOURS_SUPPRIME_FORCE,
+        )
+        self.assertEqual(action.cible_id, str(parcours.pk))
+        self.assertEqual(action.details["progressions"], 1)
+        self.assertEqual(action.details["stagiaires_concernes"], 1)
+
+    def test_effacement_force_refuse_si_le_nom_n_est_pas_saisi_exactement(self):
+        parcours, version, progression = self._parcours_publie_avec_progression()
+
+        response = self.client.post(
+            reverse("parcours:supprimer_parcours_force", args=[parcours.pk]),
+            {"confirmation": "mauvais nom"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("parcours:administration_centre", args=[self.centre_a.pk]),
+        )
+        self.assertTrue(ParcoursCentre.objects.filter(pk=parcours.pk).exists())
+        self.assertTrue(VersionParcours.objects.filter(pk=version.pk).exists())
+        self.assertTrue(ProgressionParcours.objects.filter(pk=progression.pk).exists())
+        self.assertFalse(
+            JournalAction.objects.filter(
+                action=JournalAction.Action.PARCOURS_SUPPRIME_FORCE,
+            ).exists()
+        )
