@@ -50,14 +50,19 @@
       {% endif %}
       <form method="get" action="{% url 'comptes:parametres' %}" class="row g-2 align-items-end mb-4">
         <div class="col-12 col-md-8">
-          <label class="form-label" for="centre-parametres">Centre</label>
+          <label class="form-label" for="recherche-centre-parametres">Rechercher un centre</label>
+          <input class="form-control mb-2" id="recherche-centre-parametres" type="search"
+            autocomplete="off" placeholder="Saisir le nom du CFA"
+            aria-controls="centre-parametres">
+          <label class="form-label" for="centre-parametres">Centre à configurer</label>
           <select class="form-select" id="centre-parametres" name="centre">
             {% for item in centres %}
               <option value="{{ item.pk }}" {% if centre.pk == item.pk %}selected{% endif %}>{{ item.nom }}</option>
             {% endfor %}
           </select>
+          <div class="form-text" id="centre-parametres-resultat" aria-live="polite">{{ centres|length }} centre(s) accessible(s). Les réglages affichés concernent un seul centre à la fois.</div>
         </div>
-        <div class="col-12 col-md-auto"><button class="btn btn-outline-primary" type="submit">Afficher les réglages</button></div>
+        <div class="col-12 col-md-auto"><button class="btn btn-outline-primary" id="afficher-reglages-centre" type="submit">Afficher les réglages</button></div>
       </form>
       {% if centre %}
       <h3 class="h5 mb-3">{{ centre.nom }}</h3>
@@ -119,4 +124,35 @@
   </section>
   {% endif %}
 </section>
+<script>
+  (() => {
+    const recherche = document.getElementById("recherche-centre-parametres");
+    const selection = document.getElementById("centre-parametres");
+    const resultat = document.getElementById("centre-parametres-resultat");
+    const bouton = document.getElementById("afficher-reglages-centre");
+    if (!recherche || !selection || !resultat || !bouton) return;
+
+    const options = Array.from(selection.options);
+    const normaliser = (valeur) => valeur
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLocaleLowerCase();
+
+    recherche.addEventListener("input", () => {
+      const terme = normaliser(recherche.value.trim());
+      const visibles = options.filter((option) => normaliser(option.textContent).includes(terme));
+      options.forEach((option) => { option.hidden = !visibles.includes(option); });
+
+      if (!visibles.some((option) => option.value === selection.value) && visibles.length) {
+        selection.value = visibles[0].value;
+      }
+      const aucun = visibles.length === 0;
+      selection.disabled = aucun;
+      bouton.disabled = aucun;
+      resultat.textContent = aucun
+        ? "Aucun centre ne correspond à cette recherche."
+        : visibles.length + " centre(s) correspondant(s). Les réglages affichés concernent un seul centre à la fois.";
+    });
+  })();
+</script>
 {% endblock %}
