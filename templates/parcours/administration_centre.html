@@ -36,7 +36,7 @@
       {% if gamification_active %}
         <p class="mb-0">Les niveaux, XP et badges sont visibles par les stagiaires. Les démarches continuent à alimenter leur progression.</p>
       {% else %}
-        <p class="mb-0">Les niveaux, XP et badges sont masqués. Les démarches continuent ; les badges atteints pendant la pause seront attribués à la réactivation.</p>
+        <p class="mb-0">Les niveaux, XP et badges sont masqués. Les démarches continuent ; les badges atteints pendant la pause seront attribués à la prochaine visite après réactivation.</p>
       {% endif %}
     </div>
     <form method="post" action="{% url 'parcours:changer_activation_gamification' centre.pk %}">
@@ -44,7 +44,7 @@
       {% if gamification_active %}
         <input type="hidden" name="action" value="desactiver">
         <button class="btn btn-outline-danger" type="submit"
-          onclick="return confirm('Suspendre la gamification pour les stagiaires de ce CFA ? Les démarches continuent, les badges acquis restent conservés et les badges atteints seront rattrapés à la réactivation.')">
+          onclick="return confirm('Suspendre la gamification pour les stagiaires de ce CFA ? Les démarches continuent, les badges acquis restent conservés et les badges atteints seront rattrapés à la prochaine visite après réactivation.')">
           Suspendre la gamification
         </button>
       {% else %}
