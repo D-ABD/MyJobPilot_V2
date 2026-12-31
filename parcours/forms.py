@@ -1,4 +1,8 @@
 from django import forms
+from django.conf import settings
+from django.core.exceptions import ValidationError
+
+from documents.validation import validate_upload
 
 from .models import (
     EtapeParcours,
@@ -180,6 +184,50 @@ class QuestionQCMForm(forms.ModelForm):
         if correct is not None and correct > len(choices):
             self.add_error("bonne_reponse", "Le numéro doit correspondre à une proposition existante.")
         return cleaned
+
+
+class RessourcePedagogiqueForm(forms.Form):
+    titre = forms.CharField(
+        label="Titre du support",
+        max_length=180,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    description = forms.CharField(
+        label="Description",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+    )
+    ordre = forms.IntegerField(
+        label="Ordre d’affichage",
+        min_value=1,
+        max_value=32767,
+        widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}),
+        help_text="Les PDF sont affichés du plus petit numéro au plus grand.",
+    )
+    fichier = forms.FileField(
+        label="PDF",
+        widget=forms.ClearableFileInput(
+            attrs={"accept": ".pdf,application/pdf", "class": "form-control"}
+        ),
+        help_text="PDF valide, 5 Mo maximum.",
+    )
+    telechargeable = forms.BooleanField(
+        label="Autoriser le stagiaire à télécharger ce PDF",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+    def clean_titre(self):
+        return self.cleaned_data["titre"].strip()
+
+    def clean_fichier(self):
+        fichier = self.cleaned_data["fichier"]
+        if fichier.size > settings.DOCUMENT_MAX_SIZE_BYTES:
+            raise ValidationError("Le PDF dépasse la taille maximale autorisée de 5 Mo.")
+        extension = validate_upload(fichier)
+        if extension != "pdf":
+            raise ValidationError("Seuls les fichiers PDF sont acceptés.")
+        return fichier
 
 
 class AideEtapeForm(forms.ModelForm):

@@ -38,6 +38,15 @@
           <p><strong>Compétence visée :</strong> {{ item.objectif.competence }}</p>
           {% if item.objectif.contenu %}<div class="parcours-panel-intro">{{ item.objectif.contenu|linebreaks }}</div>{% endif %}
           {% if item.objectif.exemple %}<div class="alert alert-info"><strong>Exemple :</strong> {{ item.objectif.exemple|linebreaksbr }}</div>{% endif %}
+          {% if item.supports %}<section class="mb-4" aria-label="Supports pédagogiques de cet objectif">
+            <h4 class="h5">Pour approfondir</h4>
+            {% for support in item.supports %}<article class="card mb-3"><div class="card-body">
+              <h5 class="h6 mb-1">{{ support.titre }}</h5>{% if support.description %}<p>{{ support.description|linebreaksbr }}</p>{% endif %}
+              <iframe class="w-100 border rounded" style="height: min(70vh, 680px);" src="{% url 'parcours:consulter_ressource' support.pk %}" title="Lecture du PDF : {{ support.titre }}" loading="lazy"></iframe>
+              <div class="mt-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:consulter_ressource' support.pk %}" target="_blank" rel="noopener">Ouvrir le PDF</a>
+              {% if support.telechargeable %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'parcours:consulter_ressource' support.pk %}?telecharger=1">Télécharger</a>{% endif %}</div>
+            </div></article>{% endfor %}
+          </section>{% endif %}
 
           {% if item.sous_etapes %}
           <form method="post" action="{% url 'parcours:enregistrer_checklist_objectif' etape.pk item.objectif.pk %}" class="mb-4">
@@ -81,6 +90,11 @@
         <ol class="parcours-action-list">{% for item in etape.actions %}<li>{{ item }}</li>{% endfor %}</ol>
       </section>
       {% endif %}
+
+      {% if supports_etape %}<section class="parcours-panel" aria-labelledby="pdf-stage-title">
+        <div class="parcours-panel-heading"><span class="parcours-panel-icon is-amber"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span><div><span class="parcours-eyebrow">Support du CFA</span><h2 id="pdf-stage-title">PDF utiles pour l’étape</h2></div></div>
+        {% for support in supports_etape %}<article class="mb-3"><h3 class="h5">{{ support.titre }}</h3>{% if support.description %}<p>{{ support.description|linebreaksbr }}</p>{% endif %}<iframe class="w-100 border rounded" style="height: min(70vh, 680px);" src="{% url 'parcours:consulter_ressource' support.pk %}" title="Lecture du PDF : {{ support.titre }}" loading="lazy"></iframe><div class="mt-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:consulter_ressource' support.pk %}" target="_blank" rel="noopener">Ouvrir le PDF</a>{% if support.telechargeable %} <a class="btn btn-outline-secondary btn-sm" href="{% url 'parcours:consulter_ressource' support.pk %}?telecharger=1">Télécharger</a>{% endif %}</div></article>{% endfor %}
+      </section>{% endif %}
 
       {% if etape.questions %}
       <section class="parcours-panel" aria-labelledby="questions-title">

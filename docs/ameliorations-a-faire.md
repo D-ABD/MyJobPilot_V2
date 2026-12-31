@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et pilote CV livrés ; théorie CFA, ressources PDF et exports à compléter |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et pilote CV livrés ; supports PDF en revue, autres étapes et exports à compléter |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -131,8 +131,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
 - Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
 - Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
-- Concevoir et implémenter la gestion des ressources PDF : ajout, description, ordre, aperçu intégré, téléchargement activable, retrait dans un brouillon et conservation de l’accès pour les parcours déjà publiés.
-- Fixer les formats PDF acceptés, la taille maximale, les règles de stockage, de remplacement et de suppression, ainsi que l’expérience de lecture sur téléphone.
+- Faire relire l’implémentation des ressources PDF proposée dans la PR dédiée : ajout sur étape ou objectif, description, ordre, aperçu intégré, téléchargement optionnel et suppression limitée au brouillon.
+- Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
 - Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
@@ -151,7 +151,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). Le pilote CV est livré (PR #25 à #27) : quatre objectifs avec théorie, exemples, sous-étapes cochables, autoévaluations historisées et QCM avec tentatives conservées ; le seuil est calculé précisément à 70 %. Le contenu reste à valider avec le CFA pilote. Les objectifs des autres étapes, les ressources PDF, la consultation référent et les exports du livret et du bilan restent à réaliser.
+**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). Le pilote CV est livré (PR #25 à #27) : quatre objectifs avec théorie, exemples, sous-étapes cochables, autoévaluations historisées et QCM avec tentatives conservées ; le seuil est calculé précisément à 70 %. La gestion des supports PDF (étape ou objectif, stockage privé, consultation intégrée, téléchargement réglable et copie dans les nouveaux brouillons) est proposée dans la PR dédiée et reste à relire/valider. Le contenu CV reste à valider avec le CFA pilote. Les objectifs des autres étapes, la consultation référent et les exports du livret et du bilan restent à réaliser.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
