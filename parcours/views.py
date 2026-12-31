@@ -32,6 +32,7 @@ from .contenu_initial import CONTENU_INITIAL
 from .contenu_cv import OBJECTIFS_CV_INITIAUX
 from .models import (
     EtapeParcours,
+    FichierPedagogique,
     HistoriqueAutoEvaluationObjectif,
     ObjectifParcours,
     ProgressionParcours,
@@ -113,12 +114,9 @@ def _copier_supports_pedagogiques(etape_source, etape_cible):
             objectif=objectif_cible,
             titre=support.titre,
             description=support.description,
-            nom_fichier=support.nom_fichier,
-            contenu=bytes(support.contenu),
-            taille=support.taille,
+            fichier=support.fichier,
             telechargeable=support.telechargeable,
             ordre=support.ordre,
-            ajoute_par=support.ajoute_par,
         )
 
 
@@ -343,18 +341,21 @@ def gerer_ressources(request, version_pk, etape_pk, objectif_pk=None):
     if request.method == "POST" and form.is_valid():
         fichier = form.cleaned_data["fichier"]
         contenu = fichier.read()
-        RessourcePedagogique.objects.create(
-            etape=etape,
-            objectif=objectif,
-            titre=form.cleaned_data["titre"],
-            description=form.cleaned_data["description"],
-            nom_fichier=sanitize_filename(fichier.name)[:200],
-            contenu=contenu,
-            taille=len(contenu),
-            telechargeable=form.cleaned_data["telechargeable"],
-            ordre=form.cleaned_data["ordre"],
-            ajoute_par=request.user,
-        )
+        with transaction.atomic():
+            fichier_pedagogique = FichierPedagogique.objects.create(
+                nom_fichier=sanitize_filename(fichier.name)[:200],
+                contenu=contenu,
+                taille=len(contenu),
+            )
+            RessourcePedagogique.objects.create(
+                etape=etape,
+                objectif=objectif,
+                titre=form.cleaned_data["titre"],
+                description=form.cleaned_data["description"],
+                fichier=fichier_pedagogique,
+                telechargeable=form.cleaned_data["telechargeable"],
+                ordre=form.cleaned_data["ordre"],
+            )
         messages.success(request, "Le PDF a été ajouté au brouillon du parcours.")
         if objectif:
             return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
@@ -408,14 +409,15 @@ def consulter_ressource(request, ressource_pk):
     telecharger = request.GET.get("telecharger") == "1"
     if telecharger and est_stagiaire_autorise and not ressource.telechargeable:
         raise PermissionDenied
-    nom_fichier = ressource.nom_fichier
     response = FileResponse(
-        BytesIO(bytes(ressource.contenu)),
+        BytesIO(bytes(ressource.fichier.contenu)),
         as_attachment=telecharger,
-        filename=nom_fichier,
+        filename=ressource.fichier.nom_fichier,
         content_type="application/pdf",
     )
-    response["Content-Disposition"] = content_disposition_header(telecharger, nom_fichier)
+    response["Content-Disposition"] = content_disposition_header(
+        telecharger, ressource.fichier.nom_fichier
+    )
     response["X-Content-Type-Options"] = "nosniff"
     response["X-Frame-Options"] = "SAMEORIGIN"
     response["Cache-Control"] = "private, no-store"
