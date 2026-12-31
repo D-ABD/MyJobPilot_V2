@@ -1302,9 +1302,14 @@ def commencer_parcours(request, version_pk=None):
 @login_required
 @require_POST
 def demander_changement_parcours(request):
+    if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
+        raise Http404
+    if not _parcours_est_actif(request.user.centre_id):
+        raise Http404
     progression_id = request.POST.get("progression_source", "")
     if progression_id and not progression_id.isdigit():
-        progression_id = ""
+        messages.error(request, "Sélection de parcours invalide.")
+        return redirect("parcours:mon_parcours")
     progression = ProgressionParcours.objects.filter(
         pk=progression_id,
         stagiaire=request.user,
