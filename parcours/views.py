@@ -1046,6 +1046,25 @@ def mon_parcours(request):
         est_courante=True,
         statut=VersionParcours.Statut.PUBLIEE,
     ).select_related("parcours").order_by("parcours__nom")
+    historique = []
+    anciennes = ProgressionParcours.objects.filter(
+        stagiaire=request.user,
+        statut__in=[
+            ProgressionParcours.Statut.ABANDONNEE,
+            ProgressionParcours.Statut.TERMINEE,
+        ],
+    ).select_related("version", "version__parcours").order_by("-date_modification")
+    for ancienne in anciennes:
+        total_objectifs = ObjectifParcours.objects.filter(etape__version=ancienne.version).count()
+        objectifs_valides = TentativeQCM.objects.filter(
+            progression_objectif__reponse_etape__progression=ancienne,
+            est_validee=True,
+        ).values("progression_objectif__objectif_id").distinct().count()
+        historique.append({
+            "progression": ancienne,
+            "total_objectifs": total_objectifs,
+            "objectifs_valides": objectifs_valides,
+        })
     demande_en_attente = None
     if progression:
         versions_disponibles = versions_disponibles.exclude(pk=progression.version_id)
@@ -1059,6 +1078,7 @@ def mon_parcours(request):
             "etapes": [],
             "versions_disponibles": versions_disponibles,
             "demande_en_attente": None,
+            "historique": historique,
             "parcours_desactive": not _parcours_est_actif(request.user.centre_id),
         })
     etapes = progression.version.etapes.prefetch_related("sous_etapes", "objectifs").all()
@@ -1090,6 +1110,7 @@ def mon_parcours(request):
         "etapes": donnees_etapes,
         "versions_disponibles": versions_disponibles,
         "demande_en_attente": demande_en_attente,
+        "historique": historique,
     })
 
 
