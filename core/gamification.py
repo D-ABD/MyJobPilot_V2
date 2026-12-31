@@ -129,18 +129,20 @@ def verifier_et_attribuer_badges(utilisateur):
     Pendant la pause d’un CFA, aucun badge ni notification de badge n’est créé.
     À la réactivation, les compteurs cumulés permettent le rattrapage.
     """
-    if not gamification_est_active(utilisateur):
-        return []
+    """Attribue les badges atteints, y compris ceux rattrapés après une pause.
 
-    """Appels explicites (pas de signaux Django), cohérent avec le lot 21a.
+    Appels explicites (pas de signaux Django), cohérent avec le lot 21a.
     Appelé aussi à l'ouverture du dashboard élève et de la page badges pour
     rattraper les attributions historiques.
 
     Les deux compteurs Prospection utilisent un seul aggregate(). Le compteur
     Relance est intégré comme sous-requête COUNT à la lecture groupée des badges;
     l'existence d'une attribution est vérifiée dans cette même requête. La
-    dernière requête est le bulk_create idempotent.
+    dernière requête est le bulk_create idempotent. Pendant la pause d’un CFA,
+    les activités sont conservées et les badges sont rattrapés à la reprise.
     """
+    if not gamification_est_active(utilisateur):
+        return []
     prospections = Prospection.objects.filter(eleve_id=utilisateur.pk)
     compteurs = prospections.aggregate(
         prospections_contactees=Count(
