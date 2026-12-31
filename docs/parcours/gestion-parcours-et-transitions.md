@@ -43,7 +43,7 @@ Le changement n’est pas automatique afin que le stagiaire et son référent pu
 1. Quand une nouvelle version courante est publiée alors qu’un stagiaire suit une version antérieure, l’application signale qu’une nouvelle version existe et propose une demande de changement.
 2. Le stagiaire peut aussi demander à abandonner son parcours actuel et sélectionner un autre parcours publié de son centre.
 3. Un référent autorisé pour le stagiaire et son centre examine la demande, puis l’accepte ou la refuse. Le stagiaire est informé de la décision.
-4. Après acceptation, l’ancienne progression est conservée dans l’historique et passe à un état explicite « abandonnée/remplacée ». Une progression est ouverte sur la version choisie.
+4. Après acceptation, l’ancienne progression est conservée dans l’historique et passe à un état explicite « abandonnée/remplacée ». Une progression est ouverte sur la version choisie ; les autres parcours actifs de l’élève ne sont pas modifiés.
 5. Le nouveau parcours démarre sans transfert automatique des réponses, tentatives ou compétences validées. Les acquis de l’ancien parcours restent consultables et exportables dans son historique ; le référent peut s’en servir pour l’accompagnement.
 6. La demande, son auteur, le référent décisionnaire, le motif éventuel, les versions concernées et les dates sont conservés pour la traçabilité.
 7. Une seule demande en attente est autorisée par stagiaire. Les actions d’approbation sont accessibles uniquement aux référents disposant du périmètre actif requis.
@@ -55,13 +55,13 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 ## Critères d’acceptation
 
 - Un administrateur CFA peut gérer uniquement les parcours de ses centres autorisés ; l’administrateur général garde son périmètre global.
-- Plusieurs parcours nommés peuvent être publiés pour un même centre, chacun avec ses propres versions.
+- Plusieurs parcours nommés peuvent être publiés pour un même centre, chacun avec ses propres versions. Un stagiaire peut en suivre plusieurs simultanément, chacun avec une progression indépendante.
 - Les QCM restent ajoutables par objectif et modifiables uniquement dans un brouillon.
 - Un parcours vierge et indépendant peut être construit sans dépendre des quatre étapes du parcours vers l’alternance ; son CFA peut en définir la structure et la théorie.
 - La duplication copie le contenu pédagogique, les questions QCM et les références aux supports, sans résultat de stagiaire.
 - La suppression normale d’un parcours est bloquée s’il possède une progression ; l’effacement forcé exige une confirmation explicite, respecte le stockage partagé des PDF et journalise l’opération.
 - Une demande de changement exige une décision d’un référent autorisé ; le refus laisse la progression actuelle inchangée.
-- Après accord, le stagiaire commence la version choisie et son ancienne progression reste accessible à l’historique, sans transfert automatique des validations.
+- Après accord, le stagiaire commence la version choisie et l’ancienne progression source reste accessible à l’historique, sans transfert automatique des validations ; ses autres parcours actifs sont conservés.
 - La publication d’une nouvelle version rend la transition visible pour les stagiaires concernés et leurs référents.
 - Les droits croisés, demandes concurrentes, refus/acceptation, migration des données et conservation des résultats sont couverts par des tests automatisés avant fusion.
 - Aucun déploiement VPS n’est inclus dans ce lot.
@@ -87,3 +87,12 @@ Une version libre doit avoir au moins une étape et un objectif par étape. Comm
 Le sélecteur **Changer de parcours ou de version** reste lié à une progression active : après l’effacement d’une ancienne progression, l’élève commence d’abord une version publiée disponible. Une fois qu’il suit un parcours et qu’une autre version ou un autre parcours du centre est publié, il peut demander le changement ; le référent décide.
 
 **État au 31/12/2026 :** modèle, migration, choix de création, démarrage vierge et tests automatisés sont proposés dans `feat/parcours-vierge-independant`. CI et revue manuelle en attente. Aucun déploiement VPS.
+
+
+## Choix et attribution de plusieurs parcours
+
+- Dans son espace, le stagiaire voit uniquement les versions publiées et courantes de son centre. Il peut commencer un parcours supplémentaire sans interrompre ceux déjà en cours.
+- Le formateur autorisé peut cocher un ou plusieurs parcours publiés sur la fiche du stagiaire et les attribuer en une opération. Les parcours déjà actifs sont indiqués ; les parcours terminés ne sont pas réinitialisés.
+- Un parcours en brouillon reste privé au CFA. Il n’apparaît ni dans le choix du stagiaire ni dans la liste d’attribution avant publication. Le CFA peut conserver plusieurs brouillons et ne publier que les parcours adaptés.
+- « Ajouter un parcours en parallèle » crée une progression indépendante. « Changer de parcours ou de version » reste une demande de remplacement examinée par un référent ; l’accord ne ferme que la progression source sélectionnée et conserve les autres.
+- Aucune limite fixe n’est imposée au nombre de progressions actives. Les résultats d’un parcours ne valident pas les objectifs d’un autre.
