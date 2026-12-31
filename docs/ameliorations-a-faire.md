@@ -430,7 +430,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Règles à définir pour les fonctions retenues :**
 - Donner à l’administrateur autorisé du CFA un écran simple de paramètres avec l’état, l’effet concret et les éventuelles dépendances de chaque fonction.
-- Appliquer les changements uniquement au centre autorisé ; décider séparément si un administrateur plateforme doit pouvoir interdire globalement une fonction.
+- L’administrateur général (rôle `admin` ou superutilisateur) peut gérer les réglages de tous les centres ; un administrateur CFA ne peut gérer que ses centres affectés actifs. Les bascules restent enregistrées centre par centre.
 - Appliquer chaque état côté serveur et dans l’interface : masquer les entrées inutilisables, bloquer les routes/actions hors périmètre, et arrêter les traitements ou écritures associés.
 - Désactiver une fonction sans supprimer ses contenus, historiques, résultats ni paramètres. Sa réactivation doit permettre de retrouver les données conservées.
 - Garder par défaut l’état actuel des centres pour éviter une régression au déploiement ; définir explicitement les valeurs initiales d’un nouveau centre.
@@ -463,6 +463,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
+- 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
 - 31/12/2026 — A16 : prochaine analyse ciblée sur les lectures et écritures de gamification pour définir une désactivation par CFA qui conserve les badges et points acquis.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
