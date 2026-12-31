@@ -236,6 +236,7 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
             objectif="Objectif",
         )
         self.publier()
+        self.client.post(reverse("parcours:commencer_parcours", args=[self.version.pk]))
         response = self.client.get(reverse("parcours:etape_stagiaire", args=[autre_etape.pk]))
         self.assertEqual(response.status_code, 404)
 
