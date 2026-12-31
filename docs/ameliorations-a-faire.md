@@ -424,7 +424,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 **Gamification par centre — implémentation en revue dans la PR #34 :**
 - Les démarches et relances restent actives pendant la pause ; les XP sont dérivés des données métier.
 - Les indicateurs XP, niveaux et badges sont masqués et aucune attribution/notification de badge n’est créée pendant la pause.
-- Les badges déjà obtenus sont conservés. À la réactivation, les seuils atteints pendant la pause sont rattrapés avec les notifications habituelles.
+- Les badges déjà obtenus sont conservés. À la prochaine visite de l’élève après réactivation, les seuils atteints pendant la pause sont rattrapés avec les notifications habituelles.
 - La configuration est enregistrée par centre et journalisée. L’administrateur général gère tous les centres ; l’administrateur CFA reste limité à ses affectations actives.
 - Ne pas réutiliser `Badge.est_actif` ni `Niveau.est_actif`, qui sont globaux.
 - La CI et la validation fonctionnelle locale restent à confirmer.
@@ -465,7 +465,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
 - 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
-- 31/12/2026 — A16 : analyse de la gamification ; décision de préserver démarches et badges acquis pendant la pause, puis de rattraper les seuils atteints à la réactivation. Réglage par centre en revue dans la PR #34.
+- 31/12/2026 — A16 : analyse de la gamification ; décision de préserver démarches et badges acquis pendant la pause, puis de rattraper à la prochaine visite les seuils atteints pendant la pause. Réglage par centre en revue dans la PR #34.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
