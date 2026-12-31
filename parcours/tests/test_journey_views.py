@@ -97,10 +97,21 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
             consigne="Faire un premier jet.",
         )
         self.publier()
+        parcours_brouillon = ParcoursCentre.objects.create(
+            centre=self.centre,
+            nom="Parcours encore en préparation",
+        )
+        VersionParcours.objects.create(
+            centre=self.centre,
+            parcours=parcours_brouillon,
+            numero=1,
+            cree_par=self.admin,
+        )
 
         response = self.client.get(reverse("parcours:mon_parcours"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Parcours vers l’alternance")
+        self.assertNotContains(response, "Parcours encore en préparation")
         self.assertContains(response, "Commencer ce parcours")
         self.assertFalse(ProgressionParcours.objects.filter(stagiaire=self.stagiaire).exists())
 
