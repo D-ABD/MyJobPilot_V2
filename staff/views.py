@@ -339,6 +339,10 @@ def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=
                 stagiaire=eleve,
                 statut=ProgressionParcours.Statut.TERMINEE,
             ).values_list("version_id", flat=True),
+            "parcours_versions_actives": ProgressionParcours.objects.filter(
+                stagiaire=eleve,
+                statut=ProgressionParcours.Statut.EN_COURS,
+            ).values_list("version_id", flat=True),
             **progression["resume_badges"],
             "progression": progression,
             "progression_categories": calculer_progression_categories(eleve),
