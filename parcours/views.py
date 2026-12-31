@@ -1129,41 +1129,26 @@ def gerer_sous_etapes_page(request, version_pk, etape_pk):
     })
 
 
-def _progression_stagiaire(request):
+def _progression_stagiaire(request, etape_pk=None):
     if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
         raise Http404
     if not _parcours_est_actif(request.user.centre_id):
         return None
-    progression = (
-        ProgressionParcours.objects.filter(
-            stagiaire=request.user,
-            version__centre_id=request.user.centre_id,
-            statut=ProgressionParcours.Statut.EN_COURS,
-        )
-        .select_related("version", "version__centre", "version__parcours")
-        .order_by("-date_debut")
-        .first()
-    )
+    progressions = ProgressionParcours.objects.filter(
+        stagiaire=request.user,
+        version__centre_id=request.user.centre_id,
+        statut=ProgressionParcours.Statut.EN_COURS,
+    ).select_related("version", "version__centre", "version__parcours")
+    if etape_pk is not None:
+        progressions = progressions.filter(version__etapes__pk=etape_pk)
+    else:
+        progression_id = request.GET.get("progression")
+        if progression_id and progression_id.isdigit():
+            progressions = progressions.filter(pk=progression_id)
+    progression = progressions.order_by("-date_debut").first()
     if progression is None:
-        versions = list(
-            VersionParcours.objects.filter(
-                centre_id=request.user.centre_id,
-                est_courante=True,
-                statut=VersionParcours.Statut.PUBLIEE,
-            ).order_by("parcours__nom")
-        )
-        if len(versions) != 1:
-            return None
-        version = versions[0]
-        progression, _ = ProgressionParcours.objects.get_or_create(
-            stagiaire=request.user,
-            version=version,
-            defaults={"statut": ProgressionParcours.Statut.EN_COURS},
-        )
-        if progression.statut == ProgressionParcours.Statut.ABANDONNEE:
-            progression.statut = ProgressionParcours.Statut.EN_COURS
-            progression.date_fin = None
-            progression.save(update_fields=["statut", "date_fin", "date_modification"])
+        return None
+
     etapes = progression.version.etapes.prefetch_related("sous_etapes").all()
     for etape in etapes:
         reponse, _ = ReponseEtapeParcours.objects.get_or_create(
