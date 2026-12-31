@@ -7,6 +7,7 @@ app_name = "parcours"
 urlpatterns = [
     path("administration/", views.administration_index, name="administration_index"),
     path("administration/centres/<int:centre_pk>/", views.administration_centre, name="administration_centre"),
+    path("administration/centres/<int:centre_pk>/configuration/", views.changer_activation_parcours, name="changer_activation_parcours"),
     path("administration/centres/<int:centre_pk>/brouillon/", views.creer_brouillon, name="creer_brouillon"),
     path("administration/versions/<int:version_pk>/", views.administration_version, name="administration_version"),
     path("administration/versions/<int:version_pk>/publier/", views.publier_version, name="publier_version"),
