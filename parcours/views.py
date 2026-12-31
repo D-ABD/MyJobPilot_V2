@@ -1,4 +1,5 @@
 """Administration du contenu du parcours, cloisonnée par centre CFA."""
+from decimal import Decimal, ROUND_HALF_UP
 from uuid import uuid4
 
 from django.http import Http404
@@ -761,7 +762,10 @@ def soumettre_qcm_objectif(request, etape_pk, objectif_pk):
         reponses[str(question.pk)] = choix
         if choix == question.bonne_reponse:
             correctes += 1
-    score = round(correctes * 100 / len(questions))
+    nombre_questions = len(questions)
+    score = (Decimal(correctes) * Decimal(100) / Decimal(nombre_questions)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
     reponse, _ = ReponseEtapeParcours.objects.get_or_create(progression=progression, etape=etape)
     progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
         reponse_etape=reponse,
@@ -771,7 +775,9 @@ def soumettre_qcm_objectif(request, etape_pk, objectif_pk):
         progression_objectif=progression_objectif,
         reponses=reponses,
         score=score,
-        est_validee=score >= 70,
+        nombre_bonnes_reponses=correctes,
+        nombre_questions=nombre_questions,
+        est_validee=correctes * 100 >= nombre_questions * 70,
     )
     _recalculer_etat_etape_objectifs(reponse)
     if tentative.est_validee:

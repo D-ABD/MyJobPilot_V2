@@ -1,4 +1,6 @@
 """Contenu versionné et progression du parcours vers l’alternance."""
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
@@ -562,7 +564,9 @@ class TentativeQCM(models.Model):
         verbose_name="progression d’objectif",
     )
     reponses = models.JSONField("réponses sélectionnées", default=dict)
-    score = models.PositiveSmallIntegerField("score en pourcentage")
+    score = models.DecimalField("score en pourcentage", max_digits=5, decimal_places=2)
+    nombre_bonnes_reponses = models.PositiveSmallIntegerField("bonnes réponses")
+    nombre_questions = models.PositiveSmallIntegerField("nombre de questions")
     est_validee = models.BooleanField("objectif validé", default=False)
     date_tentative = models.DateTimeField("date de tentative", auto_now_add=True)
 
@@ -570,13 +574,37 @@ class TentativeQCM(models.Model):
         ordering = ["-date_tentative", "-pk"]
         constraints = [
             models.CheckConstraint(condition=Q(score__lte=100), name="qcm_score_max_100"),
+            models.CheckConstraint(
+                condition=Q(nombre_questions__gt=0),
+                name="qcm_total_questions_positive",
+            ),
+            models.CheckConstraint(
+                condition=Q(nombre_bonnes_reponses__lte=models.F("nombre_questions")),
+                name="qcm_correct_count_lte_total",
+            ),
         ]
         verbose_name = "tentative de QCM"
         verbose_name_plural = "tentatives de QCM"
 
     def clean(self):
         super().clean()
-        if self.est_validee != (self.score >= 70):
+        if (
+            self.score is None
+            or self.nombre_questions is None
+            or self.nombre_bonnes_reponses is None
+        ):
+            return
+        if self.nombre_questions < 1 or self.nombre_bonnes_reponses > self.nombre_questions:
+            raise ValidationError({
+                "nombre_questions": "Le nombre de bonnes réponses doit être compris dans le total."
+            })
+        score_attendu = (
+            Decimal(self.nombre_bonnes_reponses) * Decimal(100) / Decimal(self.nombre_questions)
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if self.score != score_attendu:
+            raise ValidationError({"score": "Le score doit correspondre aux réponses enregistrées."})
+        seuil_atteint = self.nombre_bonnes_reponses * 100 >= self.nombre_questions * 70
+        if self.est_validee != seuil_atteint:
             raise ValidationError({"est_validee": "La validation doit correspondre au seuil de 70 %."})
 
     def save(self, *args, **kwargs):
