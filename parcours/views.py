@@ -285,6 +285,19 @@ def changer_activation_gamification(request, centre_pk):
 
 @login_required
 @require_POST
+def creer_brouillon_centre(request, centre_pk):
+    centre = _centre_autorise(request, centre_pk)
+    parcours = ParcoursCentre.objects.filter(centre=centre).order_by("pk").first()
+    if parcours is None:
+        parcours = ParcoursCentre.objects.create(
+            centre=centre,
+            nom="Parcours vers l’alternance",
+        )
+    return creer_brouillon(request, parcours.pk)
+
+
+@login_required
+@require_POST
 def creer_brouillon(request, parcours_pk):
     parcours = get_object_or_404(
         ParcoursCentre.objects.select_related("centre"),
