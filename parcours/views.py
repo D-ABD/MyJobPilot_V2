@@ -174,6 +174,24 @@ def administration_centre(request, centre_pk):
 
 @login_required
 @require_POST
+def creer_parcours(request, centre_pk):
+    centre = _centre_autorise(request, centre_pk)
+    nom = (request.POST.get("nom") or "").strip()
+    if not nom or len(nom) > 160:
+        messages.error(request, "Saisis un nom de parcours de 1 à 160 caractères.")
+    elif ParcoursCentre.objects.filter(centre=centre, nom__iexact=nom).exists():
+        messages.error(request, "Un parcours de ce nom existe déjà dans ce centre.")
+    else:
+        parcours = ParcoursCentre.objects.create(centre=centre, nom=nom)
+        messages.success(
+            request,
+            f"Le parcours « {parcours.nom} » est créé. Crée un brouillon pour préparer son contenu.",
+        )
+    return redirect("parcours:administration_centre", centre_pk=centre.pk)
+
+
+@login_required
+@require_POST
 def changer_activation_parcours(request, centre_pk):
     centre = _centre_autorise(request, centre_pk)
     action = request.POST.get("action")
@@ -265,19 +283,25 @@ def changer_activation_gamification(request, centre_pk):
 
 @login_required
 @require_POST
-def creer_brouillon(request, centre_pk):
-    centre = _centre_autorise(request, centre_pk)
+def creer_brouillon(request, parcours_pk):
+    parcours = get_object_or_404(
+        ParcoursCentre.objects.select_related("centre"),
+        pk=parcours_pk,
+        centre__in=centres_administrables(request.user),
+    )
+    centre = parcours.centre
     try:
         with transaction.atomic():
-            dernier = VersionParcours.objects.filter(centre=centre).order_by("-numero").first()
+            dernier = VersionParcours.objects.filter(parcours=parcours).order_by("-numero").first()
             numero = (dernier.numero if dernier else 0) + 1
             brouillon = VersionParcours.objects.create(
                 centre=centre,
+                parcours=parcours,
                 numero=numero,
                 cree_par=request.user,
             )
             source = (
-                VersionParcours.objects.filter(centre=centre, est_courante=True)
+                VersionParcours.objects.filter(parcours=parcours, est_courante=True)
                 .prefetch_related(
                     "etapes__sous_etapes",
                     "etapes__objectifs__questions_qcm",
