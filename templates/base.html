@@ -12,10 +12,12 @@
   <title>{% block title %}MyJobPilot{% endblock %}</title>
   <script>
     (() => {
-      let theme = "light";
-      try {
-        if (localStorage.getItem("theme") === "dark") theme = "dark";
-      } catch (_) {}
+      const preference = "{{ user.theme_preference|default:'system' }}";
+      const systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      let theme = preference === "system" ? systemTheme : preference;
+      {% if not user.is_authenticated %}
+      try { if (localStorage.getItem("theme") === "dark") theme = "dark"; } catch (_) {}
+      {% endif %}
       document.documentElement.setAttribute("data-bs-theme", theme);
     })();
   </script>
@@ -79,6 +81,7 @@
             <h2 class="sidebar-section-title" id="nav-compte-label">Compte</h2>
             <a class="nav-link-custom" href="{% url 'comptes:notifications' %}"><i class="bi bi-bell" aria-hidden="true"></i>Notifications<span id="notifications-count-mobile" class="badge rounded-pill text-bg-danger nav-counter{% if not notifications_non_lues %} d-none{% endif %}" aria-live="polite">{{ notifications_non_lues }}</span></a>
             <a class="nav-link-custom" href="{% url 'comptes:mon_compte' %}"><i class="bi bi-person-circle" aria-hidden="true"></i>Mon profil</a>
+            <a class="nav-link-custom" href="{% url 'comptes:parametres' %}"><i class="bi bi-gear" aria-hidden="true"></i>Paramètres</a>
             {% if user.role == "eleve" %}
               <a class="nav-link-custom" href="{% url 'documents:list' %}"><i class="bi bi-folder2" aria-hidden="true"></i>Mes documents</a>
               <a class="nav-link-custom" href="{% url 'rgpd:demandes_rgpd_list' %}"><i class="bi bi-shield-check" aria-hidden="true"></i>Mes demandes RGPD</a>
@@ -267,12 +270,28 @@
           });
         }
       };
-      let themeInitial = "light";
+      const preference = "{{ user.theme_preference|default:'system' }}";
+      const systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      let themeInitial = preference === "system" ? systemTheme : preference;
+      {% if not user.is_authenticated %}
       try { if (localStorage.getItem("theme") === "dark") themeInitial = "dark"; } catch (_) {}
+      {% endif %}
       actualiserTheme(themeInitial);
       buttons.forEach((button) => button.addEventListener("click", () => {
         const nouveauTheme = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
-        actualiserTheme(nouveauTheme); try { localStorage.setItem("theme", nouveauTheme); } catch (_) {}
+        actualiserTheme(nouveauTheme);
+        try { localStorage.setItem("theme", nouveauTheme); } catch (_) {}
+        {% if user.is_authenticated %}
+        const csrf = document.cookie.split("; ").find((item) => item.startsWith("csrftoken="))?.split("=")[1];
+        if (csrf) {
+          fetch("{% url 'comptes:changer_theme' %}", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": decodeURIComponent(csrf)},
+            body: new URLSearchParams({theme: nouveauTheme}),
+            credentials: "same-origin"
+          }).catch(() => {});
+        }
+        {% endif %}
       }));
     })();
   </script>

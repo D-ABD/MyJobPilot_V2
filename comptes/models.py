@@ -105,6 +105,26 @@ class Utilisateur(AbstractUser):
         ADMIN = "admin", "Administrateur"
 
     role = models.CharField("rôle", max_length=20, choices=Role.choices, default=Role.ELEVE)
+    theme_preference = models.CharField(
+        "thème d’affichage",
+        max_length=8,
+        choices=(
+            ("system", "Suivre l’appareil"),
+            ("light", "Clair"),
+            ("dark", "Sombre"),
+        ),
+        default="system",
+    )
+    notifications_prospection = models.BooleanField(
+        "notifications de suivi des démarches",
+        default=True,
+        help_text="Autorise les notifications in-app liées aux prospections et relances.",
+    )
+    notifications_gamification = models.BooleanField(
+        "notifications de gamification",
+        default=True,
+        help_text="Autorise les notifications in-app liées aux badges et à la progression.",
+    )
     codes_rome = models.CharField(
         "codes ROME",
         max_length=255,

@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après fusion du premier réglage CFA du parcours (commit `41eea9b`, 31/12/2026).  
+**Référence :** branche `main` après livraison des réglages parcours et gamification par CFA (commit `a4a11e8`, 31/12/2026) ; page multi-périmètres en cours dans la PR #36.  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -23,7 +23,7 @@
 | A13 | P2 | Automatiser les rappels et tâches répétitives | À cadrer |
 | A14 | P2 | Aide et accompagnement intégrés | À cadrer |
 | A15 | P3 | Espace entreprise | À cadrer |
-| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire et parcours livrés ; gamification en revue dans la PR #34 |
+| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Gamification livrée (PR #35) ; page de paramètres multi-périmètres en cours (PR #36) |
 
 Ordre proposé : A0 est validé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque nouveau lot.
 
@@ -410,24 +410,28 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Objectif :** permettre à chaque CFA d’activer les fonctions utiles à son organisation, sans modifier les réglages ni les données des autres centres.
 
-**Phase 1 — inventaire terminée :**
-- L’inventaire des fonctions, dépendances, rôles et catégories est documenté dans [docs/inventaire-fonctionnalites-cfa.md](inventaire-fonctionnalites-cfa.md). Il repose sur le dépôt et les relevés d’exploitation communiqués ; il ne constitue pas un nouvel audit du VPS.
+**Inventaire : livré.**
+- L’inventaire des fonctions, dépendances, rôles et catégories est documenté dans [l’inventaire des fonctionnalités CFA](inventaire-fonctionnalites-cfa.md).
 - Les permissions, la sécurité, le RGPD, la journalisation et les sauvegardes restent des fonctions obligatoires, non désactivables par un CFA.
 
-**Phase 2 — parcours CFA livré :**
-- Le réglage est propre à chaque centre et actif par défaut pour préserver les centres existants.
-- L’administrateur autorisé peut suspendre ou réactiver le parcours depuis la page de son centre ; le réglage est journalisé.
-- En pause, le lien stagiaire disparaît et les routes/actions du parcours ne permettent plus de consulter ou modifier les données. Le stagiaire reçoit un message clair.
-- Les versions, contenus, supports PDF, réponses, tentatives et validations restent conservés. Le réglage n’agit pas sur les autres centres.
-- PR #32 est fusionnée ; la migration `parcours.0007` et `manage.py check` ont été confirmés en local. Le test manuel d’une suspension, d’une réactivation et de la reprise des résultats reste à confirmer. Pas de déploiement VPS.
+**Réglages parcours et gamification : livrés sur main (PR #32 et #35).**
+- Chaque réglage est stocké par centre, actif par défaut, journalisé et soumis aux permissions serveur.
+- L’admin général peut choisir tous les centres ; l’admin CFA ne voit que ses affectations actives.
+- La pause du parcours conserve contenus, réponses, tentatives et validations.
+- La pause de gamification masque XP/niveaux/badges sans interrompre prospections ou relances. Les badges acquis sont conservés ; les seuils atteints pendant la pause sont attribués à la prochaine visite après réactivation, avec notification habituelle.
 
-**Gamification par centre — implémentation en revue dans la PR #34 :**
-- Les démarches et relances restent actives pendant la pause ; les XP sont dérivés des données métier.
-- Les indicateurs XP, niveaux et badges sont masqués et aucune attribution/notification de badge n’est créée pendant la pause.
-- Les badges déjà obtenus sont conservés. À la prochaine visite de l’élève après réactivation, les seuils atteints pendant la pause sont rattrapés avec les notifications habituelles.
-- La configuration est enregistrée par centre et journalisée. L’administrateur général gère tous les centres ; l’administrateur CFA reste limité à ses affectations actives.
-- Ne pas réutiliser `Badge.est_actif` ni `Niveau.est_actif`, qui sont globaux.
-- La CI et la validation fonctionnelle locale restent à confirmer.
+**Page dédiée aux paramètres — en cours dans la PR #36.**
+- Une page unique rassemble les préférences personnelles et les réglages de centre ; les boutons ne sont plus dispersés dans l’administration du parcours.
+- Tous les comptes, stagiaires, formateurs et administrateurs, peuvent choisir le thème et les notifications in-app de suivi/gamification.
+- Les administrateurs autorisés gèrent les fonctions du centre depuis la page ; l’admin général choisit parmi tous les centres.
+- Les réglages globaux de sécurité, d’accès, de sauvegardes et d’intégrations restent hors des préférences CFA.
+- Les préférences personnelles n’accordent aucun droit supplémentaire et ne modifient pas les réglages d’un centre.
+
+**Pistes suivantes, à cadrer avant développement :**
+- Identité CFA (logo, couleurs, coordonnées), aide/contacts visibles par les stagiaires et identité des documents exportés.
+- Réglages pédagogiques de centre, dont le seuil de réussite QCM (70 % actuellement) et la reprise illimitée ; les critères de validation doivent être versionnés avec le parcours.
+- Préférences propres aux formateurs pour les vues de suivi et les alertes sur leurs groupes, après inventaire des notifications réellement émises.
+- Les contrôles techniques globaux demeurent dans l’administration de plateforme ; ne pas exposer secrets, paramètres serveur ou opérations de sauvegarde sur cette page.
 
 **Règles à définir pour les fonctions retenues :**
 - Donner à l’administrateur autorisé du CFA un écran simple de paramètres avec l’état, l’effet concret et les éventuelles dépendances de chaque fonction.
@@ -446,7 +450,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Une désactivation/réactivation conserve les données et le réglage initial des CFA existants ne change pas.
 - Les droits, les états actif/inactif, les dépendances et les reprises après réactivation sont testés ; CI verte.
 
-**État :** inventaire terminé ; réglage parcours livré ; réglage gamification en revue dans la PR #34. La CI et la validation fonctionnelle locale restent à confirmer. Aucun déploiement VPS n’a été effectué.
+**État :** inventaire, interrupteurs parcours/gamification et règles de reprise livrés ; centralisation multi-périmètres en revue dans la PR #36. CI et validation locale de la page à confirmer. Aucun déploiement VPS.
 
 ## Décisions et historique
 
@@ -463,6 +467,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
+- 31/12/2026 — A16 : création de la page Paramètres centralisant les réglages CFA et les préférences personnelles des stagiaires, formateurs et administrateurs ; thèmes et notifications configurables par compte, fonctions parcours/gamification par centre. Les choix plateforme/sécurité restent séparés. PR #36 en revue.
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
 - 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
 - 31/12/2026 — A16 : analyse de la gamification ; décision de préserver démarches et badges acquis pendant la pause, puis de rattraper à la prochaine visite les seuils atteints pendant la pause. Réglage par centre en revue dans la PR #34.
