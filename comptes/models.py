@@ -238,6 +238,7 @@ class JournalAction(models.Model):
         OBJECTIF_MODIFIE = "objectif_modifie", "Objectif modifié"
         OBJECTIF_SUPPRIME = "objectif_supprime", "Objectif supprimé"
         CONFIGURATION_FONCTION_CFA = "configuration_fonction_cfa", "Configuration de fonctionnalité CFA"
+        PARCOURS_SUPPRIME_FORCE = "parcours_supprime_force", "Suppression forcée d’un parcours"
 
     utilisateur = models.ForeignKey(
         "comptes.Utilisateur",
