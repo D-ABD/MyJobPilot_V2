@@ -146,6 +146,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier manuellement les changements de version/parcours (accord et refus), la conservation de l’historique et l’absence de transfert automatique des acquis ; tester aussi l’effacement forcé sur un parcours de test.
 - Vérifier les ressources PDF déjà intégrées : ajout à une étape ou un objectif, aperçu, téléchargement selon autorisation et suppression dans un brouillon ; confirmer le comportement sur une version publiée.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
+- Permettre de créer un parcours vierge et indépendant, sans précharger les quatre étapes standard CV/pitch/entretien/démarches ; le CFA ajoute ensuite les étapes, objectifs, théorie, exercices, QCM et ressources nécessaires.
+- Rendre tout le contenu pédagogique modifiable dans un brouillon, y compris les explications théoriques et exemples ; les versions publiées restent figées et se modifient par nouvelle version.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
 - Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
@@ -493,4 +495,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 
 - 31/12/2026 — A2 : le multi-parcours et les transitions approuvées par un référent sont fusionnés dans la PR #40 ; les migrations et le contrôle Django locaux passent. Décision confirmée : les tentatives et compétences de l’ancien parcours ne valident pas automatiquement le nouveau. L’effacement forcé exige une confirmation exacte et est journalisé ; les migrations ne suppriment aucune version.
 - 31/12/2026 — A2/A16 : ajout au plan du lien facultatif entre objectifs validés par QCM et badges de la Gamification ; ce lien reste à développer et à cadrer.
+- 31/12/2026 — A2 : demande d’un mode de création de parcours vierge et indépendant, utilisable pour un autre sujet que la recherche d’alternance. Le CFA doit pouvoir construire les étapes et modifier l’ensemble de la théorie en brouillon.
 - 31/12/2026 — A2 : CI verte après correction du test du nom du parcours ; vérification fonctionnelle manuelle, validations avec un CFA pilote, écrans référent et exports restent à faire.
