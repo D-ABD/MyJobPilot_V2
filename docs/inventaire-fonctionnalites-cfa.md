@@ -1,7 +1,7 @@
 # A16 — Inventaire des fonctions configurables par CFA
 
 **État au 31/12/2026**  
-**Base examinée :** dépôt `main`, commit `3a660ea` (PR #29 supports PDF and PR #30 A16).  
+**Base examinée :** dépôt `main` après fusion des réglages de paramètres (PR #36), le 31/12/2026.  
 **Portée :** lecture du code et de la documentation versionnée. Cet inventaire ne vérifie pas la configuration courante du VPS et ne change aucun comportement.
 
 ## Règles de classement
@@ -30,7 +30,7 @@
 | Notifications dans l’application | Notifications par utilisateur, y compris les événements de badge ; compteur affiché dans la navigation. | Cacher toutes les notifications pourrait rendre invisibles des informations importantes. Les notifications de gamification doivent pouvoir s’arrêter avec la gamification ; les avis de sécurité/compte sont séparés. | **Par type d’événement**, pas un seul bouton global de notifications |
 | Espace entreprise | Non implémenté dans les routes actuelles ; A15 est encore à cadrer. | Aucun interrupteur ne doit être conçu avant l’existence et le périmètre de la fonction. | **Hors périmètre actuel** |
 
-| Préférences personnelles | Préférences de thème et notifications in-app par utilisateur, commune aux rôles stagiaire, formateur et administrateur (page de paramètres PR #36 en revue). | Le thème suit le compte ; les notifications déjà reçues restent dans l’historique. Les notifications de compte/sécurité restent obligatoires. Les préférences n’accordent pas de droits. | **Utilisateur — en revue** |
+| Préférences personnelles | Préférences de thème et notifications in-app par utilisateur, commune aux rôles stagiaire, formateur et administrateur (page Paramètres livrée dans la PR #36 et vérifiée en local le 31/12/2026). | Le thème suit le compte ; les notifications déjà reçues restent dans l’historique. Les notifications de compte/sécurité restent obligatoires. Les préférences n’accordent pas de droits. | **Utilisateur — livré** |
 
 ## Fonctions d’administration, plateforme et protections
 
@@ -65,10 +65,9 @@ Le réglage le plus cohérent et le moins risqué à concevoir en premier est **
 
 ## Avancement après l’inventaire
 
-- La PR #32 a livré le premier réglage CFA : suspension/réactivation du parcours par centre, contrôle côté serveur et journalisation.
-- La migration `parcours.0007` a été appliquée en local ; l’exploitant a confirmé que `manage.py check` passe. Le test manuel des deux états et de la reprise du travail stagiaire reste à confirmer.
-- Le comportement du VPS n’a pas été modifié.
-- La suite A16 porte sur la gamification : établir tous les endroits qui lisent ou attribuent badges, points et niveaux, puis définir l’état inactif par CFA sans réutiliser les champs d’activation globaux existants et sans modifier les données acquises.
+- Les PR #32 et #35 ont livré la suspension/réactivation du parcours et de la gamification par centre, avec permissions serveur et conservation des données.
+- La PR #36 a livré la page Paramètres, les préférences personnelles et l’accès aux réglages de chaque centre. L’utilisateur a confirmé le contrôle local après migration ; le VPS n’a pas été modifié.
+- La suite A16 porte sur les options encore à cadrer : identité CFA, réglages propres aux formateurs et éventuels paramètres pédagogiques de centre.
 
 
 ## Périmètre d’administration des réglages
