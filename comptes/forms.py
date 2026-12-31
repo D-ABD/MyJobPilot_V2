@@ -74,3 +74,19 @@ class ConnexionForm(AuthenticationForm):
         strip=False,
         widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "current-password"}),
     )
+
+class PreferencesUtilisateurForm(forms.ModelForm):
+    """Préférences personnelles accessibles à tous les rôles."""
+
+    class Meta:
+        model = Utilisateur
+        fields = (
+            "theme_preference",
+            "notifications_prospection",
+            "notifications_gamification",
+        )
+        widgets = {
+            "theme_preference": forms.Select(attrs={"class": "form-select"}),
+            "notifications_prospection": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "notifications_gamification": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
