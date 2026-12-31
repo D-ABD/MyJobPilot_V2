@@ -105,5 +105,23 @@
     </ol>
   </section>
   {% endif %}
+
+  {% if historique %}
+  <section class="card card-body mt-4" aria-labelledby="historique-parcours-title">
+    <h2 class="h4" id="historique-parcours-title">Historique de mes parcours</h2>
+    <p>Les parcours terminés ou abandonnés restent consultables comme acquis antérieurs. Ils ne valident pas automatiquement les objectifs du parcours actuel.</p>
+    <div class="list-group">
+      {% for item in historique %}
+      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <strong>{{ item.progression.version.parcours.nom }} · v{{ item.progression.version.numero }}</strong>
+          <div class="text-muted">{{ item.progression.get_statut_display }}{% if item.progression.date_fin %} · {{ item.progression.date_fin|date:"d/m/Y" }}{% endif %}</div>
+        </div>
+        <span>{{ item.objectifs_valides }}/{{ item.total_objectifs }} compétence{{ item.total_objectifs|pluralize }} validée{{ item.objectifs_valides|pluralize }} par QCM</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
