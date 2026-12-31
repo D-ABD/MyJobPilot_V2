@@ -331,7 +331,9 @@ def gerer_ressources(request, version_pk, etape_pk, objectif_pk=None):
     objectif = None
     if objectif_pk is not None:
         objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
-    supports = RessourcePedagogique.objects.filter(etape=etape, objectif=objectif)
+    supports = RessourcePedagogique.objects.select_related("fichier").filter(
+        etape=etape, objectif=objectif
+    )
     prochain_ordre = (supports.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
     form = RessourcePedagogiqueForm(
         request.POST or None,
@@ -391,7 +393,7 @@ def supprimer_ressource(request, version_pk, etape_pk, ressource_pk):
 @login_required
 def consulter_ressource(request, ressource_pk):
     ressource = get_object_or_404(
-        RessourcePedagogique.objects.select_related("etape__version"),
+        RessourcePedagogique.objects.select_related("etape__version", "fichier"),
         pk=ressource_pk,
     )
     est_admin_centre = centres_administrables(request.user).filter(
@@ -742,7 +744,7 @@ def etape_stagiaire(request, etape_pk):
 
     objectifs_data = []
     for objectif in etape.objectifs.prefetch_related(
-        "questions_qcm", "supports_pedagogiques"
+        "questions_qcm", "supports_pedagogiques__fichier"
     ).all():
         progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
             reponse_etape=reponse,
@@ -818,7 +820,9 @@ def etape_stagiaire(request, etape_pk):
         "etape": etape,
         "reponse": reponse,
         "sous_etapes": sous_etapes,
-        "supports_etape": etape.supports_pedagogiques.filter(objectif__isnull=True),
+      "supports_etape": etape.supports_pedagogiques.select_related("fichier").filter(
+          objectif__isnull=True
+      ),
         "objectifs_data": objectifs_data,
         "objectifs_total": len(objectifs_data),
         "objectifs_valides": sum(item["est_valide"] for item in objectifs_data),
