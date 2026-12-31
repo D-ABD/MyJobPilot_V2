@@ -1301,9 +1301,15 @@ def commencer_parcours(request, version_pk):
 @login_required
 @require_POST
 def demander_changement_parcours(request):
-    progression = _progression_stagiaire(request)
+    progression_id = request.POST.get("progression_source")
+    progression = ProgressionParcours.objects.filter(
+        pk=progression_id,
+        stagiaire=request.user,
+        version__centre_id=request.user.centre_id,
+        statut=ProgressionParcours.Statut.EN_COURS,
+    ).select_related("version", "version__parcours").first() if progression_id else _progression_stagiaire(request)
     if progression is None:
-        messages.error(request, "Commence d’abord un parcours publié.")
+        messages.error(request, "Sélectionne le parcours que tu souhaites remplacer.")
         return redirect("parcours:mon_parcours")
     if DemandeChangementParcours.objects.filter(
         stagiaire=request.user,
@@ -1542,7 +1548,7 @@ def _recalculer_etat_etape_objectifs(reponse):
 
 @login_required
 def etape_stagiaire(request, etape_pk):
-    progression = _progression_stagiaire(request)
+    progression = _progression_stagiaire(request, etape_pk=etape_pk)
     if progression is None:
         return redirect("parcours:mon_parcours")
     etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
@@ -1649,7 +1655,7 @@ def etape_stagiaire(request, etape_pk):
 @login_required
 @require_POST
 def auto_evaluer_objectif(request, etape_pk, objectif_pk):
-    progression = _progression_stagiaire(request)
+    progression = _progression_stagiaire(request, etape_pk=etape_pk)
     if progression is None:
         return redirect("parcours:mon_parcours")
     etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
@@ -1678,7 +1684,7 @@ def auto_evaluer_objectif(request, etape_pk, objectif_pk):
 @login_required
 @require_POST
 def enregistrer_checklist_objectif(request, etape_pk, objectif_pk):
-    progression = _progression_stagiaire(request)
+    progression = _progression_stagiaire(request, etape_pk=etape_pk)
     if progression is None:
         return redirect("parcours:mon_parcours")
     etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
@@ -1701,7 +1707,7 @@ def enregistrer_checklist_objectif(request, etape_pk, objectif_pk):
 @login_required
 @require_POST
 def soumettre_qcm_objectif(request, etape_pk, objectif_pk):
-    progression = _progression_stagiaire(request)
+    progression = _progression_stagiaire(request, etape_pk=etape_pk)
     if progression is None:
         return redirect("parcours:mon_parcours")
     etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
@@ -1752,7 +1758,7 @@ def soumettre_qcm_objectif(request, etape_pk, objectif_pk):
 @login_required
 @require_POST
 def sous_etape_stagiaire(request, etape_pk, sous_etape_pk):
-    progression = _progression_stagiaire(request)
+    progression = _progression_stagiaire(request, etape_pk=etape_pk)
     if progression is None:
         return redirect("parcours:mon_parcours")
     etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=progression.version)
