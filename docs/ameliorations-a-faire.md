@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après fusion du premier réglage CFA du parcours (commit `41eea9b`, 31/12/2026).  
+**Référence :** branche `main` après livraison des réglages parcours et gamification par CFA (commit `a4a11e8`, 31/12/2026) ; page multi-périmètres en cours dans la PR #36.  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -467,6 +467,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
+- 31/12/2026 — A16 : création de la page Paramètres centralisant les réglages CFA et les préférences personnelles des stagiaires, formateurs et administrateurs ; thèmes et notifications configurables par compte, fonctions parcours/gamification par centre. Les choix plateforme/sécurité restent séparés. PR #36 en revue.
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
 - 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
 - 31/12/2026 — A16 : analyse de la gamification ; décision de préserver démarches et badges acquis pendant la pause, puis de rattraper à la prochaine visite les seuils atteints pendant la pause. Réglage par centre en revue dans la PR #34.
