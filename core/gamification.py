@@ -3,7 +3,7 @@ from django.db.models import Count, Exists, IntegerField, OuterRef, Q, Subquery
 
 from entreprises.models import Prospection, Relance, Statut
 
-from .models import Badge, BadgeObtenu, Niveau
+from .models import Badge, BadgeObtenu, ConfigurationGamificationCentre, Niveau
 
 
 STATUTS_CANDIDATURE = (
@@ -13,6 +13,17 @@ STATUTS_CANDIDATURE = (
     Statut.REFUS,
     Statut.ACCEPTE,
 )
+
+
+def gamification_est_active(utilisateur):
+    """Indique si badges, XP et niveaux sont visibles pour le centre de l’utilisateur."""
+    centre_id = getattr(utilisateur, "centre_id", None)
+    if not centre_id:
+        return True
+    configuration = ConfigurationGamificationCentre.objects.filter(
+        centre_id=centre_id
+    ).only("est_active").first()
+    return configuration is None or configuration.est_active
 
 
 def compter_progression(utilisateur):
@@ -101,6 +112,7 @@ def calculer_progression_utilisateur(utilisateur):
     xp = _xp_depuis_compteurs(compteurs)
     resume = resume_badges(utilisateur)
     return {
+        "gamification_active": gamification_est_active(utilisateur),
         "xp": xp,
         "niveau": calculer_niveau(xp),
         "points": resume["points_total"],
@@ -112,7 +124,7 @@ def calculer_progression_utilisateur(utilisateur):
 
 
 def verifier_et_attribuer_badges(utilisateur):
-    """Attribue de façon idempotente tous les badges actifs dont le seuil est atteint.
+    """Attribue de façon idempotente les badges actifs dont le seuil est atteint.
 
     Appels explicites (pas de signaux Django), cohérent avec le lot 21a.
     Appelé aussi à l'ouverture du dashboard élève et de la page badges pour
@@ -121,8 +133,12 @@ def verifier_et_attribuer_badges(utilisateur):
     Les deux compteurs Prospection utilisent un seul aggregate(). Le compteur
     Relance est intégré comme sous-requête COUNT à la lecture groupée des badges;
     l'existence d'une attribution est vérifiée dans cette même requête. La
-    dernière requête est le bulk_create idempotent.
+    dernière requête est le bulk_create idempotent. Pendant la pause d’un CFA,
+    les activités sont conservées sans attribution de badge. À la réactivation,
+    les compteurs cumulés permettent le rattrapage.
     """
+    if not gamification_est_active(utilisateur):
+        return []
     prospections = Prospection.objects.filter(eleve_id=utilisateur.pk)
     compteurs = prospections.aggregate(
         prospections_contactees=Count(
@@ -274,6 +290,9 @@ def calculer_derniers_badges(utilisateur, limite=5):
 
 def verifier_et_notifier_progression(utilisateur):
     """Notifie une seule fois quand l'élève approche d'un badge actif."""
+    if not gamification_est_active(utilisateur):
+        return []
+
     from comptes.models import Notification, TypeNotification
     from comptes.notifications import creer_notification
 
