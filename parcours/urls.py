@@ -34,6 +34,7 @@ urlpatterns = [
     path("demandes-parcours/", views.demandes_changement_parcours, name="demandes_changement_parcours"),
     path("demandes-parcours/<int:demande_pk>/traiter/", views.traiter_demande_changement, name="traiter_demande_changement"),
     path("mon-parcours/", views.mon_parcours, name="mon_parcours"),
+    path("mon-parcours/commencer/", views.commencer_parcours, name="commencer_parcours_selection"),
     path("mon-parcours/commencer/<int:version_pk>/", views.commencer_parcours, name="commencer_parcours"),
     path("eleves/<int:eleve_pk>/attribuer/", views.attribuer_parcours_eleve, name="attribuer_parcours_eleve"),
     path("mon-parcours/demander-changement/", views.demander_changement_parcours, name="demander_changement_parcours"),
