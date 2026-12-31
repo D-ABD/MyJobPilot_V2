@@ -227,7 +227,7 @@ def changer_activation_gamification(request, centre_pk):
             if est_active:
                 messages.success(
                     request,
-                    "La gamification est réactivée. Les badges correspondant aux démarches déjà réalisées seront rattrapés.",
+                    "La gamification est réactivée. Les badges correspondant aux démarches seront rattrapés lors de la prochaine visite de l’élève.",
                 )
             else:
                 messages.success(
