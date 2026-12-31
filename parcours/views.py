@@ -449,6 +449,70 @@ def dupliquer_version(request, version_pk):
 
 @login_required
 @require_POST
+def dupliquer_parcours(request, version_pk):
+    source = get_object_or_404(
+        VersionParcours.objects.select_related("centre", "parcours").prefetch_related(
+            "etapes__sous_etapes",
+            "etapes__objectifs__questions_qcm",
+            "etapes__supports_pedagogiques__objectif",
+        ),
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+    )
+    nom = (request.POST.get("nom") or "").strip()
+    if not nom or len(nom) > 160:
+        messages.error(request, "Saisis un nom de parcours de 1 à 160 caractères.")
+        return redirect("parcours:administration_centre", centre_pk=source.centre_id)
+    if ParcoursCentre.objects.filter(centre=source.centre, nom__iexact=nom).exists():
+        messages.error(request, "Un parcours de ce nom existe déjà dans ce centre.")
+        return redirect("parcours:administration_centre", centre_pk=source.centre_id)
+
+    try:
+        with transaction.atomic():
+            parcours_copie = ParcoursCentre.objects.create(centre=source.centre, nom=nom)
+            copie = VersionParcours.objects.create(
+                centre=source.centre,
+                parcours=parcours_copie,
+                numero=1,
+                cree_par=request.user,
+            )
+            for origine in source.etapes.all():
+                etape = EtapeParcours.objects.create(
+                    version=copie,
+                    code=origine.code,
+                    est_personnalisee=origine.est_personnalisee,
+                    ordre=origine.ordre,
+                    titre=origine.titre,
+                    objectif=origine.objectif,
+                    actions=origine.actions,
+                    questions=origine.questions,
+                    exemples=origine.exemples,
+                    checklist=origine.checklist,
+                    ressources=origine.ressources,
+                )
+                for item in origine.sous_etapes.all():
+                    SousEtapeParcours.objects.create(
+                        etape=etape,
+                        code=item.code,
+                        ordre=item.ordre,
+                        titre=item.titre,
+                        consigne=item.consigne,
+                    )
+                _creer_objectifs(etape, _serialiser_objectifs(origine))
+                _copier_supports_pedagogiques(origine, etape)
+    except IntegrityError:
+        messages.error(request, "Un parcours de ce nom vient d’être créé. Recharge la page et réessaie.")
+        return redirect("parcours:administration_centre", centre_pk=source.centre_id)
+
+    messages.success(
+        request,
+        f"« {parcours_copie.nom} » est créé comme brouillon v1. Aucun résultat stagiaire n’a été copié.",
+    )
+    return redirect("parcours:administration_version", version_pk=copie.pk)
+
+
+@login_required
+@require_POST
 def supprimer_brouillon(request, version_pk):
     centre_pk = None
     numero = None
