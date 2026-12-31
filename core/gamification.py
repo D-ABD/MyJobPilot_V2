@@ -124,12 +124,7 @@ def calculer_progression_utilisateur(utilisateur):
 
 
 def verifier_et_attribuer_badges(utilisateur):
-    """Attribue de façon idempotente tous les badges actifs dont le seuil est atteint.
-
-    Pendant la pause d’un CFA, aucun badge ni notification de badge n’est créé.
-    À la réactivation, les compteurs cumulés permettent le rattrapage.
-    """
-    """Attribue les badges atteints, y compris ceux rattrapés après une pause.
+    """Attribue de façon idempotente les badges actifs dont le seuil est atteint.
 
     Appels explicites (pas de signaux Django), cohérent avec le lot 21a.
     Appelé aussi à l'ouverture du dashboard élève et de la page badges pour
@@ -139,7 +134,8 @@ def verifier_et_attribuer_badges(utilisateur):
     Relance est intégré comme sous-requête COUNT à la lecture groupée des badges;
     l'existence d'une attribution est vérifiée dans cette même requête. La
     dernière requête est le bulk_create idempotent. Pendant la pause d’un CFA,
-    les activités sont conservées et les badges sont rattrapés à la reprise.
+    les activités sont conservées sans attribution de badge. À la réactivation,
+    les compteurs cumulés permettent le rattrapage.
     """
     if not gamification_est_active(utilisateur):
         return []
