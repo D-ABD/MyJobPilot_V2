@@ -144,6 +144,32 @@ def _copier_supports_pedagogiques(etape_source, etape_cible):
             ordre=support.ordre,
         )
 
+def _copier_etape_vers_version(etape_source, version_cible):
+    etape_cible = EtapeParcours.objects.create(
+        version=version_cible,
+        code=etape_source.code,
+        est_personnalisee=etape_source.est_personnalisee,
+        ordre=etape_source.ordre,
+        titre=etape_source.titre,
+        objectif=etape_source.objectif,
+        actions=etape_source.actions,
+        questions=etape_source.questions,
+        exemples=etape_source.exemples,
+        checklist=etape_source.checklist,
+        ressources=etape_source.ressources,
+    )
+    for item in etape_source.sous_etapes.all():
+        SousEtapeParcours.objects.create(
+            etape=etape_cible,
+            code=item.code,
+            ordre=item.ordre,
+            titre=item.titre,
+            consigne=item.consigne,
+        )
+    _creer_objectifs(etape_cible, _serialiser_objectifs(etape_source))
+    _copier_supports_pedagogiques(etape_source, etape_cible)
+    return etape_cible
+
 
 @login_required
 def administration_index(request):
@@ -180,16 +206,30 @@ def administration_centre(request, centre_pk):
 def creer_parcours(request, centre_pk):
     centre = _centre_autorise(request, centre_pk)
     nom = (request.POST.get("nom") or "").strip()
+    structure = request.POST.get("structure") or ParcoursCentre.Structure.STANDARD
     if not nom or len(nom) > 160:
         messages.error(request, "Saisis un nom de parcours de 1 à 160 caractères.")
+    elif structure not in ParcoursCentre.Structure.values:
+        messages.error(request, "Choisis une structure de parcours valide.")
     elif ParcoursCentre.objects.filter(centre=centre, nom__iexact=nom).exists():
         messages.error(request, "Un parcours de ce nom existe déjà dans ce centre.")
     else:
-        parcours = ParcoursCentre.objects.create(centre=centre, nom=nom)
-        messages.success(
-            request,
-            f"Le parcours « {parcours.nom} » est créé. Crée un brouillon pour préparer son contenu.",
+        parcours = ParcoursCentre.objects.create(
+            centre=centre,
+            nom=nom,
+            structure=structure,
         )
+        if structure == ParcoursCentre.Structure.LIBRE:
+            message = (
+                f"Le parcours vierge « {parcours.nom} » est créé. "
+                "Son brouillon sera vide ; tu pourras construire ses étapes et son contenu."
+            )
+        else:
+            message = (
+                f"Le parcours « {parcours.nom} » est créé. "
+                "Son brouillon reprendra le socle recherche d’alternance."
+            )
+        messages.success(request, message)
     return redirect("parcours:administration_centre", centre_pk=centre.pk)
 
 
@@ -325,69 +365,74 @@ def creer_brouillon(request, parcours_pk):
                 )
                 .first()
             )
-            for ordre, (code, libelle) in enumerate(EtapeParcours.Code.choices, start=1):
-                origine = source.etapes.filter(code=code).first() if source else None
-                contenu = CONTENU_INITIAL[code]
-                etape = EtapeParcours.objects.create(
-                    version=brouillon,
-                    code=code,
-                    ordre=ordre,
-                    titre=origine.titre if origine else libelle,
-                    objectif=origine.objectif if origine else contenu["objectif"],
-                    actions=origine.actions if origine else contenu["actions"],
-                    questions=origine.questions if origine else contenu["questions"],
-                    exemples=origine.exemples if origine else contenu["exemples"],
-                    checklist=origine.checklist if origine else contenu["checklist"],
-                    ressources=origine.ressources if origine else contenu["ressources"],
-                )
-                if origine:
-                    for item in origine.sous_etapes.all():
-                        SousEtapeParcours.objects.create(
-                            etape=etape, code=item.code, ordre=item.ordre,
-                            titre=item.titre, consigne=item.consigne,
-                        )
-                else:
-                    for sous_ordre, item in enumerate(contenu["sous_etapes"], start=1):
-                        SousEtapeParcours.objects.create(
-                            etape=etape,
-                            code=item["code"],
-                            ordre=sous_ordre,
-                            titre=item["titre"],
-                            consigne=item["consigne"],
-                        )
-                objectifs_origine = _serialiser_objectifs(origine) if origine else []
-                if objectifs_origine:
-                    _creer_objectifs(etape, objectifs_origine)
-                elif code == EtapeParcours.Code.CV:
-                    _creer_objectifs(etape, OBJECTIFS_CV_INITIAUX)
-                elif code in OBJECTIFS_AUTRES_ETAPES_INITIAUX:
-                    _creer_objectifs(etape, OBJECTIFS_AUTRES_ETAPES_INITIAUX[code])
-                if origine:
-                    _copier_supports_pedagogiques(origine, etape)
-            if source:
-                for origine in source.etapes.filter(est_personnalisee=True):
+            if parcours.structure == ParcoursCentre.Structure.LIBRE:
+                if source:
+                    for origine in source.etapes.all():
+                        _copier_etape_vers_version(origine, brouillon)
+            else:
+                for ordre, (code, libelle) in enumerate(EtapeParcours.Code.choices, start=1):
+                    origine = source.etapes.filter(code=code).first() if source else None
+                    contenu = CONTENU_INITIAL[code]
                     etape = EtapeParcours.objects.create(
                         version=brouillon,
-                        code=origine.code,
-                        est_personnalisee=True,
-                        ordre=origine.ordre,
-                        titre=origine.titre,
-                        objectif=origine.objectif,
-                        actions=origine.actions,
-                        questions=origine.questions,
-                        exemples=origine.exemples,
-                        checklist=origine.checklist,
-                        ressources=origine.ressources,
+                        code=code,
+                        ordre=ordre,
+                        titre=origine.titre if origine else libelle,
+                        objectif=origine.objectif if origine else contenu["objectif"],
+                        actions=origine.actions if origine else contenu["actions"],
+                        questions=origine.questions if origine else contenu["questions"],
+                        exemples=origine.exemples if origine else contenu["exemples"],
+                        checklist=origine.checklist if origine else contenu["checklist"],
+                        ressources=origine.ressources if origine else contenu["ressources"],
                     )
-                    for item in origine.sous_etapes.all():
-                        SousEtapeParcours.objects.create(
-                            etape=etape, code=item.code, ordre=item.ordre,
-                            titre=item.titre, consigne=item.consigne,
-                        )
-                    objectifs_origine = _serialiser_objectifs(origine)
+                    if origine:
+                        for item in origine.sous_etapes.all():
+                            SousEtapeParcours.objects.create(
+                                etape=etape, code=item.code, ordre=item.ordre,
+                                titre=item.titre, consigne=item.consigne,
+                            )
+                    else:
+                        for sous_ordre, item in enumerate(contenu["sous_etapes"], start=1):
+                            SousEtapeParcours.objects.create(
+                                etape=etape,
+                                code=item["code"],
+                                ordre=sous_ordre,
+                                titre=item["titre"],
+                                consigne=item["consigne"],
+                            )
+                    objectifs_origine = _serialiser_objectifs(origine) if origine else []
                     if objectifs_origine:
                         _creer_objectifs(etape, objectifs_origine)
-                    _copier_supports_pedagogiques(origine, etape)
+                    elif code == EtapeParcours.Code.CV:
+                        _creer_objectifs(etape, OBJECTIFS_CV_INITIAUX)
+                    elif code in OBJECTIFS_AUTRES_ETAPES_INITIAUX:
+                        _creer_objectifs(etape, OBJECTIFS_AUTRES_ETAPES_INITIAUX[code])
+                    if origine:
+                        _copier_supports_pedagogiques(origine, etape)
+                if source:
+                    for origine in source.etapes.filter(est_personnalisee=True):
+                        etape = EtapeParcours.objects.create(
+                            version=brouillon,
+                            code=origine.code,
+                            est_personnalisee=True,
+                            ordre=origine.ordre,
+                            titre=origine.titre,
+                            objectif=origine.objectif,
+                            actions=origine.actions,
+                            questions=origine.questions,
+                            exemples=origine.exemples,
+                            checklist=origine.checklist,
+                            ressources=origine.ressources,
+                        )
+                        for item in origine.sous_etapes.all():
+                            SousEtapeParcours.objects.create(
+                                etape=etape, code=item.code, ordre=item.ordre,
+                                titre=item.titre, consigne=item.consigne,
+                            )
+                        objectifs_origine = _serialiser_objectifs(origine)
+                        if objectifs_origine:
+                            _creer_objectifs(etape, objectifs_origine)
+                        _copier_supports_pedagogiques(origine, etape)
     except IntegrityError:
         messages.error(request, "Une version a été créée simultanément. Recharge la page et réessaie.")
         return redirect("parcours:administration_centre", centre_pk=centre.pk)
@@ -484,7 +529,11 @@ def dupliquer_parcours(request, version_pk):
 
     try:
         with transaction.atomic():
-            parcours_copie = ParcoursCentre.objects.create(centre=source.centre, nom=nom)
+            parcours_copie = ParcoursCentre.objects.create(
+                centre=source.centre,
+                nom=nom,
+                structure=source.parcours.structure,
+            )
             copie = VersionParcours.objects.create(
                 centre=source.centre,
                 parcours=parcours_copie,

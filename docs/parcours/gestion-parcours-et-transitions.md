@@ -73,3 +73,17 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 - L’effacement forcé est réservé à un administrateur autorisé sur le centre ; il supprime les données de parcours liées en base et conserve une trace d’audit. Il n’efface pas immédiatement les sauvegardes techniques antérieures.
 - Les compétences validées et tentatives antérieures sont conservées en historique mais ne valident pas automatiquement les objectifs du nouveau parcours.
 - La V1 existante est une version de l’actuel parcours ; elle doit devenir accessible depuis une nouvelle version courante après validation du changement par le référent.
+
+
+## Parcours vierge indépendant — implémentation en cours
+
+Une création CFA propose deux structures :
+
+- **Socle recherche d’alternance** : conserve les quatre étapes et le contenu initial existants.
+- **Parcours vierge indépendant** : ne reprend aucune étape, objectif, théorie ni QCM. Le CFA construit ensuite son parcours de zéro dans un brouillon, avec les éditeurs d’étapes, d’objectifs, de théorie, de questions et de supports PDF déjà disponibles.
+
+Une version libre doit avoir au moins une étape et un objectif par étape. Comme pour les autres parcours, chaque objectif doit avoir un QCM avant publication. Les versions publiées restent figées ; toute adaptation se fait dans un nouveau brouillon. Une copie de parcours ne copie pas les résultats des stagiaires.
+
+Le sélecteur **Changer de parcours ou de version** reste lié à une progression active : après l’effacement d’une ancienne progression, l’élève commence d’abord une version publiée disponible. Une fois qu’il suit un parcours et qu’une autre version ou un autre parcours du centre est publié, il peut demander le changement ; le référent décide.
+
+**État au 31/12/2026 :** modèle, migration, choix de création, démarrage vierge et tests automatisés sont proposés dans `feat/parcours-vierge-independant`. CI et revue manuelle en attente. Aucun déploiement VPS.

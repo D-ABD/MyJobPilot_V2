@@ -46,6 +46,10 @@ class ConfigurationParcoursCentre(models.Model):
 class ParcoursCentre(models.Model):
     """Parcours nommé d’un centre ; chaque parcours possède son historique de versions."""
 
+    class Structure(models.TextChoices):
+        STANDARD = "standard", "Socle recherche d’alternance"
+        LIBRE = "libre", "Parcours vierge indépendant"
+
     centre = models.ForeignKey(
         Centre,
         on_delete=models.PROTECT,
@@ -53,6 +57,12 @@ class ParcoursCentre(models.Model):
         verbose_name="centre",
     )
     nom = models.CharField("nom du parcours", max_length=160)
+    structure = models.CharField(
+        "structure du parcours",
+        max_length=12,
+        choices=Structure.choices,
+        default=Structure.STANDARD,
+    )
     date_creation = models.DateTimeField("date de création", auto_now_add=True)
 
     class Meta:
@@ -134,15 +144,26 @@ class VersionParcours(models.Model):
 
     def publier(self):
         """Publie cette version complète et archive l’ancienne version courante."""
-        codes_requis = set(EtapeParcours.Code.values)
-        codes_presents = set(self.etapes.values_list("code", flat=True))
-        if not codes_requis.issubset(codes_presents):
-            raise ValidationError(
-                "La version doit contenir les quatre étapes communes avant publication."
-            )
+        etapes = self.etapes.prefetch_related("objectifs__questions_qcm")
+        if self.parcours.structure == ParcoursCentre.Structure.STANDARD:
+            codes_requis = set(EtapeParcours.Code.values)
+            codes_presents = set(etapes.values_list("code", flat=True))
+            if not codes_requis.issubset(codes_presents):
+                raise ValidationError(
+                    "La version doit contenir les quatre étapes communes avant publication."
+                )
+        else:
+            if not etapes.exists():
+                raise ValidationError(
+                    "Ajoute au moins une étape à ce parcours vierge avant publication."
+                )
+            if any(not etape.objectifs.exists() for etape in etapes):
+                raise ValidationError(
+                    "Chaque étape du parcours vierge doit contenir au moins un objectif pédagogique."
+                )
         objectifs_incomplets = [
             objectif.titre
-            for etape in self.etapes.prefetch_related("objectifs__questions_qcm")
+            for etape in etapes
             for objectif in etape.objectifs.all()
             if not objectif.questions_qcm.exists()
         ]
