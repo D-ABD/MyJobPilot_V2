@@ -380,6 +380,151 @@ def creer_brouillon(request, parcours_pk):
 
 
 @login_required
+@require_POST
+def dupliquer_version(request, version_pk):
+    source = get_object_or_404(
+        VersionParcours.objects.select_related("centre", "parcours"),
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+    )
+    try:
+        with transaction.atomic():
+            source = (
+                VersionParcours.objects.select_for_update()
+                .select_related("centre", "parcours")
+                .prefetch_related(
+                    "etapes__sous_etapes",
+                    "etapes__objectifs__questions_qcm",
+                    "etapes__supports_pedagogiques__objectif",
+                )
+                .get(pk=source.pk)
+            )
+            dernier_numero = (
+                VersionParcours.objects.filter(parcours=source.parcours)
+                .aggregate(max_numero=Max("numero"))["max_numero"]
+                or 0
+            )
+            copie = VersionParcours.objects.create(
+                centre=source.centre,
+                parcours=source.parcours,
+                numero=dernier_numero + 1,
+                cree_par=request.user,
+            )
+            for origine in source.etapes.all():
+                etape = EtapeParcours.objects.create(
+                    version=copie,
+                    code=origine.code,
+                    est_personnalisee=origine.est_personnalisee,
+                    ordre=origine.ordre,
+                    titre=origine.titre,
+                    objectif=origine.objectif,
+                    actions=origine.actions,
+                    questions=origine.questions,
+                    exemples=origine.exemples,
+                    checklist=origine.checklist,
+                    ressources=origine.ressources,
+                )
+                for item in origine.sous_etapes.all():
+                    SousEtapeParcours.objects.create(
+                        etape=etape,
+                        code=item.code,
+                        ordre=item.ordre,
+                        titre=item.titre,
+                        consigne=item.consigne,
+                    )
+                _creer_objectifs(etape, _serialiser_objectifs(origine))
+                _copier_supports_pedagogiques(origine, etape)
+    except IntegrityError:
+        messages.error(request, "Une version a été créée simultanément. Recharge la page et réessaie.")
+        return redirect("parcours:administration_centre", centre_pk=source.centre_id)
+
+    messages.success(
+        request,
+        f"La version v{source.numero} a été dupliquée en brouillon v{copie.numero}. "
+        "Les réponses et résultats des stagiaires ne sont pas copiés.",
+    )
+    return redirect("parcours:administration_version", version_pk=copie.pk)
+
+
+@login_required
+@require_POST
+def supprimer_brouillon(request, version_pk):
+    centre_pk = None
+    numero = None
+    try:
+        with transaction.atomic():
+            version = get_object_or_404(
+                VersionParcours.objects.select_for_update().select_related("centre"),
+                pk=version_pk,
+                centre__in=centres_administrables(request.user),
+                statut=VersionParcours.Statut.BROUILLON,
+                est_courante=False,
+            )
+            centre_pk = version.centre_id
+            numero = version.numero
+            if version.progressions.exists():
+                messages.error(
+                    request,
+                    "Ce brouillon est utilisé par une progression de stagiaire et ne peut pas être supprimé.",
+                )
+                return redirect("parcours:administration_centre", centre_pk=centre_pk)
+            for ressource in RessourcePedagogique.objects.filter(
+                etape__version=version
+            ).select_related("fichier"):
+                ressource.delete()
+            version.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            "Le brouillon est encore référencé par des données de suivi et n’a pas été supprimé.",
+        )
+        return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+    messages.success(request, f"Le brouillon v{numero} a été supprimé.")
+    return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+
+@login_required
+@require_POST
+def supprimer_parcours(request, parcours_pk):
+    centre_pk = None
+    try:
+        with transaction.atomic():
+            parcours = get_object_or_404(
+                ParcoursCentre.objects.select_for_update().select_related("centre"),
+                pk=parcours_pk,
+                centre__in=centres_administrables(request.user),
+            )
+            centre_pk = parcours.centre_id
+            if ProgressionParcours.objects.filter(version__parcours=parcours).exists():
+                messages.error(
+                    request,
+                    "Ce parcours ne peut pas être supprimé car il est référencé par une progression stagiaire.",
+                )
+                return redirect("parcours:administration_centre", centre_pk=centre_pk)
+            fichiers = FichierPedagogique.objects.filter(
+                supports_pedagogiques__etape__version__parcours=parcours
+            ).distinct()
+            RessourcePedagogique.objects.filter(
+                etape__version__parcours=parcours
+            ).delete()
+            for fichier in fichiers:
+                if not fichier.supports_pedagogiques.exists():
+                    fichier.delete()
+            nom = parcours.nom
+            parcours.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            "Ce parcours est encore référencé par un historique de changement et n’a pas été supprimé.",
+        )
+        return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+    messages.success(request, f"Le parcours « {nom} » et ses versions inutilisées ont été supprimés.")
+    return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+
+@login_required
 def administration_version(request, version_pk):
     version = get_object_or_404(
         VersionParcours.objects.select_related("centre"),
