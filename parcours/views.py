@@ -31,6 +31,7 @@ from .forms import (
 from .contenu_initial import CONTENU_INITIAL
 from .contenu_cv import OBJECTIFS_CV_INITIAUX
 from .models import (
+    ConfigurationParcoursCentre,
     EtapeParcours,
     FichierPedagogique,
     HistoriqueAutoEvaluationObjectif,
@@ -45,12 +46,17 @@ from .models import (
     TentativeQCM,
     VersionParcours,
 )
-from comptes.models import Utilisateur
+from comptes.models import JournalAction, Utilisateur
 from documents.validation import sanitize_filename
 
 
 def _centre_autorise(request, centre_pk):
     return get_object_or_404(centres_administrables(request.user), pk=centre_pk)
+
+
+def _parcours_est_actif(centre_id):
+    configuration = ConfigurationParcoursCentre.objects.filter(centre_id=centre_id).first()
+    return configuration is None or configuration.est_actif
 
 
 def _creer_objectifs(etape, definitions):
@@ -134,7 +140,52 @@ def administration_centre(request, centre_pk):
         "centre": centre,
         "versions": versions,
         "version_courante": versions.filter(est_courante=True).first(),
+        "parcours_actif": _parcours_est_actif(centre.pk),
     })
+
+
+@login_required
+@require_POST
+def changer_activation_parcours(request, centre_pk):
+    centre = _centre_autorise(request, centre_pk)
+    action = request.POST.get("action")
+    if action not in {"activer", "desactiver"}:
+        messages.error(request, "Action de configuration inconnue.")
+        return redirect("parcours:administration_centre", centre_pk=centre.pk)
+
+    est_actif = action == "activer"
+    with transaction.atomic():
+        configuration, _ = ConfigurationParcoursCentre.objects.get_or_create(
+            centre=centre,
+            defaults={"est_actif": True},
+        )
+        actif_precedent = configuration.est_actif
+        if actif_precedent != est_actif:
+            configuration.est_actif = est_actif
+            configuration.modifie_par = request.user
+            configuration.save(update_fields=["est_actif", "modifie_par", "date_modification"])
+            JournalAction.objects.create(
+                utilisateur=request.user,
+                action=JournalAction.Action.CONFIGURATION_FONCTION_CFA,
+                cible_type="Centre",
+                cible_id=str(centre.pk),
+                details={
+                    "centre_id": centre.pk,
+                    "fonctionnalite": "parcours",
+                    "est_actif": est_actif,
+                },
+            )
+            if est_actif:
+                messages.success(request, "Le parcours est de nouveau accessible aux stagiaires.")
+            else:
+                messages.success(
+                    request,
+                    "Le parcours est suspendu pour les stagiaires. Les contenus et résultats sont conservés.",
+                )
+        else:
+            messages.info(request, "Le parcours est déjà dans cet état.")
+
+    return redirect("parcours:administration_centre", centre_pk=centre.pk)
 
 
 @login_required
@@ -629,6 +680,8 @@ def gerer_sous_etapes_page(request, version_pk, etape_pk):
 def _progression_stagiaire(request):
     if request.user.role != Utilisateur.Role.ELEVE or not request.user.is_valide or not request.user.centre_id:
         raise Http404
+    if not _parcours_est_actif(request.user.centre_id):
+        return None
     progression = (
         ProgressionParcours.objects.filter(
             stagiaire=request.user,
@@ -669,7 +722,11 @@ def _progression_stagiaire(request):
 def mon_parcours(request):
     progression = _progression_stagiaire(request)
     if progression is None:
-        return render(request, "parcours/mon_parcours.html", {"progression": None, "etapes": []})
+        return render(request, "parcours/mon_parcours.html", {
+            "progression": None,
+            "etapes": [],
+            "parcours_desactive": not _parcours_est_actif(request.user.centre_id),
+        })
     etapes = progression.version.etapes.prefetch_related("sous_etapes", "objectifs").all()
     donnees_etapes = []
     for etape in etapes:
