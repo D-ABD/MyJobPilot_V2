@@ -31,7 +31,7 @@
         {% csrf_token %}<button class="btn btn-outline-danger" type="submit">Supprimer le parcours</button>
       </form>
     </div>
-    <form method="post" action="{% url 'parcours:creer_brouillon' item.parcours.pk %}" class="my-3">{% csrf_token %}
+    <form method="post" action="{% url 'parcours:creer_brouillon_parcours' item.parcours.pk %}" class="my-3">{% csrf_token %}
       <button class="btn btn-outline-primary" type="submit">Créer un brouillon {% if item.version_courante %}à partir de la version courante{% else %}avec les étapes de départ{% endif %}</button>
     </form>
     {% if item.version_source %}
