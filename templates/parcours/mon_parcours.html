@@ -52,7 +52,13 @@
       <h2 class="h5">Demande de changement en attente</h2>
       <p class="mb-0">Ton référent doit examiner ta demande pour « {{ demande_en_attente.version_cible.parcours.nom }} », v{{ demande_en_attente.version_cible.numero }}. Tu gardes accès à ton parcours actuel en attendant.</p>
     </section>
-    {% elif versions_disponibles %}
+    {% elif derniere_demande %}
+    <section class="alert {% if derniere_demande.statut == 'acceptee' %}alert-success{% else %}alert-secondary{% endif %}" aria-live="polite">
+      <h2 class="h5">Décision de ton référent</h2>
+      <p class="mb-0">La demande pour « {{ derniere_demande.version_cible.parcours.nom }} », v{{ derniere_demande.version_cible.numero }}, a été {{ derniere_demande.get_statut_display|lower }}.{% if derniere_demande.motif_decision %} {{ derniere_demande.motif_decision }}{% endif %}</p>
+    </section>
+    {% endif %}
+    {% if not demande_en_attente and versions_disponibles %}
     <section class="card card-body mb-4">
       <h2 class="h5">Changer de parcours ou de version</h2>
       <p>Tu peux demander à ton référent de commencer un autre parcours ou une nouvelle version. Ton parcours actuel reste disponible jusqu’à sa décision. Tes acquis précédents resteront dans ton historique, sans valider automatiquement les objectifs du nouveau parcours.</p>
