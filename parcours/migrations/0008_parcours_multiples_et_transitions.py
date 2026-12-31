@@ -77,6 +77,14 @@ class Migration(migrations.Migration):
             model_name="versionparcours",
             constraint=models.UniqueConstraint(condition=Q(est_courante=True), fields=("parcours",), name="uniq_vparcours_parcours_current"),
         ),
+        migrations.AlterModelOptions(
+            name="versionparcours",
+            options={
+                "verbose_name": "version de parcours",
+                "verbose_name_plural": "versions de parcours",
+                "ordering": ["parcours__centre__nom", "parcours__nom", "-numero"],
+            },
+        ),
         migrations.AlterField(
             model_name="progressionparcours",
             name="statut",
