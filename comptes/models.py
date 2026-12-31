@@ -217,6 +217,7 @@ class JournalAction(models.Model):
         OBJECTIF_CREE = "objectif_cree", "Objectif créé"
         OBJECTIF_MODIFIE = "objectif_modifie", "Objectif modifié"
         OBJECTIF_SUPPRIME = "objectif_supprime", "Objectif supprimé"
+        CONFIGURATION_FONCTION_CFA = "configuration_fonction_cfa", "Configuration de fonctionnalité CFA"
 
     utilisateur = models.ForeignKey(
         "comptes.Utilisateur",

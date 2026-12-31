@@ -10,6 +10,39 @@ from django.utils import timezone
 from comptes.models import Centre, Utilisateur
 
 
+class ConfigurationParcoursCentre(models.Model):
+    """Réglage d’activation du parcours pour un centre CFA."""
+
+    centre = models.OneToOneField(
+        Centre,
+        on_delete=models.CASCADE,
+        related_name="configuration_parcours",
+        verbose_name="centre",
+    )
+    est_actif = models.BooleanField(
+        "parcours actif",
+        default=True,
+        help_text="La désactivation suspend l’accès stagiaire sans supprimer les contenus ni les résultats.",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="configurations_parcours_modifiees",
+        null=True,
+        blank=True,
+        verbose_name="modifié par",
+    )
+    date_modification = models.DateTimeField("date de modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "configuration du parcours par centre"
+        verbose_name_plural = "configurations du parcours par centre"
+
+    def __str__(self):
+        etat = "actif" if self.est_actif else "suspendu"
+        return f"Parcours {etat} — {self.centre.nom}"
+
+
 class VersionParcours(models.Model):
     class Statut(models.TextChoices):
         BROUILLON = "brouillon", "Brouillon"

@@ -15,7 +15,15 @@
     {% endif %}
   </header>
 
-  {% if not progression %}
+  {% if parcours_desactive %}
+  <section class="parcours-empty" aria-labelledby="parcours-empty-title">
+    <div class="parcours-empty-icon"><i class="bi bi-pause-circle" aria-hidden="true"></i></div>
+    <div>
+      <h2 id="parcours-empty-title">Le parcours est momentanément suspendu</h2>
+      <p>Ton CFA a mis le parcours en pause. Ton travail et tes validations sont conservés. Tu pourras reprendre ici quand le parcours sera réactivé.</p>
+    </div>
+  </section>
+  {% elif not progression %}
   <section class="parcours-empty" aria-labelledby="parcours-empty-title">
     <div class="parcours-empty-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
     <div>
