@@ -189,6 +189,7 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
         second = self._creer_version_publiee("Parcours métier", 1)
         self.publier()
         ScopeSuperviseur.objects.create(superviseur=self.admin, centre=self.centre)
+        self.client.force_login(self.admin)
 
         response = self.client.post(
             reverse("parcours:attribuer_parcours_eleve", args=[self.stagiaire.pk]),
