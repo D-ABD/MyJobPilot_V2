@@ -7,6 +7,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+        ("comptes", "0013_administration_centre"),
         ("core", "0007_seed_niveaux"),
     ]
 
