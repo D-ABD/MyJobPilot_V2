@@ -1140,7 +1140,10 @@ def _progression_stagiaire(request, etape_pk=None):
         statut=ProgressionParcours.Statut.EN_COURS,
     ).select_related("version", "version__centre", "version__parcours")
     if etape_pk is not None:
-        progressions = progressions.filter(version__etapes__pk=etape_pk)
+        etape = EtapeParcours.objects.filter(pk=etape_pk).select_related("version").first()
+        if etape is None or etape.version.centre_id != request.user.centre_id:
+            raise Http404
+        progressions = progressions.filter(version_id=etape.version_id)
     else:
         progression_id = request.GET.get("progression")
         if progression_id and progression_id.isdigit():
