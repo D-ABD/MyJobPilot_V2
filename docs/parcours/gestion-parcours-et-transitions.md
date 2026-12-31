@@ -26,9 +26,10 @@ Dans un brouillon, l’administrateur autorisé peut :
 - adapter les étapes, objectifs, sous-étapes, méthodes, exemples, checklists et ressources ;
 - ajouter, modifier et supprimer des questions QCM et leurs propositions/réponses/corrections ;
 - dupliquer une version publiée ou un brouillon vers une nouvelle version brouillon, sans copier les progressions ni les tentatives des stagiaires ;
-- supprimer un brouillon qui n’est ni courant ni utilisé par une progression.
+- supprimer un brouillon qui n’est pas utilisé par une progression ;
+- supprimer un parcours nommé, y compris ses versions publiées, uniquement si aucune progression stagiaire ne référence l’une de ses versions. Cette suppression est déclenchée explicitement depuis l’interface et ne fait jamais partie de la migration.
 
-Une version publiée reste figée. Pour modifier son contenu, le CFA crée une version brouillon. La suppression d’un brouillon doit supprimer ses supports privés uniquement lorsqu’ils ne sont pas partagés par une autre ressource. Toute référence de suivi bloque la suppression et produit un message compréhensible.
+Une version publiée reste figée. Pour modifier son contenu, le CFA crée une version brouillon. Une version publiée ne peut être supprimée qu’en supprimant explicitement tout son parcours nommé, et seulement sans progression stagiaire ni demande historique référente. La suppression d’un parcours doit supprimer ses supports privés uniquement lorsqu’ils ne sont pas partagés par une autre ressource. Toute référence de suivi bloque la suppression et produit un message compréhensible.
 
 ## Passage de V1 vers V3 ou vers un autre parcours
 
