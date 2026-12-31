@@ -31,6 +31,7 @@ from .forms import (
 )
 from .contenu_initial import CONTENU_INITIAL
 from .contenu_cv import OBJECTIFS_CV_INITIAUX
+from .contenu_etapes_suivantes import OBJECTIFS_AUTRES_ETAPES_INITIAUX
 from .models import (
     ConfigurationParcoursCentre,
     EtapeParcours,
@@ -309,6 +310,8 @@ def creer_brouillon(request, centre_pk):
                     _creer_objectifs(etape, objectifs_origine)
                 elif code == EtapeParcours.Code.CV:
                     _creer_objectifs(etape, OBJECTIFS_CV_INITIAUX)
+                elif code in OBJECTIFS_AUTRES_ETAPES_INITIAUX:
+                    _creer_objectifs(etape, OBJECTIFS_AUTRES_ETAPES_INITIAUX[code])
                 if origine:
                     _copier_supports_pedagogiques(origine, etape)
             if source:
