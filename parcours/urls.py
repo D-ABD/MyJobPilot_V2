@@ -13,6 +13,7 @@ urlpatterns = [
     path("administration/centres/<int:centre_pk>/brouillon/", views.creer_brouillon_centre, name="creer_brouillon"),
     path("administration/parcours/<int:parcours_pk>/brouillon/", views.creer_brouillon, name="creer_brouillon_parcours"),
     path("administration/parcours/<int:parcours_pk>/supprimer/", views.supprimer_parcours, name="supprimer_parcours"),
+    path("administration/parcours/<int:parcours_pk>/supprimer-force/", views.supprimer_parcours_force, name="supprimer_parcours_force"),
     path("administration/versions/<int:version_pk>/dupliquer/", views.dupliquer_version, name="dupliquer_version"),
     path("administration/versions/<int:version_pk>/dupliquer-parcours/", views.dupliquer_parcours, name="dupliquer_parcours"),
     path("administration/versions/<int:version_pk>/supprimer/", views.supprimer_brouillon, name="supprimer_brouillon"),
