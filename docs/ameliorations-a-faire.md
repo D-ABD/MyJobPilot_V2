@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Pilote CV et supports PDF livrés ; contenu initial des autres étapes en revue ; validation CFA, vue référent et exports à faire |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et QCM présents ; gestion multi-parcours et transitions validées à cadrer puis développer |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -98,7 +98,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
 - Le stagiaire dispose d’une vue d’ensemble et d’une page par étape. Ses réponses, états d’avancement, autoévaluation « seul / avec de l’aide / pas encore », demande d’aide et prochaine action sont enregistrés.
 - Les sous-étapes ont leur propre état, action en cours, aide souhaitée et prochaine action.
-- Le socle livré n’attribue pas de note automatique. Dans l’enrichissement décidé, le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
+- Le socle livré n’attribue pas de note automatique. Le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.\n- L’édition d’un objectif permet déjà d’ajouter plusieurs questions QCM, de les modifier et de les supprimer dans un brouillon ; la publication exige au moins une question par objectif.
 
 **Décisions actées pour l’enrichissement pédagogique :**
 - Organiser le parcours en trois niveaux : étape → objectif pédagogique → sous-étapes. Chaque objectif décrit une compétence concrète et compréhensible par le stagiaire.
@@ -126,12 +126,23 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Relier progressivement le parcours aux fonctionnalités MyJobPilot déjà présentes : documents, offres, entreprises, prospections, statuts, relances et tâches.
 - Prévoir des ressources propres au CFA (contacts, fiches formation, métiers, aides et liens), avec un contenu commun clairement distingué de ce que chaque centre personnalise.
 
+**Gestion des parcours et transitions (cadrage validé le 31/12/2026) :**
+- Distinguer un parcours CFA nommé de ses versions, afin qu’un centre puisse publier plusieurs parcours distincts.
+- Permettre au CFA de dupliquer une version en brouillon et de supprimer un brouillon non courant, inutilisé et sans progression stagiaire.
+- À la publication d’une nouvelle version, signaler le changement aux stagiaires encore sur une ancienne version.
+- Permettre au stagiaire de demander un changement de version ou l’abandon d’un parcours au profit d’un autre parcours publié de son centre.
+- Exiger l’accord ou le refus d’un référent ayant un périmètre actif sur le centre ; informer le stagiaire et journaliser la décision.
+- En cas d’accord, démarrer une progression sur la version choisie et conserver l’ancienne progression comme historique « abandonnée/remplacée ».
+- Ne pas transférer automatiquement réponses, tentatives ni validations de compétences au nouveau parcours ; les acquis antérieurs restent consultables pour l’historique et le bilan.
+- Migrer les versions existantes vers un parcours par défaut par centre en conservant tous les identifiants, contenus et résultats.
+- Le détail fonctionnel est dans [Gestion des parcours et transitions](parcours/gestion-parcours-et-transitions.md).
+
 **Reste à cadrer et réaliser :**
 - Faire valider avec le CFA pilote le contenu CV proposé dans [la fiche pédagogique CV](parcours/etape-cv-pedagogie.md) et le contenu initial du pitch, de l’entretien et des démarches décrit dans [la fiche des autres étapes](parcours/etapes-pitch-entretien-demarches.md) ; ajuster les formulations, exemples et QCM à partir des retours.
 - Vérifier dans l’application le calcul du score, le seuil de 70 %, les tentatives illimitées et la conservation des résultats ; le socle est livré, mais la vérification fonctionnelle détaillée reste à confirmer.
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
 - Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
-- Définir comment une nouvelle version de parcours reprend ou conserve les objectifs déjà suivis.
+- Implémenter et vérifier la transition approuvée entre versions/parcours, sans transfert automatique des acquis, en conservant l’historique et les exports.
 - Faire relire l’implémentation des ressources PDF proposée dans la PR dédiée : ajout sur étape ou objectif, description, ordre, aperçu intégré, téléchargement optionnel et suppression limitée au brouillon.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
@@ -152,7 +163,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours, interface stagiaire, pilote CV et supports PDF sont livrés. Les objectifs du pitch, de l’entretien et des démarches ont désormais un contenu générique, quatre objectifs chacun et quatre questions de QCM par objectif dans la branche de travail ; un nouveau brouillon complète seulement les objectifs absents et ne modifie aucune version publiée. La validation de ces contenus avec un CFA pilote et la vérification détaillée du calcul/du comportement des QCM restent à faire. Restent aussi la consultation référent, les exports du livret et du bilan, et la reprise définie des objectifs entre versions. Aucun déploiement VPS.
+**État :** le socle de parcours, les supports PDF, la gestion des questions QCM par objectif et le contenu générique des quatre étapes sont présents sur `main`. Le modèle actuel gère une seule version courante par centre et conserve les progressions sur leur version d’origine. Le multi-parcours nommé, la duplication/suppression protégée des brouillons et le changement de version ou de parcours approuvé par le référent sont cadrés dans [Gestion des parcours et transitions](parcours/gestion-parcours-et-transitions.md) et restent à développer. La consultation référent, les exports du livret et du bilan et la validation pédagogique avec un CFA pilote restent également à faire. Aucun déploiement VPS.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
