@@ -161,6 +161,7 @@ def administration_centre(request, centre_pk):
             "parcours": parcours,
             "versions": versions,
             "version_courante": next((item for item in versions if item.est_courante), None),
+            "version_source": next((item for item in versions if item.est_courante), versions[0] if versions else None),
         })
     return render(request, "parcours/administration_centre.html", {
         "centre": centre,
