@@ -1,9 +1,10 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from comptes.models import AdministrationCentre, Centre, Formation, Utilisateur
+from comptes.models import AdministrationCentre, Centre, Formation, ScopeSuperviseur, Utilisateur
 from parcours.models import (
     EtapeParcours,
+    ParcoursCentre,
     ProgressionParcours,
     ProgressionSousEtape,
     ReponseEtapeParcours,
@@ -96,10 +97,31 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
             consigne="Faire un premier jet.",
         )
         self.publier()
+        parcours_brouillon = ParcoursCentre.objects.create(
+            centre=self.centre,
+            nom="Parcours encore en préparation",
+        )
+        VersionParcours.objects.create(
+            centre=self.centre,
+            parcours=parcours_brouillon,
+            numero=1,
+            cree_par=self.admin,
+        )
 
         response = self.client.get(reverse("parcours:mon_parcours"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Parcours vers l’alternance")
+        self.assertNotContains(response, "Parcours encore en préparation")
+        self.assertContains(response, "Commencer ce parcours")
+        self.assertFalse(ProgressionParcours.objects.filter(stagiaire=self.stagiaire).exists())
+
+        self.client.post(reverse("parcours:commencer_parcours", args=[self.version.pk]))
+        self.assertTrue(ProgressionParcours.objects.filter(
+            stagiaire=self.stagiaire, version=self.version,
+            statut=ProgressionParcours.Statut.EN_COURS,
+        ).exists())
+        response = self.client.get(reverse("parcours:mon_parcours"))
+        self.assertEqual(response.status_code, 200)
         self.assertContains(response, "1 sous-étape")
 
         detail_url = reverse("parcours:etape_stagiaire", args=[etape.pk])
@@ -133,6 +155,94 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
         self.assertEqual(avancement.etat, ProgressionSousEtape.Etat.TERMINEE)
         self.assertEqual(avancement.prochaine_action, "Demander une relecture.")
 
+
+    def _creer_version_publiee(self, nom, numero):
+        parcours = ParcoursCentre.objects.create(centre=self.centre, nom=nom)
+        version = VersionParcours.objects.create(
+            centre=self.centre,
+            parcours=parcours,
+            numero=numero,
+            cree_par=self.admin,
+        )
+        for ordre, code in enumerate(EtapeParcours.Code.values, start=1):
+            EtapeParcours.objects.create(
+                version=version,
+                code=code,
+                ordre=ordre,
+                titre=f"{nom} — {code}",
+                objectif=f"Objectif {code}",
+            )
+        version.publier()
+        return version
+
+    def test_stagiaire_peut_commencer_plusieurs_parcours_publies_en_parallele(self):
+        second = self._creer_version_publiee("Parcours métier", 1)
+        self.publier()
+        self.client.force_login(self.stagiaire)
+
+        self.client.post(reverse("parcours:commencer_parcours", args=[self.version.pk]))
+        response = self.client.post(reverse("parcours:commencer_parcours", args=[second.pk]))
+
+        self.assertRedirects(response, reverse("parcours:mon_parcours"))
+        self.assertEqual(
+            ProgressionParcours.objects.filter(
+                stagiaire=self.stagiaire,
+                statut=ProgressionParcours.Statut.EN_COURS,
+            ).count(),
+            2,
+        )
+        response = self.client.get(reverse("parcours:mon_parcours"))
+        self.assertContains(response, "Mes parcours en cours")
+        self.assertContains(response, "Parcours vers l’alternance")
+        self.assertContains(response, "Parcours métier")
+        detail = self.client.get(reverse(
+            "parcours:etape_stagiaire",
+            args=[self.etapes[EtapeParcours.Code.CV].pk],
+        ))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Étape cv")
+
+    def test_formateur_peut_attribuer_plusieurs_parcours_publies(self):
+        second = self._creer_version_publiee("Parcours métier", 1)
+        self.publier()
+        ScopeSuperviseur.objects.create(superviseur=self.admin, centre=self.centre)
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            reverse("parcours:attribuer_parcours_eleve", args=[self.stagiaire.pk]),
+            {"versions": [str(self.version.pk), str(second.pk)]},
+        )
+
+        self.assertRedirects(response, reverse("staff:detail_eleve", args=[self.stagiaire.pk]))
+        self.assertEqual(
+            ProgressionParcours.objects.filter(
+                stagiaire=self.stagiaire,
+                statut=ProgressionParcours.Statut.EN_COURS,
+            ).count(),
+            2,
+        )
+
+    def test_formateur_d_un_autre_centre_ne_peut_pas_attribuer_de_parcours(self):
+        second = self._creer_version_publiee("Parcours métier", 1)
+        self.publier()
+        autre_admin = Utilisateur.objects.create_user(
+            username="admin_autre_scope_parcours",
+            password="secret",
+            role=Utilisateur.Role.SUPERVISEUR,
+            centre=self.autre_centre,
+            is_valide=True,
+        )
+        ScopeSuperviseur.objects.create(superviseur=autre_admin, centre=self.autre_centre)
+        self.client.force_login(autre_admin)
+
+        response = self.client.post(
+            reverse("parcours:attribuer_parcours_eleve", args=[self.stagiaire.pk]),
+            {"versions": [str(self.version.pk), str(second.pk)]},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(ProgressionParcours.objects.filter(stagiaire=self.stagiaire).exists())
+
     def test_un_stagiaire_ne_peut_pas_ouvrir_une_etape_hors_de_sa_version(self):
         self.client.force_login(self.stagiaire)
         autre_version = VersionParcours.objects.create(centre=self.autre_centre, numero=1)
@@ -144,6 +254,7 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
             objectif="Objectif",
         )
         self.publier()
+        self.client.post(reverse("parcours:commencer_parcours", args=[self.version.pk]))
         response = self.client.get(reverse("parcours:etape_stagiaire", args=[autre_etape.pk]))
         self.assertEqual(response.status_code, 404)
 

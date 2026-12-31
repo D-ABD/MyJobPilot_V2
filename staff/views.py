@@ -31,6 +31,7 @@ from core.stats import (
 from core.models import Objectif
 from entreprises.forms import EntrepriseForm
 from entreprises.models import Commentaire, HistoriqueStatut, Prospection, Relance, Statut, TypeContrat
+from parcours.models import ProgressionParcours, VersionParcours
 
 from .objectifs_services import (
     _eleves_objectifs,
@@ -325,6 +326,23 @@ def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=
         "staff/detail_eleve.html",
         {
             "eleve": eleve,
+            "parcours_versions_publiees": VersionParcours.objects.filter(
+                centre_id=eleve.centre_id,
+                statut=VersionParcours.Statut.PUBLIEE,
+                est_courante=True,
+            ).select_related("parcours").order_by("parcours__nom"),
+            "parcours_progressions_actives": ProgressionParcours.objects.filter(
+                stagiaire=eleve,
+                statut=ProgressionParcours.Statut.EN_COURS,
+            ).select_related("version", "version__parcours"),
+            "parcours_versions_terminees": ProgressionParcours.objects.filter(
+                stagiaire=eleve,
+                statut=ProgressionParcours.Statut.TERMINEE,
+            ).values_list("version_id", flat=True),
+            "parcours_versions_actives": ProgressionParcours.objects.filter(
+                stagiaire=eleve,
+                statut=ProgressionParcours.Statut.EN_COURS,
+            ).values_list("version_id", flat=True),
             **progression["resume_badges"],
             "progression": progression,
             "progression_categories": calculer_progression_categories(eleve),

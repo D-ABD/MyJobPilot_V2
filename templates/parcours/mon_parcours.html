@@ -15,6 +15,22 @@
     {% endif %}
   </header>
 
+  {% if progressions_actives %}
+  <section class="card card-body mb-4" aria-labelledby="parcours-actifs-title">
+    <h2 class="h5" id="parcours-actifs-title">Mes parcours en cours</h2>
+    <p>Tu peux avancer dans plusieurs parcours à la fois. Chaque parcours garde son propre suivi.</p>
+    <div class="list-group">
+      {% for item in progressions_actives %}
+      <a class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2 {% if progression.pk == item.pk %}active{% endif %}"
+         href="{% url 'parcours:mon_parcours' %}?progression={{ item.pk }}">
+        <span>{{ item.version.parcours.nom }} · v{{ item.version.numero }}</span>
+        {% if progression.pk == item.pk %}<span class="badge text-bg-light">Affiché ci-dessous</span>{% else %}<span class="small">Ouvrir</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {% if parcours_desactive %}
   <section class="parcours-empty" aria-labelledby="parcours-empty-title">
     <div class="parcours-empty-icon"><i class="bi bi-pause-circle" aria-hidden="true"></i></div>
@@ -58,12 +74,29 @@
       <p class="mb-0">La demande pour « {{ derniere_demande.version_cible.parcours.nom }} », v{{ derniere_demande.version_cible.numero }}, a été {{ derniere_demande.get_statut_display|lower }}.{% if derniere_demande.motif_decision %} {{ derniere_demande.motif_decision }}{% endif %}</p>
     </section>
     {% endif %}
+    {% if versions_disponibles %}
+    <section class="card card-body mb-4" aria-labelledby="ajouter-parcours-title">
+      <h2 class="h5" id="ajouter-parcours-title">Ajouter un parcours en parallèle</h2>
+      <p>Tu peux commencer un autre parcours publié sans arrêter celui-ci. Si tu veux remplacer ton parcours actuel, utilise la demande au référent plus bas.</p>
+      <form method="post" action="{% url 'parcours:commencer_parcours_selection' %}">
+        {% csrf_token %}
+        <label class="form-label" for="parcours-a-ajouter">Parcours publié</label>
+        <select class="form-select mb-3" id="parcours-a-ajouter" name="version_pk" required>
+          {% for version in versions_disponibles %}
+          <option value="{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Ajouter à mes parcours</button>
+      </form>
+    </section>
+    {% endif %}
     {% if not demande_en_attente and versions_disponibles %}
     <section class="card card-body mb-4">
       <h2 class="h5">Changer de parcours ou de version</h2>
       <p>Tu peux demander à ton référent de commencer un autre parcours ou une nouvelle version. Ton parcours actuel reste disponible jusqu’à sa décision. Tes acquis précédents resteront dans ton historique, sans valider automatiquement les objectifs du nouveau parcours.</p>
       <form method="post" action="{% url 'parcours:demander_changement_parcours' %}">
         {% csrf_token %}
+        <input type="hidden" name="progression_source" value="{{ progression.pk }}">
         <div class="mb-3">
           <label class="form-label" for="version-cible">Parcours souhaité</label>
           <select class="form-select" id="version-cible" name="version_cible" required>
@@ -88,7 +121,7 @@
     <ol class="parcours-stage-list-items">
       {% for item in etapes %}
       <li>
-        <a class="parcours-stage-card" href="{% url 'parcours:etape_stagiaire' item.etape.pk %}">
+        <a class="parcours-stage-card" href="{% url 'parcours:etape_stagiaire' item.etape.pk %}?progression={{ progression.pk }}">
           <span class="parcours-stage-number" aria-hidden="true">{{ item.etape.ordre }}</span>
           <span class="parcours-stage-content">
             <span class="parcours-stage-title">
