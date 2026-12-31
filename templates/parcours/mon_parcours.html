@@ -5,12 +5,12 @@
 <div class="parcours-shell">
   <header class="parcours-hero">
     <div class="parcours-eyebrow"><i class="bi bi-signpost-2" aria-hidden="true"></i> Mon accompagnement</div>
-    <h1>Mon parcours vers l’alternance</h1>
+    <h1>Mon parcours</h1>
     <p>Avance à ton rythme. Tu peux reprendre une étape plus tard et demander de l’aide quand tu en as besoin.</p>
     {% if progression %}
     <div class="parcours-context">
       <span><i class="bi bi-building" aria-hidden="true"></i> {{ progression.version.centre.nom }}</span>
-      <span><i class="bi bi-journal-check" aria-hidden="true"></i> Parcours v{{ progression.version.numero }}</span>
+      <span><i class="bi bi-journal-check" aria-hidden="true"></i> {{ progression.version.parcours.nom }} · v{{ progression.version.numero }}</span>
     </div>
     {% endif %}
   </header>
@@ -24,14 +24,58 @@
     </div>
   </section>
   {% elif not progression %}
-  <section class="parcours-empty" aria-labelledby="parcours-empty-title">
-    <div class="parcours-empty-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
-    <div>
-      <h2 id="parcours-empty-title">Ton parcours arrive bientôt</h2>
-      <p>Le CFA n’a pas encore publié de parcours. Tu pourras le retrouver ici dès qu’il sera prêt.</p>
-    </div>
-  </section>
+    {% if versions_disponibles %}
+    <section class="card card-body mb-4">
+      <h2>Choisis un parcours pour commencer</h2>
+      <p>Tu peux commencer l’un des parcours publiés par ton CFA.</p>
+      <div class="list-group">
+        {% for version in versions_disponibles %}
+        <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div><strong>{{ version.parcours.nom }}</strong><div class="text-muted">Version {{ version.numero }}</div></div>
+          <form method="post" action="{% url 'parcours:commencer_parcours' version.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Commencer ce parcours</button></form>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% else %}
+    <section class="parcours-empty" aria-labelledby="parcours-empty-title">
+      <div class="parcours-empty-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+      <div>
+        <h2 id="parcours-empty-title">Ton parcours arrive bientôt</h2>
+        <p>Le CFA n’a pas encore publié de parcours. Tu pourras le retrouver ici dès qu’il sera prêt.</p>
+      </div>
+    </section>
+    {% endif %}
   {% else %}
+    {% if demande_en_attente %}
+    <section class="alert alert-info" aria-live="polite">
+      <h2 class="h5">Demande de changement en attente</h2>
+      <p class="mb-0">Ton référent doit examiner ta demande pour « {{ demande_en_attente.version_cible.parcours.nom }} », v{{ demande_en_attente.version_cible.numero }}. Tu gardes accès à ton parcours actuel en attendant.</p>
+    </section>
+    {% elif derniere_demande %}
+    <section class="alert {% if derniere_demande.statut == 'acceptee' %}alert-success{% else %}alert-secondary{% endif %}" aria-live="polite">
+      <h2 class="h5">Décision de ton référent</h2>
+      <p class="mb-0">La demande pour « {{ derniere_demande.version_cible.parcours.nom }} », v{{ derniere_demande.version_cible.numero }}, a été {{ derniere_demande.get_statut_display|lower }}.{% if derniere_demande.motif_decision %} {{ derniere_demande.motif_decision }}{% endif %}</p>
+    </section>
+    {% endif %}
+    {% if not demande_en_attente and versions_disponibles %}
+    <section class="card card-body mb-4">
+      <h2 class="h5">Changer de parcours ou de version</h2>
+      <p>Tu peux demander à ton référent de commencer un autre parcours ou une nouvelle version. Ton parcours actuel reste disponible jusqu’à sa décision. Tes acquis précédents resteront dans ton historique, sans valider automatiquement les objectifs du nouveau parcours.</p>
+      <form method="post" action="{% url 'parcours:demander_changement_parcours' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="version-cible">Parcours souhaité</label>
+          <select class="form-select" id="version-cible" name="version_cible" required>
+            {% for version in versions_disponibles %}<option value="{{ version.pk }}">{{ version.parcours.nom }} — v{{ version.numero }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label" for="motif-changement">Pourquoi souhaites-tu changer ? (facultatif)</label><textarea class="form-control" id="motif-changement" name="motif" rows="2"></textarea></div>
+        <button class="btn btn-outline-primary" type="submit">Demander l’accord de mon référent</button>
+      </form>
+    </section>
+    {% endif %}
+
   <section class="parcours-stage-list" aria-labelledby="parcours-stage-list-title">
     <div class="parcours-section-heading">
       <div>
@@ -65,6 +109,24 @@
       </li>
       {% endfor %}
     </ol>
+  </section>
+  {% endif %}
+
+  {% if historique %}
+  <section class="card card-body mt-4" aria-labelledby="historique-parcours-title">
+    <h2 class="h4" id="historique-parcours-title">Historique de mes parcours</h2>
+    <p>Les parcours terminés ou abandonnés restent consultables comme acquis antérieurs. Ils ne valident pas automatiquement les objectifs du parcours actuel.</p>
+    <div class="list-group">
+      {% for item in historique %}
+      <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <strong>{{ item.progression.version.parcours.nom }} · v{{ item.progression.version.numero }}</strong>
+          <div class="text-muted">{{ item.progression.get_statut_display }}{% if item.progression.date_fin %} · {{ item.progression.date_fin|date:"d/m/Y" }}{% endif %}</div>
+        </div>
+        <span>{{ item.objectifs_valides }}/{{ item.total_objectifs }} compétence{{ item.total_objectifs|pluralize }} validée{{ item.objectifs_valides|pluralize }} par QCM</span>
+      </div>
+      {% endfor %}
+    </div>
   </section>
   {% endif %}
 </div>

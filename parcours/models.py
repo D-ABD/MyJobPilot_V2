@@ -43,6 +43,30 @@ class ConfigurationParcoursCentre(models.Model):
         return f"Parcours {etat} — {self.centre.nom}"
 
 
+class ParcoursCentre(models.Model):
+    """Parcours nommé d’un centre ; chaque parcours possède son historique de versions."""
+
+    centre = models.ForeignKey(
+        Centre,
+        on_delete=models.PROTECT,
+        related_name="parcours",
+        verbose_name="centre",
+    )
+    nom = models.CharField("nom du parcours", max_length=160)
+    date_creation = models.DateTimeField("date de création", auto_now_add=True)
+
+    class Meta:
+        ordering = ["centre__nom", "nom"]
+        constraints = [
+            models.UniqueConstraint(fields=["centre", "nom"], name="uniq_parcours_centre_nom"),
+        ]
+        verbose_name = "parcours CFA"
+        verbose_name_plural = "parcours CFA"
+
+    def __str__(self):
+        return f"{self.nom} — {self.centre.nom}"
+
+
 class VersionParcours(models.Model):
     class Statut(models.TextChoices):
         BROUILLON = "brouillon", "Brouillon"
@@ -54,6 +78,12 @@ class VersionParcours(models.Model):
         on_delete=models.PROTECT,
         related_name="versions_parcours",
         verbose_name="centre",
+    )
+    parcours = models.ForeignKey(
+        ParcoursCentre,
+        on_delete=models.PROTECT,
+        related_name="versions",
+        verbose_name="parcours",
     )
     numero = models.PositiveIntegerField("numéro de version")
     statut = models.CharField(
@@ -75,26 +105,28 @@ class VersionParcours(models.Model):
     date_publication = models.DateTimeField("date de publication", null=True, blank=True)
 
     class Meta:
-        ordering = ["centre__nom", "-numero"]
+        ordering = ["parcours__centre__nom", "parcours__nom", "-numero"]
         constraints = [
             models.UniqueConstraint(
-                fields=["centre", "numero"],
-                name="uniq_version_centre_numero",
+                fields=["parcours", "numero"],
+                name="uniq_version_parcours_numero",
             ),
             models.UniqueConstraint(
-                fields=["centre"],
+                fields=["parcours"],
                 condition=Q(est_courante=True),
-                name="uniq_vparcours_centre_current",
+                name="uniq_vparcours_parcours_current",
             ),
         ]
         verbose_name = "version de parcours"
         verbose_name_plural = "versions de parcours"
 
     def __str__(self):
-        return f"{self.centre.nom} — v{self.numero} ({self.get_statut_display()})"
+        return f"{self.parcours.nom} — v{self.numero} ({self.get_statut_display()})"
 
     def clean(self):
         super().clean()
+        if self.parcours_id and self.centre_id and self.parcours.centre_id != self.centre_id:
+            raise ValidationError({"parcours": "Le parcours doit appartenir au centre de la version."})
         if self.est_courante and self.statut != self.Statut.PUBLIEE:
             raise ValidationError({
                 "est_courante": "Seule une version publiée peut être la version courante."
@@ -121,7 +153,7 @@ class VersionParcours(models.Model):
             )
         with transaction.atomic():
             VersionParcours.objects.filter(
-                centre=self.centre,
+                parcours=self.parcours,
                 est_courante=True,
             ).exclude(pk=self.pk).update(
                 est_courante=False,
@@ -134,6 +166,11 @@ class VersionParcours(models.Model):
             self.save()
 
     def save(self, *args, **kwargs):
+        if self.centre_id and not self.parcours_id:
+            self.parcours, _ = ParcoursCentre.objects.get_or_create(
+                centre_id=self.centre_id,
+                nom="Parcours vers l’alternance",
+            )
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -406,6 +443,7 @@ class ProgressionParcours(models.Model):
     class Statut(models.TextChoices):
         EN_COURS = "en_cours", "En cours"
         TERMINEE = "terminee", "Terminée"
+        ABANDONNEE = "abandonnee", "Abandonnée / remplacée"
 
     stagiaire = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -457,6 +495,87 @@ class ProgressionParcours(models.Model):
             self.date_fin = timezone.now()
         if self.statut == self.Statut.EN_COURS:
             self.date_fin = None
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+
+
+class DemandeChangementParcours(models.Model):
+    """Demande d’un stagiaire pour abandonner sa progression et en commencer une autre."""
+
+    class Statut(models.TextChoices):
+        EN_ATTENTE = "en_attente", "En attente"
+        ACCEPTEE = "acceptee", "Acceptée"
+        REFUSEE = "refusee", "Refusée"
+        ANNULEE = "annulee", "Annulée"
+
+    stagiaire = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="demandes_changement_parcours",
+        verbose_name="stagiaire",
+    )
+    progression_source = models.ForeignKey(
+        ProgressionParcours,
+        on_delete=models.PROTECT,
+        related_name="demandes_changement",
+        verbose_name="progression actuelle",
+    )
+    version_cible = models.ForeignKey(
+        VersionParcours,
+        on_delete=models.PROTECT,
+        related_name="demandes_changement",
+        verbose_name="version demandée",
+    )
+    motif = models.TextField("motif du changement", blank=True)
+    statut = models.CharField(
+        "statut",
+        max_length=12,
+        choices=Statut.choices,
+        default=Statut.EN_ATTENTE,
+    )
+    decide_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="decisions_changement_parcours",
+        null=True,
+        blank=True,
+        verbose_name="référent décisionnaire",
+    )
+    motif_decision = models.TextField("commentaire du référent", blank=True)
+    date_demande = models.DateTimeField("date de demande", auto_now_add=True)
+    date_decision = models.DateTimeField("date de décision", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-date_demande"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["stagiaire"],
+                condition=Q(statut="en_attente"),
+                name="uniq_demande_parcours_en_attente",
+            ),
+        ]
+        verbose_name = "demande de changement de parcours"
+        verbose_name_plural = "demandes de changement de parcours"
+
+    def __str__(self):
+        return f"{self.stagiaire.username} — {self.version_cible} ({self.get_statut_display()})"
+
+    def clean(self):
+        super().clean()
+        if not self.stagiaire_id or not self.progression_source_id or not self.version_cible_id:
+            return
+        if self.progression_source.stagiaire_id != self.stagiaire_id:
+            raise ValidationError({"progression_source": "La progression doit appartenir au stagiaire."})
+        if self.progression_source.version.centre_id != self.version_cible.centre_id:
+            raise ValidationError({"version_cible": "Le nouveau parcours doit appartenir au même centre."})
+        if self.version_cible.statut != VersionParcours.Statut.PUBLIEE or not self.version_cible.est_courante:
+            raise ValidationError({"version_cible": "Choisis une version actuellement publiée."})
+        if self.progression_source.version_id == self.version_cible_id:
+            raise ValidationError({"version_cible": "Le stagiaire suit déjà cette version."})
 
     def save(self, *args, **kwargs):
         self.full_clean()

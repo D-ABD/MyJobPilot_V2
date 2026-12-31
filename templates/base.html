@@ -64,6 +64,9 @@
             {% elif user.role == "admin" %}
               <a class="nav-link-custom" href="{% url 'admin_dashboard:dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard admin</a>
             {% endif %}
+            {% if user.role == "superviseur" or user.role == "admin" %}
+              <a class="nav-link-custom" href="{% url 'parcours:demandes_changement_parcours' %}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Demandes de changement</a>
+            {% endif %}
             {% if parcours_peut_administrer %}
               <a class="nav-link-custom" href="{% url 'parcours:administration_index' %}"><i class="bi bi-journal-check" aria-hidden="true"></i>Adapter le parcours</a>
             {% elif user.role == "eleve" and user.is_valide and parcours_stagiaire_actif %}

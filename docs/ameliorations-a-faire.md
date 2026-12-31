@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et QCM présents ; gestion multi-parcours et transitions validées à cadrer puis développer |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Implémentation multi-parcours et transitions en revue dans la PR brouillon #40 ; aucun déploiement VPS |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -141,6 +141,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Faire valider avec le CFA pilote le contenu CV proposé dans [la fiche pédagogique CV](parcours/etape-cv-pedagogie.md) et le contenu initial du pitch, de l’entretien et des démarches décrit dans [la fiche des autres étapes](parcours/etapes-pitch-entretien-demarches.md) ; ajuster les formulations, exemples et QCM à partir des retours.
 - Vérifier dans l’application le calcul du score, le seuil de 70 %, les tentatives illimitées et la conservation des résultats ; le socle est livré, mais la vérification fonctionnelle détaillée reste à confirmer.
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
+- Étudier le lien facultatif entre validation d’un objectif par QCM et badges du module Gamification ; définir des critères par CFA et afficher les badges dans la Gamification, sans récompenser chaque tentative. Ce lien n’est pas inclus dans la PR #40.
 - Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
 - Implémenter et vérifier la transition approuvée entre versions/parcours, sans transfert automatique des acquis, en conservant l’historique et les exports.
 - Faire relire l’implémentation des ressources PDF proposée dans la PR dédiée : ajout sur étape ou objectif, description, ordre, aperçu intégré, téléchargement optionnel et suppression limitée au brouillon.
@@ -163,7 +164,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** le socle de parcours, les supports PDF, la gestion des questions QCM par objectif et le contenu générique des quatre étapes sont présents sur `main`. Le modèle actuel gère une seule version courante par centre et conserve les progressions sur leur version d’origine. Le multi-parcours nommé, la duplication/suppression protégée des brouillons et le changement de version ou de parcours approuvé par le référent sont cadrés dans [Gestion des parcours et transitions](parcours/gestion-parcours-et-transitions.md) et restent à développer. La consultation référent, les exports du livret et du bilan et la validation pédagogique avec un CFA pilote restent également à faire. Aucun déploiement VPS.
+**État :** le socle de parcours, les supports PDF, la gestion des questions QCM par objectif et le contenu générique des quatre étapes sont présents sur `main`. Le multi-parcours nommé, les opérations de duplication/suppression et les transitions approuvées par le référent sont en cours de revue dans la PR brouillon #40. La migration rattache les versions existantes à un parcours par défaut par centre et ne supprime pas automatiquement V1. La suppression normale est bloquée si le parcours a des progressions ; l’administrateur autorisé peut lancer un effacement forcé après confirmation exacte, qui supprime aussi progressions, tentatives QCM, validations et demandes liées et journalise l’opération. Le changement de version démarre une progression distincte, sans transfert automatique des acquis, et conserve l’historique antérieur tant qu’il n’est pas explicitement effacé. La CI et la vérification fonctionnelle restent à confirmer. Les exports du livret et du bilan et la validation pédagogique avec un CFA pilote restent à faire. Aucun déploiement VPS.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -489,3 +490,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
 - 28/12/2026 — A0 : `CACHE_URL` retirée, service redémarré actif et `LocMemCache` confirmé ; les recherches La Bonne Alternance et entreprises fonctionnent.
 - 27/12/2026 — Ajout des pistes CRM entreprise, intégrations/SSO, automatisations, aide intégrée et espace entreprise. Elles restent à cadrer.
+
+- 31/12/2026 — A2 : mise en œuvre du modèle multi-parcours et du changement de version/parcours approuvé par un référent dans la PR brouillon #40. Décision confirmée : les tentatives et compétences de l’ancien parcours restent à l’historique et ne valident pas automatiquement le nouveau. L’administrateur CFA peut supprimer explicitement un parcours sans progression ; la migration ne supprime aucune version.
+- 31/12/2026 — A2 : l’utilisateur demande un effacement forcé explicite d’un parcours même s’il a été utilisé. L’action exige une confirmation par saisie exacte, supprime les progressions et validations associées et est journalisée ; la migration ne supprime toujours rien automatiquement.
+- 31/12/2026 — A2/A16 : ajout au plan du lien facultatif entre objectifs validés par QCM et badges de la Gamification. Le comportement, les critères CFA et l’affichage restent à cadrer dans un lot ultérieur.

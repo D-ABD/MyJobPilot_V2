@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Demandes de changement de parcours{% endblock %}
+{% block page_heading %}Demandes de changement de parcours{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <h1 class="h2">Demandes de changement de parcours</h1>
+  <p>Les décisions sont limitées aux stagiaires des centres de votre périmètre actif. En cas d’accord, l’ancien parcours est conservé dans l’historique ; les validations ne sont pas transférées.</p>
+  {% for demande in demandes %}
+  <section class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between gap-3">
+        <div>
+          <h2 class="h5 mb-1">{{ demande.stagiaire.get_full_name|default:demande.stagiaire.username }}</h2>
+          <p class="mb-1">{{ demande.progression_source.version.parcours.nom }} · v{{ demande.progression_source.version.numero }} → <strong>{{ demande.version_cible.parcours.nom }} · v{{ demande.version_cible.numero }}</strong></p>
+          <p class="text-muted small mb-1">{{ demande.version_cible.centre.nom }} · demande du {{ demande.date_demande|date:"d/m/Y H:i" }}</p>
+          {% if demande.motif %}<p class="mb-0"><strong>Motif du stagiaire :</strong> {{ demande.motif }}</p>{% endif %}
+        </div>
+        <span class="badge text-bg-{% if demande.statut == en_attente %}warning{% elif demande.statut == 'acceptee' %}success{% else %}secondary{% endif %} align-self-start">{{ demande.get_statut_display }}</span>
+      </div>
+      {% if demande.statut == en_attente %}
+      <form method="post" action="{% url 'parcours:traiter_demande_changement' demande.pk %}" class="mt-3">
+        {% csrf_token %}
+        <label class="form-label" for="motif-{{ demande.pk }}">Commentaire au stagiaire (facultatif)</label>
+        <textarea class="form-control mb-2" id="motif-{{ demande.pk }}" name="motif_decision" rows="2"></textarea>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success" name="action" value="accepter" type="submit">Accepter et démarrer le nouveau parcours</button>
+          <button class="btn btn-outline-danger" name="action" value="refuser" type="submit">Refuser</button>
+        </div>
+      </form>
+      {% elif demande.motif_decision %}
+      <p class="mt-3 mb-0"><strong>Commentaire du référent :</strong> {{ demande.motif_decision }}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="alert alert-info">Aucune demande de changement.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -26,9 +26,11 @@ Dans un brouillon, l’administrateur autorisé peut :
 - adapter les étapes, objectifs, sous-étapes, méthodes, exemples, checklists et ressources ;
 - ajouter, modifier et supprimer des questions QCM et leurs propositions/réponses/corrections ;
 - dupliquer une version publiée ou un brouillon vers une nouvelle version brouillon, sans copier les progressions ni les tentatives des stagiaires ;
-- supprimer un brouillon qui n’est ni courant ni utilisé par une progression.
+- supprimer un brouillon qui n’est pas utilisé par une progression ;
+- supprimer un parcours nommé sans progression par l’action normale ;
+- lancer, avec une confirmation par saisie exacte du nom, un effacement forcé même si le parcours a été suivi. Cette action supprime les progressions, réponses, tentatives QCM, validations et demandes de changement qui lui sont rattachées, puis inscrit une trace d’audit.
 
-Une version publiée reste figée. Pour modifier son contenu, le CFA crée une version brouillon. La suppression d’un brouillon doit supprimer ses supports privés uniquement lorsqu’ils ne sont pas partagés par une autre ressource. Toute référence de suivi bloque la suppression et produit un message compréhensible.
+Une version publiée reste figée. Pour modifier son contenu, le CFA crée une version brouillon. Une version publiée est supprimée avec son parcours nommé. L’action normale reste bloquée dès qu’un historique existe. Une action d’effacement forcé, distincte et confirmée par la saisie exacte du nom, peut supprimer cet historique ainsi que les tentatives, validations et demandes liées ; elle est journalisée. La suppression d’un parcours doit supprimer ses supports privés uniquement lorsqu’ils ne sont pas partagés par une autre ressource. Toute référence de suivi bloque la suppression et produit un message compréhensible.
 
 ## Passage de V1 vers V3 ou vers un autre parcours
 
@@ -52,7 +54,7 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 - Plusieurs parcours nommés peuvent être publiés pour un même centre, chacun avec ses propres versions.
 - Les QCM restent ajoutables par objectif et modifiables uniquement dans un brouillon.
 - La duplication copie le contenu pédagogique, les questions QCM et les références aux supports, sans résultat de stagiaire.
-- La suppression est limitée à un brouillon sans progression et respecte le stockage partagé des PDF.
+- La suppression normale d’un parcours est bloquée s’il possède une progression ; l’effacement forcé exige une confirmation explicite, respecte le stockage partagé des PDF et journalise l’opération.
 - Une demande de changement exige une décision d’un référent autorisé ; le refus laisse la progression actuelle inchangée.
 - Après accord, le stagiaire commence la version choisie et son ancienne progression reste accessible à l’historique, sans transfert automatique des validations.
 - La publication d’une nouvelle version rend la transition visible pour les stagiaires concernés et leurs référents.
@@ -63,5 +65,6 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 
 - Le contenu pédagogique et les QCM sont configurables par le CFA dans ses brouillons.
 - Le stagiaire demande le changement ; un référent autorisé du même centre le valide.
+- L’effacement forcé est réservé à un administrateur autorisé sur le centre ; il supprime les données de parcours liées en base et conserve une trace d’audit. Il n’efface pas immédiatement les sauvegardes techniques antérieures.
 - Les compétences validées et tentatives antérieures sont conservées en historique mais ne valident pas automatiquement les objectifs du nouveau parcours.
 - La V1 existante est une version de l’actuel parcours ; elle doit devenir accessible depuis une nouvelle version courante après validation du changement par le référent.

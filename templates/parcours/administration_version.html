@@ -2,7 +2,7 @@
 {% block title %}Version v{{ version.numero }} — {{ version.centre.nom }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'parcours:administration_centre' version.centre_id %}">← Versions de {{ version.centre.nom }}</a></p>
-<h1>Parcours v{{ version.numero }}</h1>
+<h1>{{ version.parcours.nom }} · v{{ version.numero }}</h1>
 <p>État : <strong>{{ version.get_statut_display }}</strong>{% if version.est_courante %} · version courante{% endif %}</p>
 {% if modifiable %}<div class="alert alert-warning">Brouillon modifiable. Sa publication le figera pour les stagiaires du centre.</div>{% else %}<div class="alert alert-secondary">Version figée. Crée un nouveau brouillon pour l’adapter.</div>{% endif %}
 <div class="list-group mb-4">{% for etape in etapes %}
