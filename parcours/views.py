@@ -1,9 +1,12 @@
 """Administration du contenu du parcours, cloisonnée par centre CFA."""
+from io import BytesIO
 from decimal import Decimal, ROUND_HALF_UP
 from uuid import uuid4
 
-from django.http import Http404
+from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404
 from django.utils.text import slugify
+from django.utils.http import content_disposition_header
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -22,6 +25,7 @@ from .forms import (
     ProgressionEtapeForm,
     ProgressionSousEtapeForm,
     QuestionQCMForm,
+    RessourcePedagogiqueForm,
     SousEtapeContenuForm,
 )
 from .contenu_initial import CONTENU_INITIAL
@@ -34,12 +38,14 @@ from .models import (
     ProgressionObjectif,
     ProgressionSousEtape,
     QuestionQCM,
+    RessourcePedagogique,
     ReponseEtapeParcours,
     SousEtapeParcours,
     TentativeQCM,
     VersionParcours,
 )
 from comptes.models import Utilisateur
+from documents.validation import sanitize_filename
 
 
 def _centre_autorise(request, centre_pk):
@@ -92,6 +98,30 @@ def _serialiser_objectifs(etape_source):
     ]
 
 
+def _copier_supports_pedagogiques(etape_source, etape_cible):
+    objectifs_cibles = {
+        objectif.code: objectif for objectif in etape_cible.objectifs.all()
+    }
+    for support in etape_source.supports_pedagogiques.select_related("objectif").all():
+        objectif_cible = (
+            objectifs_cibles.get(support.objectif.code)
+            if support.objectif_id
+            else None
+        )
+        RessourcePedagogique.objects.create(
+            etape=etape_cible,
+            objectif=objectif_cible,
+            titre=support.titre,
+            description=support.description,
+            nom_fichier=support.nom_fichier,
+            contenu=bytes(support.contenu),
+            taille=support.taille,
+            telechargeable=support.telechargeable,
+            ordre=support.ordre,
+            ajoute_par=support.ajoute_par,
+        )
+
+
 @login_required
 def administration_index(request):
     centres = centres_administrables(request.user).order_by("nom")
@@ -124,7 +154,11 @@ def creer_brouillon(request, centre_pk):
             )
             source = (
                 VersionParcours.objects.filter(centre=centre, est_courante=True)
-                .prefetch_related("etapes__sous_etapes", "etapes__objectifs__questions_qcm")
+                .prefetch_related(
+                    "etapes__sous_etapes",
+                    "etapes__objectifs__questions_qcm",
+                    "etapes__supports_pedagogiques__objectif",
+                )
                 .first()
             )
             for ordre, (code, libelle) in enumerate(EtapeParcours.Code.choices, start=1):
@@ -162,6 +196,8 @@ def creer_brouillon(request, centre_pk):
                     _creer_objectifs(etape, objectifs_origine)
                 elif code == EtapeParcours.Code.CV:
                     _creer_objectifs(etape, OBJECTIFS_CV_INITIAUX)
+                if origine:
+                    _copier_supports_pedagogiques(origine, etape)
             if source:
                 for origine in source.etapes.filter(est_personnalisee=True):
                     etape = EtapeParcours.objects.create(
@@ -185,6 +221,7 @@ def creer_brouillon(request, centre_pk):
                     objectifs_origine = _serialiser_objectifs(origine)
                     if objectifs_origine:
                         _creer_objectifs(etape, objectifs_origine)
+                    _copier_supports_pedagogiques(origine, etape)
     except IntegrityError:
         messages.error(request, "Une version a été créée simultanément. Recharge la page et réessaie.")
         return redirect("parcours:administration_centre", centre_pk=centre.pk)
@@ -280,7 +317,109 @@ def modifier_objectif(request, version_pk, etape_pk, objectif_pk):
         "form": form,
         "questions": objectif.questions_qcm.all(),
         "question_form": QuestionQCMForm(),
+        "supports": objectif.supports_pedagogiques.all(),
     })
+
+
+@login_required
+def gerer_ressources(request, version_pk, etape_pk, objectif_pk=None):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    objectif = None
+    if objectif_pk is not None:
+        objectif = get_object_or_404(ObjectifParcours, pk=objectif_pk, etape=etape)
+    supports = RessourcePedagogique.objects.filter(etape=etape, objectif=objectif)
+    prochain_ordre = (supports.aggregate(max_ordre=Max("ordre"))["max_ordre"] or 0) + 1
+    form = RessourcePedagogiqueForm(
+        request.POST or None,
+        request.FILES or None,
+        initial={"ordre": prochain_ordre},
+    )
+    if request.method == "POST" and form.is_valid():
+        fichier = form.cleaned_data["fichier"]
+        contenu = fichier.read()
+        RessourcePedagogique.objects.create(
+            etape=etape,
+            objectif=objectif,
+            titre=form.cleaned_data["titre"],
+            description=form.cleaned_data["description"],
+            nom_fichier=sanitize_filename(fichier.name)[:200],
+            contenu=contenu,
+            taille=len(contenu),
+            telechargeable=form.cleaned_data["telechargeable"],
+            ordre=form.cleaned_data["ordre"],
+            ajoute_par=request.user,
+        )
+        messages.success(request, "Le PDF a été ajouté au brouillon du parcours.")
+        if objectif:
+            return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+        return redirect("parcours:gerer_ressources", version_pk=version.pk, etape_pk=etape.pk)
+    return render(request, "parcours/gerer_ressources.html", {
+        "version": version,
+        "etape": etape,
+        "objectif": objectif,
+        "supports": supports,
+        "form": form,
+    })
+
+
+@login_required
+@require_POST
+def supprimer_ressource(request, version_pk, etape_pk, ressource_pk):
+    version = get_object_or_404(
+        VersionParcours,
+        pk=version_pk,
+        centre__in=centres_administrables(request.user),
+        statut=VersionParcours.Statut.BROUILLON,
+    )
+    etape = get_object_or_404(EtapeParcours, pk=etape_pk, version=version)
+    ressource = get_object_or_404(RessourcePedagogique, pk=ressource_pk, etape=etape)
+    objectif = ressource.objectif
+    ressource.delete()
+    messages.success(request, "Le support PDF a été retiré du brouillon.")
+    if objectif:
+        return redirect("parcours:modifier_objectif", version_pk=version.pk, etape_pk=etape.pk, objectif_pk=objectif.pk)
+    return redirect("parcours:gerer_ressources", version_pk=version.pk, etape_pk=etape.pk)
+
+
+@login_required
+def consulter_ressource(request, ressource_pk):
+    ressource = get_object_or_404(
+        RessourcePedagogique.objects.select_related("etape__version"),
+        pk=ressource_pk,
+    )
+    est_admin_centre = centres_administrables(request.user).filter(
+        pk=ressource.etape.version.centre_id
+    ).exists()
+    est_stagiaire_autorise = False
+    if getattr(request.user, "role", None) == Utilisateur.Role.ELEVE:
+        progression = _progression_stagiaire(request)
+        est_stagiaire_autorise = bool(
+            progression and progression.version_id == ressource.etape.version_id
+        )
+    if not est_admin_centre and not est_stagiaire_autorise:
+        raise PermissionDenied
+
+    telecharger = request.GET.get("telecharger") == "1"
+    if telecharger and est_stagiaire_autorise and not ressource.telechargeable:
+        raise PermissionDenied
+    nom_fichier = ressource.nom_fichier
+    response = FileResponse(
+        BytesIO(bytes(ressource.contenu)),
+        as_attachment=telecharger,
+        filename=nom_fichier,
+        content_type="application/pdf",
+    )
+    response["Content-Disposition"] = content_disposition_header(telecharger, nom_fichier)
+    response["X-Content-Type-Options"] = "nosniff"
+    response["X-Frame-Options"] = "SAMEORIGIN"
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @login_required
@@ -600,7 +739,9 @@ def etape_stagiaire(request, etape_pk):
         sous_etapes.append((sous_etape, progression_sous_etape))
 
     objectifs_data = []
-    for objectif in etape.objectifs.prefetch_related("questions_qcm").all():
+    for objectif in etape.objectifs.prefetch_related(
+        "questions_qcm", "supports_pedagogiques"
+    ).all():
         progression_objectif, _ = ProgressionObjectif.objects.get_or_create(
             reponse_etape=reponse,
             objectif=objectif,
@@ -631,6 +772,7 @@ def etape_stagiaire(request, etape_pk):
             })
         objectifs_data.append({
             "objectif": objectif,
+            "supports": objectif.supports_pedagogiques.all(),
             "progression": progression_objectif,
             "sous_etapes": [
                 {"index": index, "texte": texte, "faite": progression_objectif.sous_etapes_etats.get(str(index), False)}
@@ -674,6 +816,7 @@ def etape_stagiaire(request, etape_pk):
         "etape": etape,
         "reponse": reponse,
         "sous_etapes": sous_etapes,
+        "supports_etape": etape.supports_pedagogiques.filter(objectif__isnull=True),
         "objectifs_data": objectifs_data,
         "objectifs_total": len(objectifs_data),
         "objectifs_valides": sum(item["est_valide"] for item in objectifs_data),

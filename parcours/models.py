@@ -250,6 +250,67 @@ class ObjectifParcours(models.Model):
         return super().save(*args, **kwargs)
 
 
+class RessourcePedagogique(models.Model):
+    """Support PDF privé, rattaché à une étape ou à l’un de ses objectifs."""
+
+    etape = models.ForeignKey(
+        EtapeParcours,
+        on_delete=models.CASCADE,
+        related_name="supports_pedagogiques",
+        verbose_name="étape",
+    )
+    objectif = models.ForeignKey(
+        ObjectifParcours,
+        on_delete=models.CASCADE,
+        related_name="supports_pedagogiques",
+        null=True,
+        blank=True,
+        verbose_name="objectif",
+    )
+    titre = models.CharField("titre", max_length=180)
+    description = models.TextField("description", blank=True)
+    nom_fichier = models.CharField("nom du fichier", max_length=200)
+    contenu = models.BinaryField("contenu PDF")
+    taille = models.PositiveIntegerField("taille en octets")
+    telechargeable = models.BooleanField("téléchargement autorisé", default=False)
+    ordre = models.PositiveSmallIntegerField("ordre", default=1)
+    ajoute_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="supports_pedagogiques_ajoutes",
+        null=True,
+        blank=True,
+        verbose_name="ajouté par",
+    )
+    date_ajout = models.DateTimeField("date d’ajout", auto_now_add=True)
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        verbose_name = "support pédagogique PDF"
+        verbose_name_plural = "supports pédagogiques PDF"
+
+    def __str__(self):
+        return f"{self.titre} — {self.etape.titre}"
+
+    def clean(self):
+        super().clean()
+        if self.objectif_id and self.etape_id and self.objectif.etape_id != self.etape_id:
+            raise ValidationError({"objectif": "L’objectif doit appartenir à l’étape choisie."})
+        if self.etape_id and self.etape.version.statut != VersionParcours.Statut.BROUILLON:
+            raise ValidationError("Les supports d’une version publiée ou archivée sont conservés.")
+        if self.taille and self.taille > settings.DOCUMENT_MAX_SIZE_BYTES:
+            raise ValidationError({"contenu": "Le PDF dépasse la taille maximale de 5 Mo."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.etape.version.statut != VersionParcours.Statut.BROUILLON:
+            raise ValidationError("Les supports d’une version publiée ou archivée sont conservés.")
+        return super().delete(*args, **kwargs)
+
+
 class QuestionQCM(models.Model):
     objectif = models.ForeignKey(
         ObjectifParcours,

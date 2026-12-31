@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Supports PDF — {{ etape.titre }}{% endblock %}
+{% block content %}
+{% if objectif %}<p><a href="{% url 'parcours:modifier_objectif' version.pk etape.pk objectif.pk %}">← {{ objectif.titre }}</a></p>{% else %}<p><a href="{% url 'parcours:modifier_etape' version.pk etape.pk %}">← {{ etape.titre }}</a></p>{% endif %}
+<h1>Supports PDF{% if objectif %} — {{ objectif.titre }}{% else %} de l’étape{% endif %}</h1>
+<p>Les PDF sont stockés en privé dans MyJobPilot, accessibles aux stagiaires de ce CFA quand cette version est publiée. Chaque fichier peut peser jusqu’à 5 Mo.</p>
+<section class="card mb-4"><div class="card-body">
+  <h2 class="h4">Ajouter un support</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="mb-3{% if field.name == 'telechargeable' %} form-check{% endif %}">
+      {{ field }}<label class="form-label{% if field.name == 'telechargeable' %} form-check-label{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>{% endfor %}
+    <button class="btn btn-primary" type="submit">Ajouter le PDF au brouillon</button>
+  </form>
+</div></section>
+<section class="card"><div class="card-body"><h2 class="h4">PDF associés</h2>
+  {% if supports %}<ul class="list-group">{% for support in supports %}<li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div><strong>{{ support.titre }}</strong><div class="small text-muted">{{ support.nom_fichier }} · {{ support.taille|filesizeformat }}{% if support.telechargeable %} · téléchargement autorisé{% else %} · consultation uniquement{% endif %}</div>{% if support.description %}<p class="mb-0 mt-1">{{ support.description }}</p>{% endif %}</div>
+    <form method="post" action="{% url 'parcours:supprimer_ressource' version.pk etape.pk support.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Retirer du brouillon</button></form>
+  </li>{% endfor %}</ul>{% else %}<p>Aucun PDF n’est encore associé.</p>{% endif %}
+</div></section>
+{% endblock %}
