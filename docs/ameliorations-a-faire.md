@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après livraison du parcours stagiaire et des sous-étapes (commit `02a355b`, 30/12/2026).  
+**Référence :** branche `main` après fusion du premier réglage CFA du parcours (commit `41eea9b`, 31/12/2026).  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle et pilote CV livrés ; supports PDF en revue, autres étapes et exports à compléter |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Socle, pilote CV et supports PDF livrés ; autres étapes, validation CFA et exports à compléter |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -23,7 +23,7 @@
 | A13 | P2 | Automatiser les rappels et tâches répétitives | À cadrer |
 | A14 | P2 | Aide et accompagnement intégrés | À cadrer |
 | A15 | P3 | Espace entreprise | À cadrer |
-| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire à réaliser avant toute bascule |
+| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire livré ; interrupteur du parcours CFA livré ; test manuel local à confirmer ; gamification à cadrer |
 
 Ordre proposé : A0 est validé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque nouveau lot.
 
@@ -152,7 +152,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). Le pilote CV est livré (PR #25 à #27) : quatre objectifs avec théorie, exemples, sous-étapes cochables, autoévaluations historisées et QCM avec tentatives conservées ; le seuil est calculé précisément à 70 %. La gestion des supports PDF (étape ou objectif, stockage privé, consultation intégrée, téléchargement réglable et copie dans les nouveaux brouillons) est proposée dans la PR dédiée et reste à relire/valider. Le contenu CV reste à valider avec le CFA pilote. Les objectifs des autres étapes, la consultation référent et les exports du livret et du bilan restent à réaliser.
+**État :** socle du parcours et interface stagiaire livrés sur `main` (PR #20 et #21). Le pilote CV est livré (PR #25 à #27) : quatre objectifs avec théorie, exemples, sous-étapes cochables, autoévaluations historisées et QCM avec tentatives conservées ; le seuil est calculé précisément à 70 %. Les supports PDF privés, consultables en ligne et téléchargeables selon le réglage de chaque support, sont livrés (PR #29). La migration `parcours.0007` a été appliquée en local et `manage.py check` passe après le réglage d’activation (PR #32). Il reste à confirmer le test manuel des boutons suspension/réactivation, à valider le contenu CV avec un CFA pilote, à créer les objectifs des autres étapes, la consultation référent et les exports du livret et du bilan. Aucun déploiement VPS n’a été effectué pour ces lots.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
@@ -410,13 +410,23 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Objectif :** permettre à chaque CFA d’activer les fonctions utiles à son organisation, sans modifier les réglages ni les données des autres centres.
 
-**Première étape obligatoire — inventaire, sans ajouter de bascules :**
-- Parcourir les applications, pages, rôles, tâches planifiées et intégrations existantes ; dresser la liste des fonctions réellement disponibles et identifier qui les utilise.
-- Pour chaque fonction, noter ses dépendances, les données qu’elle lit ou crée, les notifications ou traitements qu’elle déclenche, et les effets d’une désactivation pendant une activité en cours.
-- Classer chaque réglage possible : global à la plateforme, activable par CFA, configurable par rôle, ou non désactivable parce qu’il protège le fonctionnement, les accès ou les données.
-- Examiner en priorité, sans présumer que toutes ces options seront retenues : parcours stagiaire, ressources PDF, gamification (points, niveaux et badges séparés si le code le permet), prospection et recherche d’entreprises, documents, tableaux de bord/exports, notifications/rappels et intégrations externes.
-- Repérer les fonctions qui doivent rester communes ou obligatoires, notamment connexion, permissions, sécurité, sauvegardes et journalisation ; ne pas proposer leur désactivation aux CFA.
-- Présenter l’inventaire, les dépendances et les risques à l’utilisateur avant de sélectionner les premières bascules à développer.
+**Phase 1 — inventaire terminée :**
+- L’inventaire des fonctions, dépendances, rôles et catégories est documenté dans [docs/inventaire-fonctionnalites-cfa.md](inventaire-fonctionnalites-cfa.md). Il repose sur le dépôt et les relevés d’exploitation communiqués ; il ne constitue pas un nouvel audit du VPS.
+- Les permissions, la sécurité, le RGPD, la journalisation et les sauvegardes restent des fonctions obligatoires, non désactivables par un CFA.
+
+**Phase 2 — parcours CFA livré :**
+- Le réglage est propre à chaque centre et actif par défaut pour préserver les centres existants.
+- L’administrateur autorisé peut suspendre ou réactiver le parcours depuis la page de son centre ; le réglage est journalisé.
+- En pause, le lien stagiaire disparaît et les routes/actions du parcours ne permettent plus de consulter ou modifier les données. Le stagiaire reçoit un message clair.
+- Les versions, contenus, supports PDF, réponses, tentatives et validations restent conservés. Le réglage n’agit pas sur les autres centres.
+- PR #32 est fusionnée ; la migration `parcours.0007` et `manage.py check` ont été confirmés en local. Le test manuel d’une suspension, d’une réactivation et de la reprise des résultats reste à confirmer. Pas de déploiement VPS.
+
+**Étape suivante — cadrer la gamification par CFA :**
+- Relever tous les lecteurs, calculateurs, écritures et notifications liés aux points, niveaux et badges, y compris les tableaux de bord et fiches staff.
+- Définir séparément ce que signifie « désactivé » : arrêter les nouvelles attributions et notifications de badges, masquer les indicateurs au centre, conserver toutes les attributions antérieures et les données de prospection.
+- Ne pas réutiliser les champs globaux `Badge.est_actif` ou `Niveau.est_actif` comme interrupteur CFA : le second change le calcul des niveaux et pourrait affecter d’autres centres.
+- Avant d’implémenter, vérifier qu’une désactivation pour un centre n’altère ni les résultats d’un autre centre ni les fonctions de prospection qui servent de source aux compteurs.
+- Les fonctions transverses (documents, tâches, objectifs, relances et exports) restent à examiner ensuite, après le cadrage d’accès A3.
 
 **Règles à définir pour les fonctions retenues :**
 - Donner à l’administrateur autorisé du CFA un écran simple de paramètres avec l’état, l’effet concret et les éventuelles dépendances de chaque fonction.
@@ -435,7 +445,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Une désactivation/réactivation conserve les données et le réglage initial des CFA existants ne change pas.
 - Les droits, les états actif/inactif, les dépendances et les reprises après réactivation sont testés ; CI verte.
 
-**État :** à commencer par l’inventaire du code et des fonctions existantes. Aucune bascule de fonctionnalité n’est encore décidée ni développée.
+**État :** phase d’inventaire terminée et premier réglage CFA livré ; validation fonctionnelle locale à confirmer. La prochaine étape est l’analyse détaillée de la gamification par centre. Aucune autre fonction n’est encore sélectionnée pour implémentation.
 
 ## Décisions et historique
 
@@ -451,7 +461,9 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 30/12/2026 — A2 : une première amélioration de présentation des pages stagiaire est proposée dans une PR séparée ; elle ne change pas les données ni les règles de progression.
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
-- 31/12/2026 — A16 : ajout d’un lot dont la première étape est l’inventaire complet des fonctions et dépendances activables/désactivables ; les bascules par CFA seront choisies après revue et préserveront les données.
+- 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
+- 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
+- 31/12/2026 — A16 : prochaine analyse ciblée sur les lectures et écritures de gamification pour définir une désactivation par CFA qui conserve les badges et points acquis.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
