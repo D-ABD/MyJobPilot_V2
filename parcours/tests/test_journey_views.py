@@ -195,6 +195,12 @@ class SousEtapesEtParcoursStagiaireTests(TestCase):
         self.assertContains(response, "Mes parcours en cours")
         self.assertContains(response, "Parcours vers l’alternance")
         self.assertContains(response, "Parcours métier")
+        detail = self.client.get(reverse(
+            "parcours:etape_stagiaire",
+            args=[self.etapes[EtapeParcours.Code.CV].pk],
+        ))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Étape cv")
 
     def test_formateur_peut_attribuer_plusieurs_parcours_publies(self):
         second = self._creer_version_publiee("Parcours métier", 1)
