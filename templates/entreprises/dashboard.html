@@ -42,12 +42,12 @@
     </div>
   </section>
 
-  {% include "partials/_kpi_cards.html" with kpis=kpis dashboard_style="eleve" %}
-
   {% include "partials/_progression_categories.html" with afficher_lien_tous_badges=True dashboard_style="eleve" %}
   {% else %}
     <div class="alert alert-info" role="status">La gamification est en pause pour votre centre. Vos démarches continuent d’être enregistrées.</div>
   {% endif %}
+
+  {% include "partials/_kpi_cards.html" with kpis=kpis dashboard_style="eleve" %}
 
   <section class="table-card mt-4" aria-labelledby="titre-taches-dashboard">
     <div class="table-header">
