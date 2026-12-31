@@ -10,6 +10,12 @@ def creer_notification(destinataire, type, message, lien=""):
     """
     if destinataire is None or not destinataire.is_active:
         return None
+    if type in {TypeNotification.STATUT_CHANGE, TypeNotification.RELANCE_CREEE}:
+        if not destinataire.notifications_prospection:
+            return None
+    if type in {TypeNotification.BADGE_OBTENU, TypeNotification.PROGRESSION_BADGE}:
+        if not destinataire.notifications_gamification:
+            return None
     return Notification.objects.create(
         destinataire=destinataire,
         type=type,
