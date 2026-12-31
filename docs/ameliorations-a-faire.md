@@ -23,7 +23,7 @@
 | A13 | P2 | Automatiser les rappels et tâches répétitives | À cadrer |
 | A14 | P2 | Aide et accompagnement intégrés | À cadrer |
 | A15 | P3 | Espace entreprise | À cadrer |
-| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire livré ; interrupteur du parcours CFA livré ; test manuel local à confirmer ; gamification à cadrer |
+| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire et interrupteur parcours livrés ; test manuel à confirmer ; cadrage gamification documenté, règles à valider |
 
 Ordre proposé : A0 est validé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque nouveau lot.
 
@@ -421,12 +421,13 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les versions, contenus, supports PDF, réponses, tentatives et validations restent conservés. Le réglage n’agit pas sur les autres centres.
 - PR #32 est fusionnée ; la migration `parcours.0007` et `manage.py check` ont été confirmés en local. Le test manuel d’une suspension, d’une réactivation et de la reprise des résultats reste à confirmer. Pas de déploiement VPS.
 
-**Étape suivante — cadrer la gamification par CFA :**
-- Relever tous les lecteurs, calculateurs, écritures et notifications liés aux points, niveaux et badges, y compris les tableaux de bord et fiches staff.
-- Définir séparément ce que signifie « désactivé » : arrêter les nouvelles attributions et notifications de badges, masquer les indicateurs au centre, conserver toutes les attributions antérieures et les données de prospection.
-- Ne pas réutiliser les champs globaux `Badge.est_actif` ou `Niveau.est_actif` comme interrupteur CFA : le second change le calcul des niveaux et pourrait affecter d’autres centres.
-- Avant d’implémenter, vérifier qu’une désactivation pour un centre n’altère ni les résultats d’un autre centre ni les fonctions de prospection qui servent de source aux compteurs.
-- Les fonctions transverses (documents, tâches, objectifs, relances et exports) restent à examiner ensuite, après le cadrage d’accès A3.
+**Cadrage gamification documenté :** [docs/a16-gamification-par-centre.md](a16-gamification-par-centre.md) cartographie les calculs, lecteurs, attributions, points et notifications.
+- Le réglage envisagé masque et suspend la gamification pour un centre ; il ne désactive ni prospections ni relances.
+- Les XP sont dérivés des démarches et ne sont pas un solde stocké. Le comportement recommandé est de conserver ce calcul et de réafficher à la reprise toute l’activité conservée.
+- Le mécanisme actuel pourrait attribuer à la reprise les badges dont les seuils ont été atteints pendant la pause, avec notifications. La politique de rattrapage doit être validée avant code.
+- Ne pas réutiliser `Badge.est_actif` ni `Niveau.est_actif`, qui sont globaux.
+- L’admin général gère tous les CFA ; l’admin CFA seulement ses centres affectés actifs.
+- Prochaine action après validation de ces règles : concevoir le réglage de gamification et ajouter des tests d’isolation sur deux centres. Les autres fonctions transversales restent ensuite à cadrer, en lien avec A3.
 
 **Règles à définir pour les fonctions retenues :**
 - Donner à l’administrateur autorisé du CFA un écran simple de paramètres avec l’état, l’effet concret et les éventuelles dépendances de chaque fonction.
@@ -440,7 +441,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 **Critères de fin :**
 - L’inventaire des fonctions et de leurs dépendances est relu avant le choix des bascules.
 - Chaque fonction retenue a un comportement documenté en état actif et inactif, y compris pour les données existantes et les tâches planifiées.
-- Un administrateur CFA ne peut modifier que son centre ; un changement n’affecte pas les autres centres.
+- L’administrateur général peut gérer tous les centres ; un administrateur CFA ne peut modifier que ses centres affectés actifs. Un changement n’affecte pas les autres centres.
 - Les permissions et traitements côté serveur correspondent à l’état affiché dans l’interface.
 - Une désactivation/réactivation conserve les données et le réglage initial des CFA existants ne change pas.
 - Les droits, les états actif/inactif, les dépendances et les reprises après réactivation sont testés ; CI verte.
@@ -464,7 +465,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A16 : inventaire des fonctionnalités et dépendances publié dans `docs/inventaire-fonctionnalites-cfa.md` (PR #31).
 - 31/12/2026 — A16 : premier interrupteur CFA du parcours livré par la PR #32 ; la migration est appliquée localement et le contrôle Django passe. Le test manuel de pause/réactivation reste à confirmer ; aucun déploiement VPS.
 - 31/12/2026 — A16 : confirmé que l’administrateur général peut gérer tous les centres grâce au périmètre commun `centres_administrables`; les administrateurs CFA restent limités à leurs affectations actives.
-- 31/12/2026 — A16 : prochaine analyse ciblée sur les lectures et écritures de gamification pour définir une désactivation par CFA qui conserve les badges et points acquis.
+- 31/12/2026 — A16 : analyse détaillée des lecteurs/écritures de gamification et du comportement de reprise consignée dans `docs/a16-gamification-par-centre.md`; le choix des notifications de rattrapage reste à valider.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
