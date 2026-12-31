@@ -34,6 +34,16 @@
     <form method="post" action="{% url 'parcours:creer_brouillon' item.parcours.pk %}" class="my-3">{% csrf_token %}
       <button class="btn btn-outline-primary" type="submit">Créer un brouillon {% if item.version_courante %}à partir de la version courante{% else %}avec les étapes de départ{% endif %}</button>
     </form>
+    {% if item.version_source %}
+    <form method="post" action="{% url 'parcours:dupliquer_parcours' item.version_source.pk %}" class="card card-body mb-3">
+      {% csrf_token %}
+      <label class="form-label" for="copie-nom-{{ item.parcours.pk }}">Créer un parcours indépendant à partir de cette version</label>
+      <div class="input-group">
+        <input class="form-control" id="copie-nom-{{ item.parcours.pk }}" name="nom" maxlength="160" required placeholder="Nom du nouveau parcours">
+        <button class="btn btn-outline-primary" type="submit">Dupliquer le parcours</button>
+      </div>
+    </form>
+    {% endif %}
     <h3 class="h5">Versions</h3>
     <div class="table-responsive"><table class="table align-middle">
       <thead><tr><th>Version</th><th>État</th><th>Créée le</th><th>Actions</th></tr></thead>
