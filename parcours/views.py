@@ -1166,11 +1166,25 @@ def _progression_stagiaire(request, etape_pk=None):
 @login_required
 def mon_parcours(request):
     progression = _progression_stagiaire(request)
+    progressions_actives = ProgressionParcours.objects.filter(
+        stagiaire=request.user,
+        version__centre_id=request.user.centre_id,
+        statut=ProgressionParcours.Statut.EN_COURS,
+    ).select_related("version", "version__parcours").order_by("-date_debut")
+    versions_deja_traitees = ProgressionParcours.objects.filter(
+        stagiaire=request.user,
+        statut__in=[
+            ProgressionParcours.Statut.EN_COURS,
+            ProgressionParcours.Statut.TERMINEE,
+        ],
+    ).values_list("version_id", flat=True)
     versions_disponibles = VersionParcours.objects.filter(
         centre_id=request.user.centre_id,
         est_courante=True,
         statut=VersionParcours.Statut.PUBLIEE,
-    ).select_related("parcours").order_by("parcours__nom")
+    ).exclude(pk__in=versions_deja_traitees).select_related(
+        "parcours"
+    ).order_by("parcours__nom")
     historique = []
     anciennes = ProgressionParcours.objects.filter(
         stagiaire=request.user,
@@ -1205,11 +1219,10 @@ def mon_parcours(request):
     ).exclude(
         statut=DemandeChangementParcours.Statut.EN_ATTENTE,
     ).select_related("version_cible", "version_cible__parcours").order_by("-date_decision").first()
-    if progression:
-        versions_disponibles = versions_disponibles.exclude(pk=progression.version_id)
     if progression is None:
         return render(request, "parcours/mon_parcours.html", {
             "progression": None,
+            "progressions_actives": progressions_actives,
             "etapes": [],
             "versions_disponibles": versions_disponibles,
             "demande_en_attente": None,
@@ -1243,6 +1256,7 @@ def mon_parcours(request):
         })
     return render(request, "parcours/mon_parcours.html", {
         "progression": progression,
+        "progressions_actives": progressions_actives,
         "etapes": donnees_etapes,
         "versions_disponibles": versions_disponibles,
         "demande_en_attente": demande_en_attente,
@@ -1258,13 +1272,6 @@ def commencer_parcours(request, version_pk):
         raise Http404
     if not _parcours_est_actif(request.user.centre_id):
         raise Http404
-    if ProgressionParcours.objects.filter(
-        stagiaire=request.user,
-        version__centre_id=request.user.centre_id,
-        statut=ProgressionParcours.Statut.EN_COURS,
-    ).exists():
-        messages.error(request, "Pour changer de parcours, demande l’accord de ton référent.")
-        return redirect("parcours:mon_parcours")
     version = get_object_or_404(
         VersionParcours,
         pk=version_pk,
@@ -1272,16 +1279,22 @@ def commencer_parcours(request, version_pk):
         est_courante=True,
         statut=VersionParcours.Statut.PUBLIEE,
     )
-    progression, _ = ProgressionParcours.objects.get_or_create(
+    progression, creee = ProgressionParcours.objects.get_or_create(
         stagiaire=request.user,
         version=version,
         defaults={"statut": ProgressionParcours.Statut.EN_COURS},
     )
-    if progression.statut == ProgressionParcours.Statut.ABANDONNEE:
-        progression.statut = ProgressionParcours.Statut.EN_COURS
-        progression.date_fin = None
-        progression.save(update_fields=["statut", "date_fin", "date_modification"])
-    messages.success(request, f"Tu as commencé « {version.parcours.nom} », v{version.numero}.")
+    if progression.statut == ProgressionParcours.Statut.TERMINEE:
+        messages.info(request, f"Tu as déjà terminé « {version.parcours.nom} », v{version.numero}.")
+    else:
+        if progression.statut == ProgressionParcours.Statut.ABANDONNEE:
+            progression.statut = ProgressionParcours.Statut.EN_COURS
+            progression.date_fin = None
+            progression.save(update_fields=["statut", "date_fin", "date_modification"])
+        if creee:
+            messages.success(request, f"Tu as commencé « {version.parcours.nom} », v{version.numero}.")
+        else:
+            messages.success(request, f"« {version.parcours.nom} », v{version.numero}, est ajouté à tes parcours en cours.")
     return redirect("parcours:mon_parcours")
 
 
