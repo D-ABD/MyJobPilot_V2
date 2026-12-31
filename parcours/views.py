@@ -13,11 +13,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db.models import Max
 from django.views.decorators.http import require_POST
 
 from comptes.centre_permissions import centres_administrables
+from comptes.models import ScopeSuperviseur
 from .forms import (
     AideEtapeForm,
     EtapeParcoursForm,
@@ -34,10 +36,12 @@ from .contenu_cv import OBJECTIFS_CV_INITIAUX
 from .contenu_etapes_suivantes import OBJECTIFS_AUTRES_ETAPES_INITIAUX
 from .models import (
     ConfigurationParcoursCentre,
+    DemandeChangementParcours,
     EtapeParcours,
     FichierPedagogique,
     HistoriqueAutoEvaluationObjectif,
     ObjectifParcours,
+    ParcoursCentre,
     ProgressionParcours,
     ProgressionObjectif,
     ProgressionSousEtape,
@@ -149,11 +153,17 @@ def administration_index(request):
 @login_required
 def administration_centre(request, centre_pk):
     centre = _centre_autorise(request, centre_pk)
-    versions = VersionParcours.objects.filter(centre=centre).select_related("cree_par")
+    parcours_liste = []
+    for parcours in ParcoursCentre.objects.filter(centre=centre).order_by("nom"):
+        versions = list(parcours.versions.select_related("cree_par").order_by("-numero"))
+        parcours_liste.append({
+            "parcours": parcours,
+            "versions": versions,
+            "version_courante": next((item for item in versions if item.est_courante), None),
+        })
     return render(request, "parcours/administration_centre.html", {
         "centre": centre,
-        "versions": versions,
-        "version_courante": versions.filter(est_courante=True).first(),
+        "parcours_liste": parcours_liste,
         "parcours_actif": _parcours_est_actif(centre.pk),
         "gamification_active": (
             ConfigurationGamificationCentre.objects.filter(centre=centre)
