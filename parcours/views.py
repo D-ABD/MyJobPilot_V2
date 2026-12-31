@@ -16,7 +16,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.views.decorators.http import require_POST
 
 from comptes.centre_permissions import centres_administrables
@@ -160,6 +160,7 @@ def administration_centre(request, centre_pk):
         parcours_liste.append({
             "parcours": parcours,
             "versions": versions,
+            "progressions_count": ProgressionParcours.objects.filter(version__parcours=parcours).count(),
             "version_courante": next((item for item in versions if item.est_courante), None),
             "version_source": next((item for item in versions if item.est_courante), versions[0] if versions else None),
         })
@@ -600,6 +601,83 @@ def supprimer_parcours(request, parcours_pk):
         return redirect("parcours:administration_centre", centre_pk=centre_pk)
 
     messages.success(request, f"Le parcours « {nom} » et ses versions inutilisées ont été supprimés.")
+    return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+
+@login_required
+@require_POST
+def supprimer_parcours_force(request, parcours_pk):
+    centre_pk = None
+    nom = None
+    try:
+        with transaction.atomic():
+            parcours = get_object_or_404(
+                ParcoursCentre.objects.select_for_update().select_related("centre"),
+                pk=parcours_pk,
+                centre__in=centres_administrables(request.user),
+            )
+            centre_pk = parcours.centre_id
+            nom = parcours.nom
+            if (request.POST.get("confirmation") or "").strip() != nom:
+                messages.error(
+                    request,
+                    "Le nom saisi ne correspond pas. Aucun élément n’a été supprimé.",
+                )
+                return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+            versions = VersionParcours.objects.select_for_update().filter(parcours=parcours)
+            progressions = ProgressionParcours.objects.select_for_update().filter(version__parcours=parcours)
+            nombre_versions = versions.count()
+            nombre_progressions = progressions.count()
+            nombre_stagiaires = progressions.values("stagiaire_id").distinct().count()
+            demandes = DemandeChangementParcours.objects.filter(
+                Q(progression_source__version__parcours=parcours)
+                | Q(version_cible__parcours=parcours)
+            ).distinct()
+            nombre_demandes = demandes.count()
+
+            # Remove protected historical references before deleting the versions.
+            demandes.delete()
+            fichiers = FichierPedagogique.objects.filter(
+                supports_pedagogiques__etape__version__parcours=parcours
+            ).distinct()
+            RessourcePedagogique.objects.filter(
+                etape__version__parcours=parcours
+            ).delete()
+            for fichier in fichiers:
+                if not fichier.supports_pedagogiques.exists():
+                    fichier.delete()
+            progressions.delete()
+            versions.delete()
+            parcours_id = parcours.pk
+            parcours.delete()
+
+            JournalAction.objects.create(
+                utilisateur=request.user,
+                action=JournalAction.Action.PARCOURS_SUPPRIME_FORCE,
+                cible_type="ParcoursCentre",
+                cible_id=str(parcours_id),
+                details={
+                    "centre_id": centre_pk,
+                    "parcours_nom": nom,
+                    "effacement_force": True,
+                    "versions": nombre_versions,
+                    "progressions": nombre_progressions,
+                    "stagiaires_concernes": nombre_stagiaires,
+                    "demandes_changement": nombre_demandes,
+                },
+            )
+    except ProtectedError:
+        messages.error(
+            request,
+            "Une autre donnée protège encore ce parcours. Rien n’a été supprimé.",
+        )
+        return redirect("parcours:administration_centre", centre_pk=centre_pk)
+
+    messages.success(
+        request,
+        f"Le parcours « {nom} » et toutes ses données de progression ont été définitivement supprimés.",
+    )
     return redirect("parcours:administration_centre", centre_pk=centre_pk)
 
 
