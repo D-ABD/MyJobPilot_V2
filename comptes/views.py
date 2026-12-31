@@ -2,6 +2,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
@@ -69,6 +71,18 @@ def mon_compte(request):
 @login_required
 def en_attente(request):
     return render(request, "comptes/en_attente.html")
+
+
+@login_required
+@require_POST
+def changer_theme(request):
+    """Enregistre le thème choisi depuis le bouton d’affichage."""
+    theme = request.POST.get("theme")
+    if theme not in {"light", "dark"}:
+        return JsonResponse({"error": "Thème invalide."}, status=400)
+    request.user.theme_preference = theme
+    request.user.save(update_fields=["theme_preference"])
+    return JsonResponse({"theme": theme})
 
 
 @login_required
