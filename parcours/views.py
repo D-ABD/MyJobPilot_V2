@@ -1302,7 +1302,9 @@ def commencer_parcours(request, version_pk=None):
 @login_required
 @require_POST
 def demander_changement_parcours(request):
-    progression_id = request.POST.get("progression_source")
+    progression_id = request.POST.get("progression_source", "")
+    if progression_id and not progression_id.isdigit():
+        progression_id = ""
     progression = ProgressionParcours.objects.filter(
         pk=progression_id,
         stagiaire=request.user,
@@ -1363,6 +1365,8 @@ def attribuer_parcours_eleve(request, eleve_pk):
         raise Http404
 
     identifiants = request.POST.getlist("versions")
+    if any(not identifiant.isdigit() for identifiant in identifiants):
+        raise Http404
     if not identifiants:
         messages.info(request, "Sélectionne au moins un parcours publié à attribuer.")
         return redirect("staff:detail_eleve", pk=eleve.pk)
