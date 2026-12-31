@@ -79,6 +79,7 @@
             <h2 class="sidebar-section-title" id="nav-compte-label">Compte</h2>
             <a class="nav-link-custom" href="{% url 'comptes:notifications' %}"><i class="bi bi-bell" aria-hidden="true"></i>Notifications<span id="notifications-count-mobile" class="badge rounded-pill text-bg-danger nav-counter{% if not notifications_non_lues %} d-none{% endif %}" aria-live="polite">{{ notifications_non_lues }}</span></a>
             <a class="nav-link-custom" href="{% url 'comptes:mon_compte' %}"><i class="bi bi-person-circle" aria-hidden="true"></i>Mon profil</a>
+            <a class="nav-link-custom" href="{% url 'comptes:parametres' %}"><i class="bi bi-gear" aria-hidden="true"></i>Paramètres</a>
             {% if user.role == "eleve" %}
               <a class="nav-link-custom" href="{% url 'documents:list' %}"><i class="bi bi-folder2" aria-hidden="true"></i>Mes documents</a>
               <a class="nav-link-custom" href="{% url 'rgpd:demandes_rgpd_list' %}"><i class="bi bi-shield-check" aria-hidden="true"></i>Mes demandes RGPD</a>
