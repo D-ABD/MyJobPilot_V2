@@ -44,7 +44,8 @@
       {% include "partials/_progression_categories.html" with afficher_lien_tous_badges=False dashboard_style="eleve" %}
       {% if historique_relances %}<p class="small text-body-secondary mb-0">{{ historique_relances|length }} événement{{ historique_relances|length|pluralize:"s" }} de relance récent{{ historique_relances|length|pluralize:"s" }}</p>{% endif %}
     </div>
-  </section>  {% endif %}
+  </section>
+  {% endif %}
 
   <div class="card mb-4">
     <div class="card-header"><h2 class="h5 mb-0">Codes ROME</h2></div>
