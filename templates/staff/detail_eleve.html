@@ -47,6 +47,46 @@
   </section>
   {% endif %}
 
+  <section class="detail-card mb-4" aria-labelledby="parcours-eleve-title">
+    <div class="card-header"><h2 class="h5 mb-0" id="parcours-eleve-title">Parcours de formation</h2></div>
+    <div class="card-body">
+      <p>Attribue un ou plusieurs parcours publiés selon le besoin de l’élève. Les parcours restent séparés et chacun conserve ses propres validations.</p>
+      {% if parcours_progressions_actives %}
+      <h3 class="h6">Parcours en cours</h3>
+      <ul class="mb-3">
+        {% for progression_parcours in parcours_progressions_actives %}
+        <li>{{ progression_parcours.version.parcours.nom }} · v{{ progression_parcours.version.numero }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if parcours_versions_publiees %}
+      <form method="post" action="{% url 'parcours:attribuer_parcours_eleve' eleve.pk %}">
+        {% csrf_token %}
+        <fieldset>
+          <legend class="h6">Parcours publiés de {{ eleve.centre.nom }}</legend>
+          {% for version in parcours_versions_publiees %}
+          <div class="form-check mb-2">
+            {% if version.pk in parcours_versions_terminees %}
+            <input class="form-check-input" type="checkbox" id="parcours-{{ version.pk }}" disabled>
+            <label class="form-check-label" for="parcours-{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }} <span class="badge text-bg-secondary">Déjà terminé</span></label>
+            {% elif version.pk in parcours_versions_actives %}
+            <input class="form-check-input" type="checkbox" id="parcours-{{ version.pk }}" disabled checked>
+            <label class="form-check-label" for="parcours-{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }} <span class="badge text-bg-success">En cours</span></label>
+            {% else %}
+            <input class="form-check-input" type="checkbox" id="parcours-{{ version.pk }}" name="versions" value="{{ version.pk }}">
+            <label class="form-check-label" for="parcours-{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }}</label>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </fieldset>
+        <button class="btn btn-primary mt-2" type="submit">Attribuer les parcours sélectionnés</button>
+      </form>
+      {% else %}
+      <p class="mb-0">Aucun parcours publié n’est disponible pour ce centre. Les brouillons restent réservés aux formateurs jusqu’à leur publication.</p>
+      {% endif %}
+    </div>
+  </section>
+
   <div class="card mb-4">
     <div class="card-header"><h2 class="h5 mb-0">Codes ROME</h2></div>
     <form method="post" action="{% url 'staff:modifier_codes_rome' eleve.pk %}" class="card-body">
