@@ -1342,6 +1342,66 @@ def demander_changement_parcours(request):
     return redirect("parcours:mon_parcours")
 
 
+
+@login_required
+@require_POST
+def attribuer_parcours_eleve(request, eleve_pk):
+    eleve = get_object_or_404(
+        Utilisateur,
+        pk=eleve_pk,
+        role=Utilisateur.Role.ELEVE,
+        is_valide=True,
+    )
+    if not eleve.centre_id or not _version_est_dans_perimetre_referent(
+        request.user, eleve.centre_id
+    ):
+        raise Http404
+
+    identifiants = request.POST.getlist("versions")
+    if not identifiants:
+        messages.info(request, "Sélectionne au moins un parcours publié à attribuer.")
+        return redirect("staff:detail_eleve", pk=eleve.pk)
+    versions = list(
+        VersionParcours.objects.filter(
+            pk__in=identifiants,
+            centre_id=eleve.centre_id,
+            statut=VersionParcours.Statut.PUBLIEE,
+            est_courante=True,
+        ).select_related("parcours")
+    )
+    if len(versions) != len(set(identifiants)):
+        raise Http404
+
+    ajoutees = 0
+    deja_actives = 0
+    deja_terminees = 0
+    with transaction.atomic():
+        for version in versions:
+            progression, creee = ProgressionParcours.objects.get_or_create(
+                stagiaire=eleve,
+                version=version,
+                defaults={"statut": ProgressionParcours.Statut.EN_COURS},
+            )
+            if creee:
+                ajoutees += 1
+            elif progression.statut == ProgressionParcours.Statut.ABANDONNEE:
+                progression.statut = ProgressionParcours.Statut.EN_COURS
+                progression.date_fin = None
+                progression.save(update_fields=["statut", "date_fin", "date_modification"])
+                ajoutees += 1
+            elif progression.statut == ProgressionParcours.Statut.TERMINEE:
+                deja_terminees += 1
+            else:
+                deja_actives += 1
+
+    messages.success(
+        request,
+        f"{ajoutees} parcours attribué(s) au stagiaire. "
+        f"{deja_actives} déjà en cours ; {deja_terminees} déjà terminé(s).",
+    )
+    return redirect("staff:detail_eleve", pk=eleve.pk)
+
+
 def _version_est_dans_perimetre_referent(user, centre_id):
     if user.is_superuser or user.role == Utilisateur.Role.ADMIN:
         return True
