@@ -23,6 +23,7 @@
 | A13 | P2 | Automatiser les rappels et tâches répétitives | À cadrer |
 | A14 | P2 | Aide et accompagnement intégrés | À cadrer |
 | A15 | P3 | Espace entreprise | À cadrer |
+| A16 | P1 | Inventorier et configurer les fonctionnalités par CFA | Inventaire à réaliser avant toute bascule |
 
 Ordre proposé : A0 est validé. A3 doit cadrer les règles d’accès avant les fonctions A6 à A8 qui rapprochent les données des entreprises, des stagiaires et des référents. Les priorités et dépendances restent à confirmer avant chaque nouveau lot.
 
@@ -405,6 +406,37 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **État :** Piste à long terme ; valider le besoin et les règles de partage avant estimation.
 
+## A16 — Inventorier et configurer les fonctionnalités par CFA
+
+**Objectif :** permettre à chaque CFA d’activer les fonctions utiles à son organisation, sans modifier les réglages ni les données des autres centres.
+
+**Première étape obligatoire — inventaire, sans ajouter de bascules :**
+- Parcourir les applications, pages, rôles, tâches planifiées et intégrations existantes ; dresser la liste des fonctions réellement disponibles et identifier qui les utilise.
+- Pour chaque fonction, noter ses dépendances, les données qu’elle lit ou crée, les notifications ou traitements qu’elle déclenche, et les effets d’une désactivation pendant une activité en cours.
+- Classer chaque réglage possible : global à la plateforme, activable par CFA, configurable par rôle, ou non désactivable parce qu’il protège le fonctionnement, les accès ou les données.
+- Examiner en priorité, sans présumer que toutes ces options seront retenues : parcours stagiaire, ressources PDF, gamification (points, niveaux et badges séparés si le code le permet), prospection et recherche d’entreprises, documents, tableaux de bord/exports, notifications/rappels et intégrations externes.
+- Repérer les fonctions qui doivent rester communes ou obligatoires, notamment connexion, permissions, sécurité, sauvegardes et journalisation ; ne pas proposer leur désactivation aux CFA.
+- Présenter l’inventaire, les dépendances et les risques à l’utilisateur avant de sélectionner les premières bascules à développer.
+
+**Règles à définir pour les fonctions retenues :**
+- Donner à l’administrateur autorisé du CFA un écran simple de paramètres avec l’état, l’effet concret et les éventuelles dépendances de chaque fonction.
+- Appliquer les changements uniquement au centre autorisé ; décider séparément si un administrateur plateforme doit pouvoir interdire globalement une fonction.
+- Appliquer chaque état côté serveur et dans l’interface : masquer les entrées inutilisables, bloquer les routes/actions hors périmètre, et arrêter les traitements ou écritures associés.
+- Désactiver une fonction sans supprimer ses contenus, historiques, résultats ni paramètres. Sa réactivation doit permettre de retrouver les données conservées.
+- Garder par défaut l’état actuel des centres pour éviter une régression au déploiement ; définir explicitement les valeurs initiales d’un nouveau centre.
+- Afficher une confirmation lorsque la désactivation suspend une activité en cours et préciser ce que verront les stagiaires et les référents.
+- Tracer l’auteur, le centre, la fonction et la date de chaque changement, sans exposer de données personnelles inutiles.
+
+**Critères de fin :**
+- L’inventaire des fonctions et de leurs dépendances est relu avant le choix des bascules.
+- Chaque fonction retenue a un comportement documenté en état actif et inactif, y compris pour les données existantes et les tâches planifiées.
+- Un administrateur CFA ne peut modifier que son centre ; un changement n’affecte pas les autres centres.
+- Les permissions et traitements côté serveur correspondent à l’état affiché dans l’interface.
+- Une désactivation/réactivation conserve les données et le réglage initial des CFA existants ne change pas.
+- Les droits, les états actif/inactif, les dépendances et les reprises après réactivation sont testés ; CI verte.
+
+**État :** à commencer par l’inventaire du code et des fonctions existantes. Aucune bascule de fonctionnalité n’est encore décidée ni développée.
+
 ## Décisions et historique
 
 Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers les issues/PR et dates de validation. Mettre à jour l’état d’un lot uniquement après avoir défini ses critères et réalisé la revue du résultat.
@@ -419,6 +451,7 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 30/12/2026 — A2 : une première amélioration de présentation des pages stagiaire est proposée dans une PR séparée ; elle ne change pas les données ni les règles de progression.
 - 30/12/2026 — A2 : ajout au plan de la trame pédagogique inspirée du livret AFPA, de la distinction entre livret personnalisé et bilan exportable, et des adaptations nécessaires pour préserver la progression libre du stagiaire.
 - 31/12/2026 — A2 : ajout au plan des supports PDF créés par le CFA puis téléversés, rattachés aux versions du parcours, consultables dans l’application et téléchargeables selon un réglage par document ; stockage privé et isolation par centre requis.
+- 31/12/2026 — A16 : ajout d’un lot dont la première étape est l’inventaire complet des fonctions et dépendances activables/désactivables ; les bascules par CFA seront choisies après revue et préserveront les données.
 - 27/12/2026 — Ajout des besoins CFA/stagiaires et du référentiel entreprise par métier, en tenant compte des modèles existants. Aucun de ces lots n’est encore décidé pour développement.
 - 27/12/2026 — Décision A6 : une même entreprise peut être prospectée par un stagiaire pour plusieurs métiers, avec une prospection distincte par métier.
 - 27/12/2026 — A0 : Redis configuré sur localhost:6379 mais inaccessible ; aucune unité locale et connexion TCP refusée.
