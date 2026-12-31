@@ -1069,10 +1069,16 @@ def mon_parcours(request):
     ).select_related("version", "version__parcours").order_by("-date_modification")
     for ancienne in anciennes:
         total_objectifs = ObjectifParcours.objects.filter(etape__version=ancienne.version).count()
-        objectifs_valides = TentativeQCM.objects.filter(
+        objectifs_valides_ids = TentativeQCM.objects.filter(
             progression_objectif__reponse_etape__progression=ancienne,
             est_validee=True,
-        ).values("progression_objectif__objectif_id").distinct().count()
+        ).values_list("progression_objectif__objectif_id", flat=True).distinct()
+        objectifs_valides = list(
+            ObjectifParcours.objects.filter(
+                etape__version=ancienne.version,
+                pk__in=objectifs_valides_ids,
+            ).select_related("etape").order_by("etape__ordre", "ordre")
+        )
         historique.append({
             "progression": ancienne,
             "total_objectifs": total_objectifs,
