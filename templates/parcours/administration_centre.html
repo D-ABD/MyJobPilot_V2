@@ -4,6 +4,31 @@
 <p><a href="{% url 'parcours:administration_index' %}">← Centres</a></p>
 <h1>Parcours — {{ centre.nom }}</h1>
 <p>Les réponses des stagiaires restent rattachées à la version qu’ils ont commencée.</p>
+<section class="card mb-4" aria-labelledby="parcours-activation-title">
+  <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h2 class="h5 mb-1" id="parcours-activation-title">Accès au parcours</h2>
+      {% if parcours_actif %}
+        <p class="mb-0">Le parcours est actif pour les stagiaires de ce centre.</p>
+      {% else %}
+        <p class="mb-0">Le parcours est suspendu. Les contenus et résultats existants sont conservés.</p>
+      {% endif %}
+    </div>
+    <form method="post" action="{% url 'parcours:changer_activation_parcours' centre.pk %}">
+      {% csrf_token %}
+      {% if parcours_actif %}
+        <input type="hidden" name="action" value="desactiver">
+        <button class="btn btn-outline-danger" type="submit"
+          onclick="return confirm('Suspendre le parcours pour les stagiaires de ce CFA ? Les contenus et résultats seront conservés.')">
+          Suspendre le parcours
+        </button>
+      {% else %}
+        <input type="hidden" name="action" value="activer">
+        <button class="btn btn-primary" type="submit">Réactiver le parcours</button>
+      {% endif %}
+    </form>
+  </div>
+</section>
 {% if version_courante %}<div class="alert alert-success">Version courante publiée : v{{ version_courante.numero }}.</div>{% else %}<div class="alert alert-info">Aucune version n’est encore publiée pour ce centre.</div>{% endif %}
 <form method="post" action="{% url 'parcours:creer_brouillon' centre.pk %}" class="mb-4">{% csrf_token %}
   <button class="btn btn-primary" type="submit">Créer un brouillon {% if version_courante %}à partir de la version courante{% else %}avec les quatre étapes{% endif %}</button>
