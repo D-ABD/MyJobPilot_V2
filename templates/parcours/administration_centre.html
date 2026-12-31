@@ -3,7 +3,7 @@
 {% block content %}
 <p><a href="{% url 'parcours:administration_index' %}">← Centres</a></p>
 <h1>Parcours — {{ centre.nom }}</h1>
-<p>Les réponses des stagiaires restent rattachées à la version qu’ils ont commencée.</p>
+<p>Chaque parcours a ses versions. Les progressions stagiaires restent rattachées à la version suivie.</p>
 <section class="card mb-4" aria-labelledby="centre-settings-title">
   <div class="card-body">
     <h2 class="h5" id="centre-settings-title">Paramètres du centre</h2>
@@ -11,14 +11,54 @@
     <a class="btn btn-outline-primary" href="{% url 'comptes:parametres' %}?centre={{ centre.pk }}">Ouvrir les paramètres de {{ centre.nom }}</a>
   </div>
 </section>
-{% if version_courante %}<div class="alert alert-success">Version courante publiée : v{{ version_courante.numero }}.</div>{% else %}<div class="alert alert-info">Aucune version n’est encore publiée pour ce centre.</div>{% endif %}
-<form method="post" action="{% url 'parcours:creer_brouillon' centre.pk %}" class="mb-4">{% csrf_token %}
-  <button class="btn btn-primary" type="submit">Créer un brouillon {% if version_courante %}à partir de la version courante{% else %}avec les quatre étapes{% endif %}</button>
+<form method="post" action="{% url 'parcours:creer_parcours' centre.pk %}" class="card card-body mb-4">
+  {% csrf_token %}
+  <h2 class="h5">Créer un parcours</h2>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-9"><label class="form-label" for="parcours-nom">Nom du parcours</label><input id="parcours-nom" class="form-control" name="nom" maxlength="160" required placeholder="Ex. Recherche d’alternance"></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Créer</button></div>
+  </div>
 </form>
-<h2 class="h4">Versions</h2>
-<div class="table-responsive"><table class="table">
-<thead><tr><th>Version</th><th>État</th><th>Créée le</th><th></th></tr></thead><tbody>
-{% for version in versions %}<tr><td>v{{ version.numero }}</td><td>{{ version.get_statut_display }}{% if version.est_courante %} · courante{% endif %}</td><td>{{ version.date_creation|date:"d/m/Y H:i" }}</td><td><a href="{% url 'parcours:administration_version' version.pk %}">Ouvrir</a></td></tr>
-{% empty %}<tr><td colspan="4">Aucune version.</td></tr>{% endfor %}
-</tbody></table></div>
+{% for item in parcours_liste %}
+<section class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h2 class="h4 mb-1">{{ item.parcours.nom }}</h2>
+        {% if item.version_courante %}<p class="text-success mb-0">Version publiée courante : v{{ item.version_courante.numero }}.</p>{% else %}<p class="text-muted mb-0">Aucune version publiée pour ce parcours.</p>{% endif %}
+      </div>
+      <form method="post" action="{% url 'parcours:supprimer_parcours' item.parcours.pk %}" onsubmit="return confirm('Supprimer ce parcours et toutes ses versions inutilisées ? Cette action est définitive.');">
+        {% csrf_token %}<button class="btn btn-outline-danger" type="submit">Supprimer le parcours</button>
+      </form>
+    </div>
+    <form method="post" action="{% url 'parcours:creer_brouillon' item.parcours.pk %}" class="my-3">{% csrf_token %}
+      <button class="btn btn-outline-primary" type="submit">Créer un brouillon {% if item.version_courante %}à partir de la version courante{% else %}avec les étapes de départ{% endif %}</button>
+    </form>
+    <h3 class="h5">Versions</h3>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Version</th><th>État</th><th>Créée le</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for version in item.versions %}
+        <tr>
+          <td>v{{ version.numero }}</td>
+          <td>{{ version.get_statut_display }}{% if version.est_courante %} · courante{% endif %}</td>
+          <td>{{ version.date_creation|date:"d/m/Y H:i" }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'parcours:administration_version' version.pk %}">Ouvrir</a>
+              <form method="post" action="{% url 'parcours:dupliquer_version' version.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary" type="submit">Dupliquer en brouillon</button></form>
+              {% if version.statut == "brouillon" %}
+              <form method="post" action="{% url 'parcours:supprimer_brouillon' version.pk %}" onsubmit="return confirm('Supprimer définitivement ce brouillon ?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Supprimer le brouillon</button></form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="4">Aucune version. Crée un brouillon pour commencer.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</section>
+{% empty %}
+<p>Aucun parcours pour ce centre. Crée un parcours pour préparer sa première version.</p>
+{% endfor %}
 {% endblock %}
