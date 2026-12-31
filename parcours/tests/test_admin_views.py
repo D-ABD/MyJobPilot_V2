@@ -2,7 +2,14 @@ from django.test import TestCase
 from django.urls import reverse
 
 from comptes.models import AdministrationCentre, Centre, Formation, JournalAction, Utilisateur
-from parcours.models import EtapeParcours, ParcoursCentre, ProgressionParcours, VersionParcours
+from parcours.models import (
+    EtapeParcours,
+    ObjectifParcours,
+    ParcoursCentre,
+    ProgressionParcours,
+    QuestionQCM,
+    VersionParcours,
+)
 
 
 class AdministrationParcoursTests(TestCase):
@@ -45,6 +52,70 @@ class AdministrationParcoursTests(TestCase):
             set(version.etapes.values_list("code", flat=True)),
             set(EtapeParcours.Code.values),
         )
+
+
+    def test_creation_d_un_parcours_vierge_et_brouillon_sans_etapes(self):
+        response = self.client.post(
+            reverse("parcours:creer_parcours", args=[self.centre_a.pk]),
+            {"nom": "Parcours accueil", "structure": ParcoursCentre.Structure.LIBRE},
+        )
+        self.assertRedirects(
+            response,
+            reverse("parcours:administration_centre", args=[self.centre_a.pk]),
+        )
+        parcours = ParcoursCentre.objects.get(centre=self.centre_a, nom="Parcours accueil")
+        self.assertEqual(parcours.structure, ParcoursCentre.Structure.LIBRE)
+
+        response = self.client.post(
+            reverse("parcours:creer_brouillon_parcours", args=[parcours.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        brouillon = VersionParcours.objects.get(parcours=parcours)
+        self.assertEqual(brouillon.etapes.count(), 0)
+
+    def test_un_parcours_vierge_peut_publier_un_contenu_independant(self):
+        parcours = ParcoursCentre.objects.create(
+            centre=self.centre_a,
+            nom="Parcours accueil",
+            structure=ParcoursCentre.Structure.LIBRE,
+        )
+        version = VersionParcours.objects.create(
+            centre=self.centre_a,
+            parcours=parcours,
+            numero=1,
+            cree_par=self.admin_cfa,
+        )
+        etape = EtapeParcours.objects.create(
+            version=version,
+            code="accueil",
+            est_personnalisee=True,
+            ordre=1,
+            titre="Découvrir le centre",
+            objectif="Comprendre les services disponibles.",
+        )
+        objectif = ObjectifParcours.objects.create(
+            etape=etape,
+            code="services-centre",
+            ordre=1,
+            titre="Identifier les services",
+            competence="Savoir vers qui se tourner.",
+            contenu="Le CFA propose plusieurs services d’accompagnement.",
+        )
+        QuestionQCM.objects.create(
+            objectif=objectif,
+            ordre=1,
+            texte="À qui demander un rendez-vous de suivi ?",
+            choix=["Au référent", "À une entreprise"],
+            bonne_reponse=1,
+            explication="Le référent accompagne le stagiaire.",
+        )
+
+        version.publier()
+        version.refresh_from_db()
+        self.assertEqual(version.statut, VersionParcours.Statut.PUBLIEE)
+        self.assertTrue(version.est_courante)
+        self.assertEqual(version.etapes.count(), 1)
+        self.assertEqual(version.etapes.first().code, "accueil")
 
     def test_un_brouillon_peut_etre_adapte_par_formulaire(self):
         version = VersionParcours.objects.create(centre=self.centre_a, numero=1, cree_par=self.admin_cfa)
