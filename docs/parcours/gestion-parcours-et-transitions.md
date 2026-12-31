@@ -86,7 +86,7 @@ Une version libre doit avoir au moins une étape et un objectif par étape. Comm
 
 Le sélecteur **Changer de parcours ou de version** reste lié à une progression active : après l’effacement d’une ancienne progression, l’élève commence d’abord une version publiée disponible. Une fois qu’il suit un parcours et qu’une autre version ou un autre parcours du centre est publié, il peut demander le changement ; le référent décide.
 
-**État au 31/12/2026 :** modèle, migration, choix de création, démarrage vierge et tests automatisés sont proposés dans `feat/parcours-vierge-independant`. CI et revue manuelle en attente. Aucun déploiement VPS.
+**État au 31/12/2026 :** modèle, migration, choix de création, démarrage vierge et tests automatisés sont fusionnés dans la PR #41 ; CI verte. Aucun déploiement VPS.
 
 
 ## Choix et attribution de plusieurs parcours
