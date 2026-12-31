@@ -1078,19 +1078,24 @@ def mon_parcours(request):
             "total_objectifs": total_objectifs,
             "objectifs_valides": objectifs_valides,
         })
-    demande_en_attente = None
+    demande_en_attente = DemandeChangementParcours.objects.filter(
+        stagiaire=request.user,
+        statut=DemandeChangementParcours.Statut.EN_ATTENTE,
+    ).select_related("version_cible", "version_cible__parcours").first()
+    derniere_demande = DemandeChangementParcours.objects.filter(
+        stagiaire=request.user,
+    ).exclude(
+        statut=DemandeChangementParcours.Statut.EN_ATTENTE,
+    ).select_related("version_cible", "version_cible__parcours").order_by("-date_decision").first()
     if progression:
         versions_disponibles = versions_disponibles.exclude(pk=progression.version_id)
-        demande_en_attente = DemandeChangementParcours.objects.filter(
-            stagiaire=request.user,
-            statut=DemandeChangementParcours.Statut.EN_ATTENTE,
-        ).select_related("version_cible", "version_cible__parcours").first()
     if progression is None:
         return render(request, "parcours/mon_parcours.html", {
             "progression": None,
             "etapes": [],
             "versions_disponibles": versions_disponibles,
             "demande_en_attente": None,
+            "derniere_demande": derniere_demande,
             "historique": historique,
             "parcours_desactive": not _parcours_est_actif(request.user.centre_id),
         })
@@ -1123,6 +1128,7 @@ def mon_parcours(request):
         "etapes": donnees_etapes,
         "versions_disponibles": versions_disponibles,
         "demande_en_attente": demande_en_attente,
+        "derniere_demande": derniere_demande,
         "historique": historique,
     })
 
