@@ -35,6 +35,6 @@
       <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:dashboard' %}">Dashboard admin</a>
     {% endif %}
   </nav>
-  <a class="btn btn-primary" href="/admin/">Modifier mes informations</a>
+  <a class="btn btn-primary" href="{% url 'comptes:parametres' %}">Gérer mes paramètres</a>
 </section>
 {% endblock %}
