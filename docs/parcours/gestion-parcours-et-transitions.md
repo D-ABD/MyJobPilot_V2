@@ -19,9 +19,13 @@ Séparer les notions suivantes :
 
 Chaque centre peut posséder plusieurs parcours. Les administrateurs CFA autorisés peuvent créer, adapter, publier, dupliquer et archiver les parcours de leur centre. Les autorisations continuent de s’appliquer côté serveur.
 
+Un CFA peut créer soit un parcours prérempli à partir du socle « recherche d’alternance », soit un parcours vierge indépendant pour un autre sujet. Un parcours vierge ne reçoit pas automatiquement les étapes CV, pitch, entretien et démarches. Le CFA construit librement ses étapes et objectifs avant publication ; la publication ne doit pas imposer les quatre étapes du socle à ce parcours.
+
 ## Gestion du contenu par le CFA
 
 Dans un brouillon, l’administrateur autorisé peut :
+
+- modifier l’ensemble du contenu pédagogique, y compris les explications théoriques, méthodes, exemples, consignes, checklists, QCM et ressources PDF ; toute modification passe par un brouillon, une version publiée restant figée.
 
 - adapter les étapes, objectifs, sous-étapes, méthodes, exemples, checklists et ressources ;
 - ajouter, modifier et supprimer des questions QCM et leurs propositions/réponses/corrections ;
@@ -53,6 +57,7 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 - Un administrateur CFA peut gérer uniquement les parcours de ses centres autorisés ; l’administrateur général garde son périmètre global.
 - Plusieurs parcours nommés peuvent être publiés pour un même centre, chacun avec ses propres versions.
 - Les QCM restent ajoutables par objectif et modifiables uniquement dans un brouillon.
+- Un parcours vierge et indépendant peut être construit sans dépendre des quatre étapes du parcours vers l’alternance ; son CFA peut en définir la structure et la théorie.
 - La duplication copie le contenu pédagogique, les questions QCM et les références aux supports, sans résultat de stagiaire.
 - La suppression normale d’un parcours est bloquée s’il possède une progression ; l’effacement forcé exige une confirmation explicite, respecte le stockage partagé des PDF et journalise l’opération.
 - Une demande de changement exige une décision d’un référent autorisé ; le refus laisse la progression actuelle inchangée.
