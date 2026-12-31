@@ -3,6 +3,12 @@
 {% block content %}
 <section aria-labelledby="titre-mes-badges">
   <h1 class="h2 mb-4" id="titre-mes-badges">Mes badges</h1>
+  {% if gamification_suspendue %}
+    <div class="alert alert-info" role="status">
+      <h2 class="h5">La gamification est en pause</h2>
+      <p class="mb-0">Tes démarches et les badges déjà obtenus sont conservés. Les nouveaux badges seront attribués à ta prochaine visite après la réactivation de cette fonctionnalité par ton centre.</p>
+    </div>
+  {% else %}
 
   <section class="hero-xp mb-5" aria-label="Ma progression">
     <div class="hero-xp-content">
@@ -73,5 +79,6 @@
       </div>
     </section>
   {% endfor %}
+  {% endif %}
 </section>
 {% endblock %}

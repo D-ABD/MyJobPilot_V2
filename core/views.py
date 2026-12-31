@@ -26,6 +26,7 @@ from .forms import OffresAlternanceForm, TacheForm
 from .models import Badge, OffreEnregistree, Tache
 from .gamification import (
     calculer_progression_utilisateur,
+    gamification_est_active,
     verifier_et_attribuer_badges,
     verifier_et_notifier_progression,
 )
@@ -445,6 +446,8 @@ def mes_badges(request):
     """Affiche les badges personnels d'un élève, sans accès staff transversal."""
     if request.user.role != Utilisateur.Role.ELEVE:
         raise PermissionDenied
+    if not gamification_est_active(request.user):
+        return render(request, "core/mes_badges.html", {"gamification_suspendue": True})
     verifier_et_attribuer_badges(request.user)
     verifier_et_notifier_progression(request.user)
     progression = calculer_progression_utilisateur(request.user)

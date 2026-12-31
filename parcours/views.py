@@ -47,6 +47,7 @@ from .models import (
     VersionParcours,
 )
 from comptes.models import JournalAction, Utilisateur
+from core.models import ConfigurationGamificationCentre
 from documents.validation import sanitize_filename
 
 
@@ -141,6 +142,10 @@ def administration_centre(request, centre_pk):
         "versions": versions,
         "version_courante": versions.filter(est_courante=True).first(),
         "parcours_actif": _parcours_est_actif(centre.pk),
+        "gamification_active": (
+            ConfigurationGamificationCentre.objects.filter(centre=centre)
+            .values_list("est_active", flat=True).first() is not False
+        ),
     })
 
 
@@ -184,6 +189,53 @@ def changer_activation_parcours(request, centre_pk):
                 )
         else:
             messages.info(request, "Le parcours est déjà dans cet état.")
+
+    return redirect("parcours:administration_centre", centre_pk=centre.pk)
+
+
+@login_required
+@require_POST
+def changer_activation_gamification(request, centre_pk):
+    centre = _centre_autorise(request, centre_pk)
+    action = request.POST.get("action")
+    if action not in {"activer", "desactiver"}:
+        messages.error(request, "Action de configuration inconnue.")
+        return redirect("parcours:administration_centre", centre_pk=centre.pk)
+
+    est_active = action == "activer"
+    with transaction.atomic():
+        configuration, _ = ConfigurationGamificationCentre.objects.get_or_create(
+            centre=centre,
+            defaults={"est_active": True},
+        )
+        actif_precedent = configuration.est_active
+        if actif_precedent != est_active:
+            configuration.est_active = est_active
+            configuration.modifie_par = request.user
+            configuration.save(update_fields=["est_active", "modifie_par", "date_modification"])
+            JournalAction.objects.create(
+                utilisateur=request.user,
+                action=JournalAction.Action.CONFIGURATION_FONCTION_CFA,
+                cible_type="Centre",
+                cible_id=str(centre.pk),
+                details={
+                    "centre_id": centre.pk,
+                    "fonctionnalite": "gamification",
+                    "est_actif": est_active,
+                },
+            )
+            if est_active:
+                messages.success(
+                    request,
+                    "La gamification est réactivée. Les badges correspondant aux démarches seront rattrapés lors de la prochaine visite de l’élève.",
+                )
+            else:
+                messages.success(
+                    request,
+                    "La gamification est suspendue. Les démarches continuent et les badges déjà obtenus sont conservés.",
+                )
+        else:
+            messages.info(request, "La gamification est déjà dans cet état.")
 
     return redirect("parcours:administration_centre", centre_pk=centre.pk)
 
