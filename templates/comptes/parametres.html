@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Paramètres — MyJobPilot{% endblock %}
+{% block content %}
+{% include "partials/_breadcrumb.html" with items=breadcrumb_items %}
+<section aria-labelledby="titre-parametres">
+  <h1 class="h2 mb-2" id="titre-parametres">Paramètres</h1>
+  <p class="text-body-secondary mb-4">Gère tes préférences et, si tu en as l’autorisation, les réglages de ton ou tes centres.</p>
+
+  <section class="card mb-4" aria-labelledby="titre-preferences-personnelles">
+    <div class="card-body">
+      <h2 class="h4" id="titre-preferences-personnelles">Mes préférences</h2>
+      <p class="text-body-secondary">Ces choix s’appliquent à ton compte, que tu sois stagiaire, formateur ou administrateur.</p>
+      <form method="post" action="{% url 'comptes:parametres' %}{% if centre %}?centre={{ centre.pk }}{% endif %}">
+        {% csrf_token %}
+        {% if centre %}<input type="hidden" name="centre_id" value="{{ centre.pk }}">{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.theme_preference.id_for_label }}">Thème d’affichage</label>
+          {{ form.theme_preference }}
+          {% if form.theme_preference.errors %}<div class="invalid-feedback d-block">{{ form.theme_preference.errors }}</div>{% endif %}
+          <div class="form-text">Le bouton de thème dans la barre supérieure applique aussi ton choix enregistré.</div>
+        </div>
+        <fieldset class="mb-3">
+          <legend class="h6">Notifications dans l’application</legend>
+          <div class="form-check mb-2">
+            {{ form.notifications_prospection }}
+            <label class="form-check-label" for="{{ form.notifications_prospection.id_for_label }}">Suivi de mes démarches, prospections et relances</label>
+            {% if form.notifications_prospection.errors %}<div class="invalid-feedback d-block">{{ form.notifications_prospection.errors }}</div>{% endif %}
+          </div>
+          <div class="form-check">
+            {{ form.notifications_gamification }}
+            <label class="form-check-label" for="{{ form.notifications_gamification.id_for_label }}">Badges et progression</label>
+            {% if form.notifications_gamification.errors %}<div class="invalid-feedback d-block">{{ form.notifications_gamification.errors }}</div>{% endif %}
+          </div>
+        </fieldset>
+        <p class="small text-body-secondary">Les notifications de compte et les messages liés à la sécurité ne sont pas désactivables ici. Les notifications déjà reçues restent dans ton historique.</p>
+        <button class="btn btn-primary" type="submit">Enregistrer mes préférences</button>
+      </form>
+    </div>
+  </section>
+
+  {% if centres %}
+  <section class="card mb-4" aria-labelledby="titre-reglages-centre">
+    <div class="card-body">
+      <h2 class="h4" id="titre-reglages-centre">Réglages du CFA</h2>
+      {% if user.role == "admin" or user.is_superuser %}
+        <p class="text-body-secondary">Tu peux choisir n’importe quel centre. Chaque centre garde ses propres réglages.</p>
+      {% else %}
+        <p class="text-body-secondary">Tu ne vois ici que les centres que tu es autorisé à administrer. Ces réglages ne changent pas les permissions d’accès aux élèves.</p>
+      {% endif %}
+      <form method="get" action="{% url 'comptes:parametres' %}" class="row g-2 align-items-end mb-4">
+        <div class="col-12 col-md-8">
+          <label class="form-label" for="centre-parametres">Centre</label>
+          <select class="form-select" id="centre-parametres" name="centre">
+            {% for item in centres %}
+              <option value="{{ item.pk }}" {% if centre.pk == item.pk %}selected{% endif %}>{{ item.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-auto"><button class="btn btn-outline-primary" type="submit">Afficher les réglages</button></div>
+      </form>
+      {% if centre %}
+      <h3 class="h5 mb-3">{{ centre.nom }}</h3>
+      <div class="row g-3">
+        <div class="col-12 col-xl-6">
+          <section class="border rounded-3 p-3 h-100" aria-labelledby="titre-reglage-parcours">
+            <h4 class="h6" id="titre-reglage-parcours">Parcours stagiaire</h4>
+            {% if parcours_actif %}
+              <p>Le parcours est accessible aux stagiaires. Les contenus et résultats sont conservés si tu le suspends.</p>
+            {% else %}
+              <p>Le parcours est suspendu pour ce centre. Les contenus et résultats restent conservés.</p>
+            {% endif %}
+            <form method="post" action="{% url 'parcours:changer_activation_parcours' centre.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              {% if parcours_actif %}
+                <input type="hidden" name="action" value="desactiver">
+                <button class="btn btn-outline-danger" type="submit" onclick="return confirm('Suspendre le parcours pour ce centre ? Les contenus et résultats seront conservés.')">Suspendre le parcours</button>
+              {% else %}
+                <input type="hidden" name="action" value="activer">
+                <button class="btn btn-primary" type="submit">Réactiver le parcours</button>
+              {% endif %}
+            </form>
+          </section>
+        </div>
+        <div class="col-12 col-xl-6">
+          <section class="border rounded-3 p-3 h-100" aria-labelledby="titre-reglage-gamification">
+            <h4 class="h6" id="titre-reglage-gamification">Gamification</h4>
+            {% if gamification_active %}
+              <p>XP, niveaux et badges sont visibles. Les prospections et relances alimentent la progression.</p>
+            {% else %}
+              <p>XP, niveaux et badges sont masqués. Les démarches continuent ; les badges atteints seront rattrapés à la prochaine visite après réactivation.</p>
+            {% endif %}
+            <form method="post" action="{% url 'parcours:changer_activation_gamification' centre.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              {% if gamification_active %}
+                <input type="hidden" name="action" value="desactiver">
+                <button class="btn btn-outline-danger" type="submit" onclick="return confirm('Suspendre la gamification pour ce centre ? Les démarches continuent et les badges acquis restent conservés.')">Suspendre la gamification</button>
+              {% else %}
+                <input type="hidden" name="action" value="activer">
+                <button class="btn btn-primary" type="submit">Réactiver la gamification</button>
+              {% endif %}
+            </form>
+          </section>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if user.role == "admin" or user.is_superuser %}
+  <section class="card mb-4" aria-labelledby="titre-plateforme">
+    <div class="card-body">
+      <h2 class="h4" id="titre-plateforme">Administration générale</h2>
+      <p class="mb-0">Les réglages globaux de sécurité, d’accès, de sauvegarde et d’intégration restent gérés par l’administration technique. Les réglages de fonctionnalités accessibles aux CFA s’appliquent centre par centre ci-dessus.</p>
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
