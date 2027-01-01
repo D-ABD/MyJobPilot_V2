@@ -24,7 +24,7 @@ L’autoévaluation reste distincte de la validation de compétence par QCM. Une
 
 ## Accès dans l’interface
 
-Pour un administrateur général : ouvrir **Dashboard admin → Élèves**, choisir **Voir** sur le stagiaire, puis utiliser le bouton **Progression et bilans des parcours**. Ce bouton ouvre la fiche de suivi qui présente les progressions et leurs téléchargements DOCX/PDF. Pour un superviseur, ouvrir **Mes élèves**, puis le détail du stagiaire.
+Pour un administrateur général : ouvrir **Stagiaires** dans le menu ou les raccourcis du tableau de bord, choisir **Voir** sur le stagiaire, puis utiliser le bouton **Progression et bilans des parcours**. Ce bouton ouvre la fiche de suivi qui présente les progressions et leurs téléchargements DOCX/PDF. Pour un superviseur, ouvrir **Mes élèves** depuis le menu ou les raccourcis de son tableau de bord, puis le détail du stagiaire.
 
 
 Sur la fiche stagiaire, ouvrir « Progression et compétences du parcours », déplier la progression voulue et choisir « Télécharger le bilan (DOCX) » ou « Télécharger le bilan (PDF) ». Une progression terminée ou remplacée reste exportable tant qu’elle figure dans l’historique.
