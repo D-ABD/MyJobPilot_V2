@@ -1,90 +1,93 @@
-# Cadrage du livret personnalisé du stagiaire
+# Cadrage du livret complet du stagiaire
 
-**État au 01/01/2027 :** proposition de périmètre A2, à relire avant développement. Le bilan de progression référent est déjà disponible en DOCX et PDF (PR #46). Aucun code applicatif ni déploiement VPS dans ce cadrage.
+**État au 01/01/2027 :** proposition actualisée selon la demande d’inclure l’ensemble du parcours. Le bilan référent reste un export séparé. Aucun code applicatif ni déploiement VPS dans ce cadrage.
 
 ## Objectif
 
-Permettre au stagiaire de repartir avec un support personnel de travail correspondant à un parcours qu’il suit dans MyJobPilot. Il peut le relire, le compléter hors connexion et conserver une trace de son travail.
+Le livret doit refléter l’ensemble du parcours réellement suivi par le stagiaire : les contenus proposés par le CFA, le travail personnel effectué, les évaluations, les demandes d’aide et la progression enregistrée. Le stagiaire doit pouvoir conserver et relire ce document, puis le partager s’il le souhaite.
 
-Le livret accompagne l’apprentissage. Le bilan de progression restitue séparément les compétences et validations enregistrées dans l’application.
+## Un export par progression
 
-## Périmètre proposé pour la V1
+- Le téléchargement part de **Mon parcours**.
+- Si le stagiaire suit plusieurs parcours, il choisit la progression voulue.
+- Chaque livret correspond à un seul parcours et à sa version exacte. Aucun résultat n’est mélangé avec une autre progression.
+- Les progressions en cours, terminées et abandonnées/remplacées restent exportables tant qu’elles sont conservées dans l’historique.
+- Le document porte le nom du stagiaire, son centre, le nom du parcours, la version, le statut et la date de génération.
 
-### Choix du parcours
+## Contenu complet
 
-- Le stagiaire lance le téléchargement depuis **Mon parcours**.
-- Si plusieurs progressions sont en cours ou dans l’historique, il choisit celle qu’il veut exporter.
-- Chaque fichier correspond à une seule progression et à sa version exacte. Les contenus de plusieurs parcours ne sont jamais mélangés.
-- Les versions terminées ou abandonnées restent sélectionnables dans l’historique tant que la progression est conservée.
+Le livret reprend tous les éléments actuellement enregistrés pour la progression choisie.
 
-### Contenu du document
+### Contenu pédagogique de la version
 
-1. **Page de couverture** : titre « Mon livret de parcours », nom du stagiaire, centre, parcours, version et date de génération.
-2. **Présentation** : objectif et public du parcours tels que rédigés par le CFA.
-3. **Une partie par étape**, dans l’ordre de la version :
-   - titre et objectif de l’étape ;
-   - objectifs pédagogiques et compétences visées ;
-   - explications et méthodes ;
-   - actions, conseils et exemples ;
-   - questions et exercices d’entraînement ;
-   - checklist de l’étape ;
-   - ressources pédagogiques associées, indiquées par leur titre.
-4. **Personnalisation stagiaire**, à partir de sa progression :
-   - réponses libres qu’il a enregistrées dans les étapes ;
-   - cases de checklist et sous-étapes déjà réalisées ;
-   - autoévaluation actuelle par objectif ;
-   - prochaine action enregistrée.
-5. Les éléments non encore renseignés apparaissent sous forme d’espace à compléter, pour que le document puisse aussi servir de support papier.
+- présentation du parcours et public concerné ;
+- étapes, objectifs, compétences et sous-étapes ;
+- explications, méthodes, conseils, actions et exemples ;
+- questions, exercices, checklists et consignes ;
+- toutes les ressources pédagogiques associées à une étape ou à un objectif, y compris les PDF joints par le CFA.
 
-### Formats et présentation
+### Travail et progression du stagiaire
 
-- Téléchargement en **DOCX modifiable** et en **PDF prêt à imprimer**.
-- Mise en page lisible sur écran et sur papier : titres hiérarchisés, marges confortables, tableaux adaptés à la largeur, pagination et pied de page avec le nom du parcours et sa version.
-- Le texte pédagogique et les réponses sont échappés et nettoyés avant génération ; les longs contenus doivent pouvoir passer sur plusieurs pages sans être coupés.
+- toutes ses réponses libres enregistrées dans les étapes ;
+- l’état de chaque étape, objectif, checklist et sous-étape ;
+- son autoévaluation actuelle et son historique d’autoévaluations ;
+- toutes ses prochaines actions enregistrées ;
+- les demandes d’aide et les précisions saisies, avec leur état si disponible.
 
-## Séparation avec le bilan de progression
+### QCM et validations
 
-| Livret de travail stagiaire | Bilan de progression référent |
-|---|---|
-| Contenu pédagogique, exercices et espaces de travail | État des étapes et objectifs |
-| Réponses que le stagiaire a lui-même enregistrées | Autoévaluations et validations QCM |
-| Checklist, sous-étapes et prochaine action | Scores et dates utiles aux validations |
-| Sert à relire et poursuivre son travail | Sert à suivre les compétences acquises |
+- les questions, choix proposés et explications/corrections de la version suivie ;
+- chaque tentative enregistrée, avec sa date, ses réponses choisies, son score, le nombre de bonnes réponses et le résultat ;
+- l’état de validation de la compétence et la règle de réussite à 70 % ;
+- l’historique reste lisible : une tentative ultérieure moins réussie ne fait pas disparaître une validation précédemment acquise.
 
-Le livret ne présente pas les tentatives QCM, leurs scores, les bonnes réponses ou les corrections. Le détail des demandes d’aide et leurs précisions ne sont pas inclus. Les références aux PDF restent des titres ; les fichiers restent téléchargeables séparément dans l’application.
+Le document distingue clairement l’autoévaluation et l’état de réalisation du résultat d’évaluation par QCM. Il ne présente pas les résultats comme une note globale du stagiaire.
+
+## Ressources PDF jointes par le CFA
+
+Le livret doit garder l’accès au contenu intégral de chaque ressource PDF liée à la progression. Les annexes doivent rester associées à l’étape ou à l’objectif qui les utilise.
+
+Le PDF final doit inclure ces documents en annexe, dans l’ordre pédagogique. Pour le DOCX, les annexes doivent également être fournies avec le document au téléchargement et rester ouvrables hors connexion. Si la génération DOCX ne peut pas préserver fidèlement les PDF dans un seul fichier, le téléchargement DOCX doit inclure un paquet d’accompagnement contenant les annexes originales ; aucun support ne doit être omis. Les deux exports doivent indiquer clairement où commence chaque annexe.
+
+## Formats et présentation
+
+- Le stagiaire télécharge le livret en DOCX modifiable ou en PDF prêt à imprimer.
+- Le contenu pédagogique, les réponses, l’aide, les autoévaluations, les résultats QCM et les annexes correspondent à la même progression et à la même version dans les deux exports.
+- Les sections suivent l’ordre du parcours et les QCM restent rattachés à leur objectif.
+- Les champs sans réponse restent signalés comme non renseignés, sans inventer de contenu.
+- La mise en page prévoit des titres hiérarchisés, pagination, sommaire si le livret est long, marges lisibles et sauts de page propres.
+- Le document porte un rappel de confidentialité, car il peut contenir des réponses personnelles et des demandes d’aide.
+
+## Différence avec le bilan de progression référent
+
+Le livret complet donne au stagiaire une copie exhaustive du parcours choisi, avec ses contenus pédagogiques, productions, évaluations, demandes d’aide et annexes PDF.
+
+Le bilan déjà disponible pour le référent reste un document séparé, plus synthétique, qui restitue l’état des étapes, les compétences, autoévaluations et validations selon les règles de son export actuel. L’enrichissement complet du livret ne change pas les champs du bilan référent.
 
 ## Accès et confidentialité
 
-- En V1, le stagiaire télécharge uniquement le livret de ses propres progressions.
-- Le téléchargement exige une session active et vérifie l’appartenance de la progression au stagiaire connecté.
-- Le fichier est généré à la demande en mémoire. Aucun nouveau fichier personnel n’est conservé sur le serveur.
-- Les règles d’accès s’appliquent aux parcours actifs et à l’historique du stagiaire.
+- En V1, le stagiaire télécharge uniquement ses propres progressions.
+- Le serveur vérifie la session, l’identité du stagiaire, son centre et l’appartenance de la progression à son compte.
+- Les fichiers du CFA sont lus depuis le stockage privé et ne sont pas publiés à des URL publiques.
+- Les exports sont générés à la demande. Le serveur ne conserve pas un nouvel exemplaire du livret généré.
+- Le fichier porte une mention de confidentialité. Le stagiaire garde la maîtrise de sa copie et de son partage.
 
 ## Critères d’acceptation proposés
 
-- Le stagiaire peut choisir une progression précise, même s’il en suit plusieurs.
-- Le DOCX et le PDF contiennent la même version et les mêmes sections.
-- Les contenus de l’étape, objectifs, exercices, checklists et titres de ressources correspondent à la version choisie.
-- Les réponses, cases réalisées, autoévaluations et prochaine action correspondent uniquement à cette progression.
-- Les zones non renseignées restent utilisables pour écrire après impression.
-- Aucune réponse QCM, correction, demande d’aide ni donnée d’un autre parcours ou stagiaire n’apparaît.
-- Les comptes superviseur, administrateur et stagiaire sont couverts par des contrôles d’accès explicites ; aucun utilisateur ne peut exporter le livret d’un autre stagiaire par modification d’URL.
-- Les documents restent lisibles sur plusieurs pages, avec accents, contenus longs et absence de débordement.
-
-## Points à confirmer avant l’implémentation
-
-Ce sont les choix proposés pour garder une première version simple :
-
-1. Inclure les réponses personnelles, autoévaluations et prochaines actions telles qu’elles sont enregistrées au moment du téléchargement.
-2. Laisser les résultats de QCM dans le bilan de progression, sans les répéter dans le livret.
-3. Laisser les demandes d’aide et leur texte hors du livret, car elles sont destinées au suivi avec le référent.
-4. Afficher les ressources pédagogiques par leur titre et laisser leur téléchargement séparé dans MyJobPilot.
-5. Utiliser le nom du CFA et une identité MyJobPilot par défaut ; reprendre le logo et les couleurs du CFA lorsque la personnalisation d’identité sera disponible.
+- Une progression précise peut être exportée indépendamment des autres parcours du stagiaire.
+- Les contenus de la version suivie, toutes les réponses personnelles et toutes les données d’avancement enregistrées sont présents.
+- Chaque tentative QCM est restituée avec la question, la réponse choisie, la correction, la date et le score ; les validations déjà obtenues restent visibles.
+- Les demandes d’aide et les détails saisis sont présents dans le livret.
+- Chaque PDF joint par le CFA est accessible comme annexe dans le PDF et avec le DOCX téléchargé.
+- Les deux formats présentent les mêmes données et conservent les liens pédagogiques entre étapes, objectifs, résultats et ressources.
+- Un autre stagiaire ne peut pas télécharger ce livret en modifiant l’URL.
+- Les caractères accentués, contenus longs, QCM nombreux, réponses vides, annexes et sauts de page sont traités proprement.
 
 ## Étapes de réalisation après validation du cadrage
 
-1. Vérifier les champs déjà disponibles dans les modèles et les versions archivées.
-2. Ajouter la génération DOCX/PDF au parcours stagiaire, avec les mêmes contenus source pour les deux formats.
-3. Ajouter le choix de la progression à exporter et les boutons depuis **Mon parcours**.
-4. Couvrir les droits d’accès, les données croisées, les fichiers longs et les deux formats.
-5. Mettre à jour le suivi A2 après implémentation et vérification.
+1. Vérifier les champs, les historiques et les ressources disponibles pour les progressions et versions archivées.
+2. Choisir le mode de téléchargement qui inclut fidèlement les annexes PDF dans les deux formats.
+3. Générer les exports DOCX et PDF à partir d’une même structure de données, sans modifier le bilan référent existant.
+4. Ajouter le choix de progression et les boutons de téléchargement depuis **Mon parcours**.
+5. Couvrir les droits d’accès, l’isolation entre stagiaires, l’historique QCM, les réponses d’aide, les contenus longs et les PDF annexes.
+6. Mettre à jour le suivi A2 après implémentation et vérification.
