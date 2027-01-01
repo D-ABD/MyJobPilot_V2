@@ -516,6 +516,8 @@ def dupliquer_version(request, version_pk):
                     exemples=origine.exemples,
                     checklist=origine.checklist,
                     ressources=origine.ressources,
+                    conseils_apres_parcours=origine.conseils_apres_parcours,
+                    erreurs_a_eviter=origine.erreurs_a_eviter,
                 )
                 for item in origine.sous_etapes.all():
                     SousEtapeParcours.objects.create(
@@ -585,6 +587,8 @@ def dupliquer_parcours(request, version_pk):
                     exemples=origine.exemples,
                     checklist=origine.checklist,
                     ressources=origine.ressources,
+                    conseils_apres_parcours=origine.conseils_apres_parcours,
+                    erreurs_a_eviter=origine.erreurs_a_eviter,
                 )
                 for item in origine.sous_etapes.all():
                     SousEtapeParcours.objects.create(
