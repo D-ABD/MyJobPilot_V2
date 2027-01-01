@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après fusion de la page Paramètres (PR #36), contrôlée en local par l’utilisateur le 31/12/2026 ; contenu générique des trois autres étapes en cours dans une nouvelle PR.  
+**Référence :** branche `main` après les PR #43 (présentation des parcours), vérification locale de migration et de contrôle Django rapportée le 01/01/2027 ; aucun déploiement VPS.  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Multi-parcours et transitions fusionnés (PR #40), CI verte, migrations et `check` locaux OK ; tests fonctionnels manuels restants ; aucun déploiement VPS |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43) ; bilan de progression référent proposé en PR #44 ; exports et vérifications avec CFA à faire ; aucun déploiement VPS |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -100,7 +100,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
 - Le stagiaire dispose d’une vue d’ensemble et d’une page par étape. Ses réponses, états d’avancement, autoévaluation « seul / avec de l’aide / pas encore », demande d’aide et prochaine action sont enregistrés.
 - Les sous-étapes ont leur propre état, action en cours, aide souhaitée et prochaine action.
-- Le socle livré n’attribue pas de note automatique. Le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.\n- L’édition d’un objectif permet déjà d’ajouter plusieurs questions QCM, de les modifier et de les supprimer dans un brouillon ; la publication exige au moins une question par objectif.
+- Le socle livré n’attribue pas de note automatique. Le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
+- L’édition d’un objectif permet d’ajouter, modifier et supprimer plusieurs questions QCM dans un brouillon ; la publication exige au moins une question par objectif.
 
 **Décisions actées pour l’enrichissement pédagogique :**
 - Organiser le parcours en trois niveaux : étape → objectif pédagogique → sous-étapes. Chaque objectif décrit une compétence concrète et compréhensible par le stagiaire.
