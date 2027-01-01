@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après les PR #43 (présentation des parcours), vérification locale de migration et de contrôle Django rapportée le 01/01/2027 ; aucun déploiement VPS.  
+**Référence :** branche `main` après fusion de la PR #44 (consultation du bilan référent) ; exports DOCX/PDF du livret et du bilan encore à réaliser ; aucun déploiement VPS.  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43) ; bilan de progression référent proposé en PR #44 ; exports et vérifications avec CFA à faire ; aucun déploiement VPS |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43) ; consultation du bilan référent livrée (PR #44, CI verte) ; exports DOCX/PDF et vérifications avec CFA à faire ; aucun déploiement VPS |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -145,7 +145,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier dans l’application le calcul du score, le seuil de 70 %, les tentatives illimitées et la conservation des résultats ; le socle est livré, mais la vérification fonctionnelle détaillée reste à confirmer.
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
 - Étudier le lien facultatif entre validation d’un objectif par QCM et badges du module Gamification ; définir des critères par CFA et afficher les badges dans la Gamification, sans récompenser chaque tentative. Ce lien n’est pas inclus dans la PR #40.
-- Vérifier avec les référents la présentation de la progression, des compétences validées et des demandes d’aide sur la fiche stagiaire ; voir [Consultation du bilan de parcours](parcours/consultation-bilan-referent.md).
+- La consultation en lecture seule du bilan sur la fiche stagiaire est livrée dans la PR #44 (CI verte). Vérifier son usage avec un CFA pilote ; voir [Consultation du bilan de parcours](parcours/consultation-bilan-referent.md).
 - Vérifier manuellement les changements de version/parcours (accord et refus), la conservation de l’historique et l’absence de transfert automatique des acquis ; tester aussi l’effacement forcé sur un parcours de test.
 - Vérifier les ressources PDF déjà intégrées : ajout à une étape ou un objectif, aperçu, téléchargement selon autorisation et suppression dans un brouillon ; confirmer le comportement sur une version publiée.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
@@ -501,4 +501,4 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 
 - 31/12/2026 — A2 : plusieurs parcours CFA distincts, versions brouillon/publiées, parcours vierge, choix et démarrage de plusieurs parcours par le stagiaire, attribution multiple par le formateur, changement avec validation du référent et effacement forcé journalisé sont livrés dans les PR #40 à #42. Aucun déploiement VPS.
 - 01/01/2027 — A2 : présentation facultative des parcours (objectif et public concerné) livrée dans la PR #43 ; visible au stagiaire et au formateur, modifiable par l’administrateur CFA. Aucun déploiement VPS.
-- 01/01/2027 — A2 : bilan en lecture seule sur la fiche stagiaire proposé dans `feat/parcours-bilan-referent` : progression par parcours/étape, validations QCM, dernière tentative, autoévaluation et demandes d’aide, visible aux rôles déjà autorisés sur cette fiche. CI en attente ; les exports DOCX/PDF du livret et du bilan restent à réaliser.
+- 01/01/2027 — A2 : consultation en lecture seule du bilan sur la fiche stagiaire fusionnée dans la PR #44 ; progression par parcours/étape, validations QCM, dernière tentative, autoévaluation et demandes d’aide, avec les droits de la fiche existante. CI verte ; aucun déploiement VPS. Les exports DOCX/PDF du livret et du bilan restent à réaliser.

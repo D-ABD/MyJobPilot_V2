@@ -1,6 +1,6 @@
 # Gestion des parcours et transitions avec validation du référent
 
-**Statut :** parcours multiples et transitions livrés dans les PR #40 à #42, CI verte ; aucune migration appliquée sur le VPS.  
+**Statut au 01/01/2027 :** parcours multiples et transitions livrés dans les PR #40 à #42, présentation des parcours dans la PR #43, consultation du bilan référent dans la PR #44 (CI verte) ; aucun déploiement VPS.  
 **Périmètre :** gestion CFA des parcours et de leurs versions, ajout de questions QCM, passage d’un stagiaire vers une version ou un autre parcours.
 
 ## Point de départ constaté
