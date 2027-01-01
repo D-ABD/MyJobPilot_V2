@@ -35,7 +35,7 @@ class ParcoursCentreForm(forms.ModelForm):
 
 
 class EtapeParcoursForm(forms.ModelForm):
-    LIST_FIELDS = ("actions", "questions", "exemples", "checklist", "ressources")
+    LIST_FIELDS = ("actions", "questions", "exemples", "checklist", "ressources", "conseils_apres_parcours", "erreurs_a_eviter")
 
     actions = forms.CharField(
         required=False,
@@ -67,10 +67,22 @@ class EtapeParcoursForm(forms.ModelForm):
         widget=forms.Textarea(attrs={"rows": 5, "class": "form-control"}),
         help_text="Une ressource par ligne.",
     )
+    conseils_apres_parcours = forms.CharField(
+        required=False,
+        label="Conseils pour continuer après le parcours",
+        widget=forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
+        help_text="Un conseil court par ligne, affiché dans le livret final.",
+    )
+    erreurs_a_eviter = forms.CharField(
+        required=False,
+        label="Erreurs à éviter après le parcours",
+        widget=forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
+        help_text="Un point de vigilance par ligne, affiché dans le livret final.",
+    )
 
     class Meta:
         model = EtapeParcours
-        fields = ["titre", "objectif", "actions", "questions", "exemples", "checklist", "ressources"]
+        fields = ["titre", "objectif", "actions", "questions", "exemples", "checklist", "ressources", "conseils_apres_parcours", "erreurs_a_eviter"]
         widgets = {
             "titre": forms.TextInput(attrs={"class": "form-control"}),
             "objectif": forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
@@ -232,7 +244,12 @@ class RessourcePedagogiqueForm(forms.Form):
         help_text="PDF valide, 5 Mo maximum.",
     )
     telechargeable = forms.BooleanField(
-        label="Autoriser le stagiaire à télécharger ce PDF",
+        label="Autoriser le stagiaire à télécharger ce PDF pendant le parcours",
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+    inclure_livret_final = forms.BooleanField(
+        label="Joindre ce PDF au livret remis en fin de parcours",
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
