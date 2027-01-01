@@ -92,7 +92,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 
 **Déjà livré sur `main` (parcours stagiaire, commit `02a355b`) :**
 - Application `parcours` avec versions de parcours propres au centre et quatre étapes communes : CV, pitch, entretien, démarches/candidatures.
-- Brouillons par centre, publication d’une version courante et conservation des versions publiées ; les nouvelles adaptations se font dans un nouveau brouillon.
+- Parcours CFA nommés, indépendants et versionnés : plusieurs parcours peuvent rester publiés en même temps ; les brouillons restent invisibles côté stagiaire et la nouvelle version courante n’archive que l’ancienne version du même parcours.
+- Création d’un parcours standard ou vierge indépendant, duplication en brouillon, suppression de brouillon et choix/démarrage de plusieurs parcours publiés par le stagiaire ou attribution multiple par son formateur autorisé. Le remplacement d’un parcours en cours nécessite l’accord d’un référent.
 - L’administrateur autorisé du CFA peut adapter les objectifs, actions, questions/exercices, exemples, checklists et ressources des étapes communes.
 - Le CFA peut ajouter une étape complémentaire, puis en adapter le contenu.
 - Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
@@ -146,8 +147,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier manuellement les changements de version/parcours (accord et refus), la conservation de l’historique et l’absence de transfert automatique des acquis ; tester aussi l’effacement forcé sur un parcours de test.
 - Vérifier les ressources PDF déjà intégrées : ajout à une étape ou un objectif, aperçu, téléchargement selon autorisation et suppression dans un brouillon ; confirmer le comportement sur une version publiée.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
-- Permettre de créer un parcours vierge et indépendant, sans précharger les quatre étapes standard CV/pitch/entretien/démarches ; le CFA ajoute ensuite les étapes, objectifs, théorie, exercices, QCM et ressources nécessaires.
-- Rendre tout le contenu pédagogique modifiable dans un brouillon, y compris les explications théoriques et exemples ; les versions publiées restent figées et se modifient par nouvelle version.
+- Ajouter une présentation courte (objectif et public concerné) à chaque parcours pour aider le stagiaire et le formateur à choisir parmi les parcours publiés.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
 - Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
@@ -498,4 +498,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A2 : demande d’un mode de création de parcours vierge et indépendant, utilisable pour un autre sujet que la recherche d’alternance. Le CFA doit pouvoir construire les étapes et modifier l’ensemble de la théorie en brouillon.
 - 31/12/2026 — A2 : parcours vierge indépendant fusionné dans la PR #41 : structure distincte, brouillon sans étapes préremplies, contenu libre construit par le CFA, publication indépendante avec objectifs et QCM requis. CI verte ; aucun déploiement VPS.
 
-- 31/12/2026 — A2 : plusieurs parcours publiés peuvent être suivis simultanément. Le stagiaire peut en démarrer plusieurs ; un formateur autorisé peut lui en attribuer plusieurs depuis sa fiche. Les brouillons restent invisibles aux stagiaires ; seule la publication les rend disponibles. Le remplacement d’un parcours en cours continue de demander l’accord du référent. Implémentation en revue dans `feat/parcours-multiples-attribues`, aucun déploiement VPS.
+- 31/12/2026 — A2 : plusieurs parcours CFA distincts, versions brouillon/publiées, parcours vierge, choix et démarrage de plusieurs parcours par le stagiaire, attribution multiple par le formateur, changement avec validation du référent et effacement forcé journalisé sont livrés dans les PR #40 à #42. Aucun déploiement VPS.
+- 01/01/2027 — A2 : ajout en cours d’une présentation facultative (objectif et public concerné) pour aider à distinguer les parcours publiés, modifiable par l’administrateur du CFA et visible au stagiaire et au formateur.
