@@ -63,6 +63,7 @@
               <a class="nav-link-custom" href="{% url 'staff:dashboard' %}"><i class="bi bi-people" aria-hidden="true"></i>Mes élèves</a>
             {% elif user.role == "admin" %}
               <a class="nav-link-custom" href="{% url 'admin_dashboard:dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard admin</a>
+              <a class="nav-link-custom" href="{% url 'admin_dashboard:eleves' %}"><i class="bi bi-people" aria-hidden="true"></i>Stagiaires</a>
             {% endif %}
             {% if user.role == "superviseur" or user.role == "admin" %}
               <a class="nav-link-custom" href="{% url 'parcours:demandes_changement_parcours' %}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Demandes de changement</a>
