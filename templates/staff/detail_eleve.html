@@ -76,6 +76,7 @@
             <input class="form-check-input" type="checkbox" id="parcours-{{ version.pk }}" name="versions" value="{{ version.pk }}">
             <label class="form-check-label" for="parcours-{{ version.pk }}">{{ version.parcours.nom }} · v{{ version.numero }}</label>
             {% endif %}
+            {% if version.parcours.description %}<div class="small text-body-secondary ms-4 mt-1">{{ version.parcours.description|linebreaksbr }}</div>{% endif %}
           </div>
           {% endfor %}
         </fieldset>
