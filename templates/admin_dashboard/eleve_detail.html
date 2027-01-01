@@ -11,6 +11,7 @@
 {% else %}<form method="post" action="{% url 'admin_dashboard:eleve_reactiver' eleve.pk %}">{% csrf_token %}<button class="btn btn-outline-success" type="submit">Réactiver</button></form>{% endif %}
 <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:eleve_changer_centre' eleve.pk %}">Modifier le centre</a>
 <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:eleve_changer_formation' eleve.pk %}">Modifier la formation</a>
+<a class="btn btn-outline-success" href="{% url 'staff:detail_eleve' eleve.pk %}">Progression et bilans des parcours</a>
 </div>
 {% if action_form %}<section class="card mb-4"><div class="card-body"><h2 class="h5">{{ action_title }}</h2><form method="post" action="{{ action_url }}">
 {% csrf_token %}
