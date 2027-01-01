@@ -12,14 +12,6 @@
       <span><i class="bi bi-building" aria-hidden="true"></i> {{ progression.version.centre.nom }}</span>
       <span><i class="bi bi-journal-check" aria-hidden="true"></i> {{ progression.version.parcours.nom }} · v{{ progression.version.numero }}</span>
     </div>
-    <div class="d-flex flex-wrap gap-2 mt-3" aria-label="Télécharger mon livret complet">
-      <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' progression.pk 'docx' %}">
-        <i class="bi bi-file-earmark-word" aria-hidden="true"></i> Télécharger le livret Word
-      </a>
-      <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' progression.pk 'pdf' %}">
-        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Télécharger le livret PDF
-      </a>
-    </div>
     {% endif %}
   </header>
 
@@ -178,10 +170,12 @@
           <div class="text-muted">{{ item.progression.get_statut_display }}{% if item.progression.date_fin %} · {{ item.progression.date_fin|date:"d/m/Y" }}{% endif %}</div>
         </div>
         <span>{{ item.objectifs_valides }}/{{ item.total_objectifs }} compétence{{ item.total_objectifs|pluralize }} validée{{ item.objectifs_valides|pluralize }} par QCM</span>
+        {% if item.progression.statut == 'terminee' %}
         <span class="d-flex flex-wrap gap-2">
           <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'docx' %}">Livret Word</a>
           <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}">Livret PDF</a>
         </span>
+        {% endif %}
       </div>
       {% endfor %}
     </div>

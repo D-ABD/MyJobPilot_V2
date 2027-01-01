@@ -8,8 +8,8 @@
   <h2 class="h4">Ajouter un support</h2>
   <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-    {% for field in form %}<div class="mb-3{% if field.name == 'telechargeable' %} form-check{% endif %}">
-      {{ field }}<label class="form-label{% if field.name == 'telechargeable' %} form-check-label{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% for field in form %}<div class="mb-3{% if field.name == 'telechargeable' or field.name == 'inclure_livret_final' %} form-check{% endif %}">
+      {{ field }}<label class="form-label{% if field.name == 'telechargeable' or field.name == 'inclure_livret_final' %} form-check-label{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
       {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
     </div>{% endfor %}
     <button class="btn btn-primary" type="submit">Ajouter le PDF au brouillon</button>
@@ -17,7 +17,7 @@
 </div></section>
 <section class="card"><div class="card-body"><h2 class="h4">PDF associés</h2>
   {% if supports %}<ul class="list-group">{% for support in supports %}<li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div><strong>{{ support.titre }}</strong><div class="small text-muted">{{ support.fichier.nom_fichier }} · {{ support.fichier.taille|filesizeformat }}{% if support.telechargeable %} · téléchargement autorisé{% else %} · consultation uniquement{% endif %}</div>{% if support.description %}<p class="mb-0 mt-1">{{ support.description }}</p>{% endif %}</div>
+    <div><strong>{{ support.titre }}</strong><div class="small text-muted">{{ support.fichier.nom_fichier }} · {{ support.fichier.taille|filesizeformat }}{% if support.telechargeable %} · téléchargement autorisé pendant le parcours{% else %} · consultation uniquement pendant le parcours{% endif %}{% if support.inclure_livret_final %} · joint au livret final{% endif %}</div>{% if support.description %}<p class="mb-0 mt-1">{{ support.description }}</p>{% endif %}</div>
     <form method="post" action="{% url 'parcours:supprimer_ressource' version.pk etape.pk support.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Retirer du brouillon</button></form>
   </li>{% endfor %}</ul>{% else %}<p>Aucun PDF n’est encore associé.</p>{% endif %}
 </div></section>

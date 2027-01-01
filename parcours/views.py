@@ -142,6 +142,7 @@ def _copier_supports_pedagogiques(etape_source, etape_cible):
             description=support.description,
             fichier=support.fichier,
             telechargeable=support.telechargeable,
+            inclure_livret_final=support.inclure_livret_final,
             ordre=support.ordre,
         )
 
@@ -158,6 +159,8 @@ def _copier_etape_vers_version(etape_source, version_cible):
         exemples=etape_source.exemples,
         checklist=etape_source.checklist,
         ressources=etape_source.ressources,
+        conseils_apres_parcours=etape_source.conseils_apres_parcours,
+        erreurs_a_eviter=etape_source.erreurs_a_eviter,
     )
     for item in etape_source.sous_etapes.all():
         SousEtapeParcours.objects.create(
@@ -450,6 +453,8 @@ def creer_brouillon(request, parcours_pk):
                             exemples=origine.exemples,
                             checklist=origine.checklist,
                             ressources=origine.ressources,
+                    conseils_apres_parcours=origine.conseils_apres_parcours,
+                    erreurs_a_eviter=origine.erreurs_a_eviter,
                         )
                         for item in origine.sous_etapes.all():
                             SousEtapeParcours.objects.create(
@@ -511,6 +516,8 @@ def dupliquer_version(request, version_pk):
                     exemples=origine.exemples,
                     checklist=origine.checklist,
                     ressources=origine.ressources,
+                    conseils_apres_parcours=origine.conseils_apres_parcours,
+                    erreurs_a_eviter=origine.erreurs_a_eviter,
                 )
                 for item in origine.sous_etapes.all():
                     SousEtapeParcours.objects.create(
@@ -580,6 +587,8 @@ def dupliquer_parcours(request, version_pk):
                     exemples=origine.exemples,
                     checklist=origine.checklist,
                     ressources=origine.ressources,
+                    conseils_apres_parcours=origine.conseils_apres_parcours,
+                    erreurs_a_eviter=origine.erreurs_a_eviter,
                 )
                 for item in origine.sous_etapes.all():
                     SousEtapeParcours.objects.create(
@@ -886,6 +895,7 @@ def gerer_ressources(request, version_pk, etape_pk, objectif_pk=None):
                 description=form.cleaned_data["description"],
                 fichier=fichier_pedagogique,
                 telechargeable=form.cleaned_data["telechargeable"],
+                inclure_livret_final=form.cleaned_data["inclure_livret_final"],
                 ordre=form.cleaned_data["ordre"],
             )
         messages.success(request, "Le PDF a été ajouté au brouillon du parcours.")
@@ -1836,6 +1846,7 @@ def telecharger_livret(request, progression_pk, format_fichier):
         pk=progression_pk,
         stagiaire=request.user,
         version__centre_id=request.user.centre_id,
+        statut=ProgressionParcours.Statut.TERMINEE,
     )
     from .exports_livret import generer_livret
 

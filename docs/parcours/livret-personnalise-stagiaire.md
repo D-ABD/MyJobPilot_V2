@@ -1,6 +1,6 @@
 # Livret de fin de parcours — bilan et boîte à outils
 
-**État au 01/01/2027 :** nouvelle orientation validée par le CFA pilote. La PR #50 a livré une première génération exhaustive du livret, mais son contenu doit évoluer avant d’être considéré comme le livret final. Le document remis à l’issue du parcours doit être synthétique, valorisant et utile pour la suite. Aucun déploiement VPS.
+**État au 02/01/2027 :** l’orientation du livret final est validée par le CFA pilote et la PR #52 est fusionnée. La branche `feat/livret-final-synthese` met en œuvre une synthèse par parcours : compétences et autoévaluations, productions enregistrées, conseils et actions de suite, avec annexes PDF choisies par le CFA. La validation CI et la relecture restent à faire. Aucun déploiement VPS.
 
 ## Finalité
 
@@ -14,7 +14,7 @@ Le parcours d’apprentissage dans l’application peut contenir des explication
 - Le document suit les étapes, objectifs et productions réels de la version suivie. Il ne suppose pas que tous les parcours parlent de CV, pitch, entretien ou candidatures.
 - Les quatre étapes CV, pitch, entretien et candidatures sont les repères du parcours de recherche d’entreprise actuel. Un parcours vierge ou spécialisé peut avoir une structure, des compétences et des outils entièrement différents.
 - Le CFA configure le contenu de sortie à partir des objectifs et étapes du parcours : ce qui mérite d’être valorisé, les outils finaux, les conseils, les check-lists et les prochaines actions.
-- La génération à la fin d’une progression est la situation cible. Le moment exact, le comportement si la progression n’est pas terminée et les droits de téléchargement du référent seront cadrés dans l’implémentation.
+- Le livret est disponible au stagiaire uniquement pour une progression terminée. Les accès restent limités à sa propre progression ; les exports référent sont gérés séparément.
 - Les exports DOCX et PDF doivent utiliser la même structure et les mêmes données.
 
 ## Contenu cible
@@ -91,7 +91,7 @@ Ces trois usages peuvent partager des données de progression mais ne doivent pa
 - Un stagiaire ne télécharge que le livret de sa propre progression.
 - Le serveur vérifie la session, l’identité et le centre du stagiaire, ainsi que l’appartenance de la progression à son compte.
 - Aucun export généré n’est conservé sur le serveur après téléchargement.
-- Le CFA choisit les données personnelles qui entrent dans le livret ; les demandes d’aide sensibles ne sont pas incluses automatiquement.
+- Les réponses enregistrées servent de productions personnelles dans le livret ; les demandes d’aide détaillées et les tentatives individuelles de QCM n’y sont pas intégrées. Les réponses affichées devront être relues avec le CFA pilote avant la mise en production.
 - Le stagiaire peut relire le document et demander une correction avant de le partager, si ce flux est retenu par le CFA.
 
 ## Critères d’acceptation
@@ -105,11 +105,18 @@ Ces trois usages peuvent partager des données de progression mais ne doivent pa
 - Un parcours différent peut définir son propre contenu et produire un livret cohérent sans modifier le code des quatre étapes historiques.
 - Les données historiques restent rattachées à la version suivie.
 
+## État de la mise en œuvre
+
+Sur `feat/livret-final-synthese`, le générateur est réorienté vers une synthèse qui suit les étapes, objectifs et productions de la version réellement suivie. Les états des compétences distinguent une validation QCM, un résultat à consolider, une évaluation non encore tentée et un objectif travaillé sans QCM. L’autoévaluation est restituée séparément, sans note globale.
+
+L’administrateur du CFA peut renseigner, par étape, des conseils pour continuer et des points de vigilance. Il peut aussi choisir séparément si un PDF est téléchargeable pendant le parcours et s’il est joint au livret final. Ces choix sont conservés lorsqu’une version est dupliquée. Le téléchargement est limité aux progressions terminées et aux propres parcours du stagiaire.
+
+Les réponses personnelles non vides et les prochaines actions sont reprises ; les cours, les exemples, les historiques détaillés de tentatives QCM et les demandes d’aide ne sont pas recopiés. Les deux formats utilisent les mêmes données. La CI et la relecture des productions incluses restent à faire avant fusion et toute mise en production.
+
 ## Suite
 
-1. Adapter le générateur de la PR #50 pour séparer données de progression et contenu éditorial final.
-2. Cadrer les champs/configurations du livret au niveau du parcours ou de ses objectifs, sans migration destructive.
-3. Définir les règles de synthèse des validations, des productions et des points forts/axes de vigilance.
-4. Mettre à jour l’interface CFA pour configurer et prévisualiser le livret par parcours.
-5. Restreindre la remise cible à la fin de la progression et cadrer le cas des progressions inachevées.
-6. Revoir les exports DOCX/PDF avec le CFA pilote avant toute mise en production.
+1. Vérifier la migration et l’alignement des champs du modèle, du formulaire CFA et des duplications de parcours.
+2. Revoir le contenu DOCX/PDF avec le CFA pilote, notamment les réponses personnelles incluses et les annexes PDF.
+3. Vérifier la mise en page, les permissions et le comportement des anciennes progressions dans la CI.
+4. Compléter la prévisualisation CFA du livret et décider si la sélection de productions individuelles est nécessaire.
+5. Fusionner seulement après CI verte et validation du contenu. Aucun déploiement VPS n’est prévu dans ce lot.
