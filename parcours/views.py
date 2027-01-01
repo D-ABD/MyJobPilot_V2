@@ -1815,3 +1815,40 @@ def sous_etape_stagiaire(request, etape_pk, sous_etape_pk):
     else:
         messages.error(request, "Vérifie les informations de cette sous-étape.")
     return redirect("parcours:etape_stagiaire", etape_pk=etape.pk)
+
+
+
+@login_required
+def telecharger_livret(request, progression_pk, format_fichier):
+    """Le stagiaire télécharge le livret complet de sa propre progression."""
+    if format_fichier not in {"docx", "pdf"}:
+        raise Http404
+    if (
+        getattr(request.user, "role", None) != Utilisateur.Role.ELEVE
+        or not request.user.is_valide
+        or not request.user.centre_id
+    ):
+        raise Http404
+    progression = get_object_or_404(
+        ProgressionParcours.objects.select_related(
+            "stagiaire", "version__centre", "version__parcours"
+        ),
+        pk=progression_pk,
+        stagiaire=request.user,
+        version__centre_id=request.user.centre_id,
+    )
+    from .exports_livret import generer_livret
+
+    flux = generer_livret(progression, format_fichier)
+    nom_eleve = slugify(progression.stagiaire.get_full_name() or progression.stagiaire.username)
+    nom_parcours = slugify(progression.version.parcours.nom)
+    extension = (
+        "application/pdf" if format_fichier == "pdf"
+        else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+    return FileResponse(
+        flux,
+        as_attachment=True,
+        filename=f"livret-{nom_eleve}-{nom_parcours}-v{progression.version.numero}.{format_fichier}",
+        content_type=extension,
+    )
