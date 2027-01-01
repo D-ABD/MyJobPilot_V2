@@ -47,7 +47,11 @@
       <div class="list-group">
         {% for version in versions_disponibles %}
         <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div><strong>{{ version.parcours.nom }}</strong><div class="text-muted">Version {{ version.numero }}</div></div>
+          <div>
+            <strong>{{ version.parcours.nom }}</strong>
+            <div class="text-muted">Version {{ version.numero }}</div>
+            {% if version.parcours.description %}<div class="small mt-1">{{ version.parcours.description|linebreaksbr }}</div>{% endif %}
+          </div>
           <form method="post" action="{% url 'parcours:commencer_parcours' version.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Commencer ce parcours</button></form>
         </div>
         {% endfor %}
@@ -80,6 +84,15 @@
       <p>Tu peux commencer un autre parcours publié sans arrêter celui-ci. Si tu veux remplacer ton parcours actuel, utilise la demande au référent plus bas.</p>
       <form method="post" action="{% url 'parcours:commencer_parcours_selection' %}">
         {% csrf_token %}
+        <p class="small text-body-secondary">Chaque parcours publié comporte une présentation rédigée par le CFA. Consulte-la dans la liste ci-dessous avant de choisir.</p>
+        <div class="list-group mb-3">
+          {% for version in versions_disponibles %}
+          <div class="list-group-item">
+            <strong>{{ version.parcours.nom }} · v{{ version.numero }}</strong>
+            {% if version.parcours.description %}<div class="small mt-1">{{ version.parcours.description|linebreaksbr }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
         <label class="form-label" for="parcours-a-ajouter">Parcours publié</label>
         <select class="form-select mb-3" id="parcours-a-ajouter" name="version_pk" required>
           {% for version in versions_disponibles %}
