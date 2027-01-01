@@ -225,6 +225,8 @@ class EtapeParcours(models.Model):
     exemples = models.JSONField("exemples", default=list, blank=True)
     checklist = models.JSONField("checklist", default=list, blank=True)
     ressources = models.JSONField("ressources locales", default=list, blank=True)
+    conseils_apres_parcours = models.JSONField("conseils après le parcours", default=list, blank=True)
+    erreurs_a_eviter = models.JSONField("erreurs à éviter après le parcours", default=list, blank=True)
     date_modification = models.DateTimeField("date de modification", auto_now=True)
 
     class Meta:
@@ -395,6 +397,10 @@ class RessourcePedagogique(models.Model):
         verbose_name="fichier PDF",
     )
     telechargeable = models.BooleanField("téléchargement autorisé", default=False)
+    inclure_livret_final = models.BooleanField(
+        "inclure dans le livret de fin de parcours",
+        default=False,
+    )
     ordre = models.PositiveSmallIntegerField("ordre", default=1)
     date_ajout = models.DateTimeField("date d’ajout", auto_now_add=True)
 
