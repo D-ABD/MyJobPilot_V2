@@ -1,9 +1,14 @@
 """Tests des dashboards et de l'isolation du périmètre staff."""
+from io import BytesIO
+
 from django.test import TestCase
 from django.urls import reverse
+from docx import Document
+from pypdf import PdfReader
 
 from comptes.models import Centre, Formation, ScopeSuperviseur, Utilisateur
 from entreprises.models import Entreprise, Prospection, Statut
+from parcours.models import EtapeParcours, ProgressionParcours, VersionParcours
 
 
 class VuesStaffTests(TestCase):
@@ -136,6 +141,151 @@ class VuesStaffTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["eleves"]), 25)
         self.assertEqual(response.context["page_obj"].paginator.per_page, 25)
+
+    def creer_bilan(self, statut=ProgressionParcours.Statut.TERMINEE):
+        version = VersionParcours.objects.create(centre=self.centre_a, numero=1)
+        for ordre, code in enumerate(EtapeParcours.Code.values, 1):
+            etape = version.etapes.create(
+                ordre=ordre, code=code, titre=f"Étape {ordre}", objectif="Préparation"
+            )
+        objectifs = []
+        for ordre in range(1, 4):
+            objectif = etape.objectifs.create(
+                ordre=ordre,
+                code=f"obj-{ordre}",
+                titre=f"Objectif {ordre}",
+                competence="Rédiger <CV> & lettre",
+            )
+            objectif.questions_qcm.create(
+                ordre=1,
+                texte="Question",
+                choix=["Oui", "Non"],
+                bonne_reponse=1,
+                explication="Correction privée",
+            )
+            objectifs.append(objectif)
+        version.publier()
+        progression = ProgressionParcours.objects.create(
+            stagiaire=self.eleve_a,
+            version=version,
+            statut=statut,
+        )
+        reponse = progression.reponses_etapes.create(
+            etape=etape,
+            demande_aide=True,
+            detail_aide="Aide privée",
+            reponses={"texte": "Réponse privée"},
+        )
+        for objectif, notes in zip(objectifs, [[70, 90, 30], [20, 60]]):
+            suivi = reponse.progressions_objectifs.create(objectif=objectif, auto_evaluation="seul")
+            for note in notes:
+                suivi.tentatives_qcm.create(
+                    score=note,
+                    nombre_questions=10,
+                    nombre_bonnes_reponses=note // 10,
+                    est_validee=note >= 70,
+                    reponses={"1": 1},
+                )
+        return progression
+
+    def texte_bilan(self, response, extension):
+        fichier = BytesIO(b"".join(response.streaming_content))
+        if extension == "docx":
+            return "\n".join(p.text for p in Document(fichier).paragraphs)
+        return "\n".join(p.extract_text() for p in PdfReader(fichier).pages)
+
+    def test_bilan_actif_docx_et_pdf(self):
+        self.ajouter_scope()
+        self.connecter()
+        progression = self.creer_bilan(ProgressionParcours.Statut.EN_COURS)
+        for extension in ("docx", "pdf"):
+            with self.subTest(extension=extension):
+                url = reverse(
+                    "staff:exporter_bilan", args=[self.eleve_a.pk, progression.pk, extension]
+                )
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                texte = self.texte_bilan(response, extension)
+                self.assertIn("En cours", texte)
+                self.assertNotIn("Fin le", texte)
+                self.assertIn("1/3", texte)
+                self.assertEqual(texte.count("Compétence validée par QCM le"), 1)
+                self.assertEqual(texte.count("Autoévaluation : Seul(e)"), 2)
+                self.assertNotIn("privée", texte)
+                self.assertNotIn("Aide demandée", texte)
+
+    def test_bilan_historique_docx_et_pdf(self):
+        self.ajouter_scope()
+        self.connecter()
+        progression = self.creer_bilan()
+        version = VersionParcours.objects.create(centre=self.centre_a, numero=2)
+        for ordre, code in enumerate(EtapeParcours.Code.values, 1):
+            version.etapes.create(
+                ordre=ordre, code=code, titre="Nouvelle étape", objectif="Préparation"
+            )
+        version.publier()
+        self.eleve_a.progressions_parcours.create(version=version)
+        fiche = self.client.get(reverse("staff:detail_eleve", args=[self.eleve_a.pk]))
+        self.assertContains(fiche, "Nouvelle étape")
+        self.assertContains(fiche, "Aide privée")
+        for extension, mime in [
+            ("pdf", "application/pdf"),
+            ("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        ]:
+            with self.subTest(extension=extension):
+                url = reverse(
+                    "staff:exporter_bilan", args=[self.eleve_a.pk, progression.pk, extension]
+                )
+                self.assertContains(fiche, url)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], mime)
+                self.assertIn("no-store", response["Cache-Control"])
+                self.assertEqual(
+                    response["Content-Disposition"],
+                    f'attachment; filename="bilan-parcours-{progression.pk}.{extension}"',
+                )
+                texte = self.texte_bilan(response, extension)
+                for extrait in (
+                    "Prénom Martin",
+                    "Terminée",
+                    "1/3",
+                    "Rédiger <CV> & lettre",
+                    "Autoévaluation : Seul(e)",
+                    "Compétence validée par QCM le",
+                    "(70,00 %)",
+                    "Dernier QCM à 60,00 %",
+                    "Aucun QCM tenté",
+                    "Autoévaluation : non renseignée",
+                    "Aucun objectif pédagogique",
+                ):
+                    self.assertIn(extrait, texte)
+                for exclu in ("Nouvelle étape", "privée", "30,00 %", "90,00 %", "20,00 %"):
+                    self.assertNotIn(exclu, texte)
+
+    def test_acces_bilan_limite_a_la_fiche_et_a_sa_progression(self):
+        progression = self.creer_bilan()
+
+        def url(eleve, extension="pdf"):
+            return reverse("staff:exporter_bilan", args=[eleve.pk, progression.pk, extension])
+
+        self.assertEqual(self.client.get(url(self.eleve_a)).status_code, 302)
+        self.connecter(self.eleve_a)
+        self.assertEqual(self.client.get(url(self.eleve_a)).status_code, 403)
+        self.ajouter_scope()
+        self.connecter()
+        self.assertEqual(self.client.get(url(self.eleve_b)).status_code, 403)
+        self.assertEqual(self.client.get(url(self.eleve_a, "html")).status_code, 404)
+        self.assertEqual(self.client.post(url(self.eleve_a)).status_code, 405)
+        self.connecter(
+            Utilisateur.objects.create_superuser(
+                username="admin_bilan",
+                email="admin@example.com",
+                password=None,
+            )
+        )
+        self.assertEqual(self.client.get(url(self.eleve_b)).status_code, 404)
+        self.assertEqual(self.client.get(url(self.eleve_a, "docx")).status_code, 200)
 
     def test_detail_eleve_dans_le_scope_est_visible(self):
         self.ajouter_scope()

@@ -1,6 +1,6 @@
-# Consultation du bilan de parcours par le référent
+# Consultation et export du bilan de parcours par le référent
 
-**État au 01/01/2027 :** livré sur `main` dans la PR #44 ; CI verte. Aucun déploiement VPS.
+**État au 01/01/2027** — Consultation référent livrée sur `main` par la PR #44, CI verte. Export DOCX et PDF testé localement sur `feat/parcours-bilan-export-reprise`, en attente de revue et de CI. Aucun déploiement VPS.
 
 ## Périmètre
 
@@ -20,16 +20,32 @@ Pour chaque progression, active ou historique :
 
 L’autoévaluation reste distincte de la validation de compétence par QCM. Une tentative ultérieure moins réussie ne retire pas une validation précédemment acquise.
 
-## Accès et limites
+## Télécharger un bilan
 
-La section réutilise la fiche stagiaire existante. Les contrôles d’accès de cette fiche restent applicables : administrateur général selon son rôle, formateur/superviseur uniquement pour les élèves de son périmètre. Aucun endpoint public ou accès direct par identifiant de progression n’est ajouté.
+Sur la fiche stagiaire, ouvrir « Progression et compétences du parcours », déplier la progression voulue et choisir « Télécharger le bilan (DOCX) » ou « Télécharger le bilan (PDF) ». Une progression terminée ou remplacée reste exportable tant qu’elle figure dans l’historique.
 
-Le bilan consulté sur la fiche n’est pas un export. Les exports séparés du livret personnalisé et du bilan final DOCX/PDF restent au plan A2.
+Chaque fichier reprend uniquement la version sélectionnée. Il indique le nom du stagiaire (à défaut, son identifiant de connexion), la date d’édition, le parcours, la version, le statut, les dates de début et de fin si disponible, le total des compétences validées, les étapes et leur état. Pour chaque objectif, il distingue la compétence visée, l’autoévaluation et le résultat QCM selon les règles de la fiche.
 
-## Vérification fonctionnelle complémentaire
+Les réponses libres, demandes d’aide, prochaines actions, réponses et corrections des QCM sont exclues. Le livret personnalisé à emporter par le stagiaire reste à développer séparément.
+
+## Accès et confidentialité
+
+L’administrateur général et le superviseur habilité sur la fiche peuvent télécharger le bilan. Le serveur vérifie le rôle, le périmètre et l’appartenance de la progression à l’élève demandé à chaque téléchargement. Un stagiaire connecté ne peut pas utiliser cette route staff.
+
+Le serveur génère le fichier en mémoire, sans créer de document dans le compte du stagiaire. La réponse HTTP interdit la mise en cache. Le fichier téléchargé contient des données personnelles et doit être conservé dans un espace à accès restreint.
+
+## Vérifications locales
+
+Le 01/01/2027, les trois tests ciblés ont réussi avec la configuration habituelle. Ils relisent les DOCX et PDF des progressions actives et terminées, vérifient l’isolation des versions, les droits d’accès, la confidentialité et la distinction entre autoévaluation et validation QCM. Les contrôles Django, Ruff et `pip check` ont réussi.
+
+La suite complète a réussi avec 693 tests. Pour cette exécution uniquement, Django a utilisé `MD5PasswordHasher` pour accélérer la création des comptes fictifs. La configuration du projet reste inchangée. La CI de l’export et la revue visuelle restent à faire.
+
+## Vérification fonctionnelle avec le CFA pilote
 
 - Ouvrir la fiche d’un stagiaire sans progression : afficher l’état vide.
 - Ouvrir une fiche avec plusieurs progressions : vérifier qu’elles sont distinctes et que les parcours terminés/abandonnés restent dans l’historique.
 - Vérifier un objectif validé puis une tentative ultérieure sous le seuil : la compétence reste affichée validée.
 - Vérifier qu’une autoévaluation n’est jamais présentée comme une validation QCM.
 - Vérifier que la demande d’aide n’est visible qu’aux personnes autorisées à consulter cette fiche.
+- Télécharger les deux formats pour une ancienne version puis pour la version courante. Vérifier la séparation des résultats et l’absence de texte d’aide dans les fichiers.
+- Ouvrir un bilan long dans un traitement de texte et un lecteur PDF. Vérifier les accents, les retours à la ligne et les sauts de page.

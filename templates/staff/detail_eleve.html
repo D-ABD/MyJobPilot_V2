@@ -99,6 +99,11 @@
           <span class="badge text-bg-light ms-1">{{ bilan.progression.get_statut_display }}</span>
           <span class="small text-body-secondary ms-1">{{ bilan.nombre_objectifs_valides }}/{{ bilan.nombre_objectifs }} compétence{{ bilan.nombre_objectifs|pluralize }} validée{{ bilan.nombre_objectifs|pluralize }}</span>
         </summary>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'docx' %}">Télécharger le bilan (DOCX)</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'pdf' %}">Télécharger le bilan (PDF)</a>
+        </div>
+        <p class="small text-body-secondary mt-1">Les réponses libres et les demandes d’aide restent sur la fiche.</p>
         {% for item in bilan.etapes %}
         <div class="mt-3">
           <h3 class="h6 mb-1">{{ item.etape.titre }} <span class="text-body-secondary fw-normal">· {{ item.etat }}</span></h3>

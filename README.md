@@ -97,9 +97,10 @@ Les documents acceptés sont PDF, JPG/JPEG, PNG, DOC, DOCX et ODT. La taille max
 
 ## Vérifications et tests
 
-Avec l’environnement virtuel actif et PostgreSQL disponible
+Avec l’environnement virtuel actif et PostgreSQL disponible, installez les outils de développement, dont le lecteur PDF utilisé par les tests d’export.
 
 ```bash
+python -m pip install ".[dev]"
 python manage.py check
 python manage.py test
 ```
