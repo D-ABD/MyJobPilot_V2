@@ -281,15 +281,40 @@ def _main_pdf(data):
     return output
 
 
+def _annexe_cover(number, etape, objectif, resource):
+    cover = BytesIO()
+    document = SimpleDocTemplate(
+        cover, pagesize=A4, title=f"Annexe {number} — {resource.titre}",
+        leftMargin=20 * mm, rightMargin=20 * mm, topMargin=30 * mm, bottomMargin=20 * mm,
+    )
+    styles = _pdf_styles()
+    linked_to = f"Étape {etape.ordre} — {etape.titre}"
+    if objectif:
+        linked_to += f" · Objectif : {objectif.titre}"
+    story = [
+        Spacer(1, 45 * mm),
+        Paragraph(escape(f"Annexe {number}"), styles["Heading 1"]),
+        Paragraph(escape(_clean(resource.titre)), styles["Title"]),
+        Paragraph(escape(f"Rattaché à : {linked_to}"), styles["Normal"]),
+        Paragraph(escape(f"Fichier d’origine : {resource.fichier.nom_fichier}"), styles["Normal"]),
+    ]
+    document.build(story)
+    cover.seek(0)
+    return cover
+
+
 def _pdf_with_annexes(data):
     main = _main_pdf(data)
+    main.seek(0)
     writer = PdfWriter()
     writer.append(PdfReader(main))
-    for number, (_, _, resource) in enumerate(data["ressources"], start=1):
+    for number, (etape, objectif, resource) in enumerate(data["ressources"], start=1):
         content = bytes(resource.fichier.contenu)
         reader = PdfReader(BytesIO(content), strict=True)
         if reader.is_encrypted or not reader.pages:
             raise ValueError(f"Le support PDF « {resource.titre} » ne peut pas être inclus.")
+        cover = _annexe_cover(number, etape, objectif, resource)
+        writer.append(PdfReader(cover))
         writer.append(reader, outline_item=f"Annexe {number} — {resource.titre}")
     result = BytesIO()
     writer.write(result)
