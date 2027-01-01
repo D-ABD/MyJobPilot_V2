@@ -7,6 +7,18 @@
     <p class="text-body-secondary mb-0">Élèves rattachés aux centres de votre périmètre.</p>
   </div>
 
+  <section class="mb-4" aria-labelledby="titre-acces-rapides-staff">
+    <h2 class="h5 mb-2" id="titre-acces-rapides-staff">Accès rapides</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="#liste-stagiaires"><i class="bi bi-people me-1" aria-hidden="true"></i>Liste des stagiaires</a>
+      <a class="btn btn-outline-primary" href="{% url 'parcours:demandes_changement_parcours' %}"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Demandes de parcours</a>
+      {% if parcours_peut_administrer %}<a class="btn btn-outline-primary" href="{% url 'parcours:administration_index' %}"><i class="bi bi-journal-check me-1" aria-hidden="true"></i>Gérer les parcours</a>{% endif %}
+      <a class="btn btn-outline-primary" href="{% url 'entreprises:reference' %}"><i class="bi bi-building me-1" aria-hidden="true"></i>Entreprises</a>
+      <a class="btn btn-outline-primary" href="{% url 'entreprises:prospections_toutes' %}"><i class="bi bi-kanban me-1" aria-hidden="true"></i>Prospections</a>
+      <a class="btn btn-outline-primary" href="{% url 'objectifs:liste' %}"><i class="bi bi-bullseye me-1" aria-hidden="true"></i>Objectifs</a>
+    </div>
+  </section>
+
   <form method="get" class="card card-body mb-4" aria-label="Filtres du tableau de bord">
     <div class="row g-3 align-items-end">
       <div class="col-12 col-md-4">
@@ -80,7 +92,7 @@
   </form>
   {% include "staff/_tableau_filtres.html" %}
 
-  <p class="text-body-secondary" aria-live="polite">{{ page_obj.paginator.count }} élève{{ page_obj.paginator.count|pluralize:"s" }}</p>
+  <p id="liste-stagiaires" class="text-body-secondary" aria-live="polite">{{ page_obj.paginator.count }} élève{{ page_obj.paginator.count|pluralize:"s" }}</p>
   {% if eleves %}
     <div class="table-responsive dashboard-table-wrap">
       <table class="table dashboard-table table-hover align-middle">
