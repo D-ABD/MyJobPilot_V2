@@ -1,6 +1,6 @@
 # Cadrage du livret complet du stagiaire
 
-**État au 01/01/2027 :** proposition actualisée selon la demande d’inclure l’ensemble du parcours. Le bilan référent reste un export séparé. Aucun code applicatif ni déploiement VPS dans ce cadrage.
+**État au 01/01/2027 :** le cadrage est en cours de réalisation dans `feat/parcours-livret-complet`. Le bilan référent reste un export séparé. La branche ne modifie pas le VPS.
 
 ## Objectif
 
@@ -47,7 +47,7 @@ Le document distingue clairement l’autoévaluation et l’état de réalisatio
 
 Le livret doit garder l’accès au contenu intégral de chaque ressource PDF liée à la progression. Les annexes doivent rester associées à l’étape ou à l’objectif qui les utilise.
 
-Le PDF final doit inclure ces documents en annexe, dans l’ordre pédagogique. Pour le DOCX, les annexes doivent également être fournies avec le document au téléchargement et rester ouvrables hors connexion. Si la génération DOCX ne peut pas préserver fidèlement les PDF dans un seul fichier, le téléchargement DOCX doit inclure un paquet d’accompagnement contenant les annexes originales ; aucun support ne doit être omis. Les deux exports doivent indiquer clairement où commence chaque annexe.
+Le PDF final doit inclure ces documents en annexe, dans l’ordre pédagogique. Pour le DOCX, chaque page de PDF est intégrée comme image dans le document téléchargé afin que le livret reste autonome et consultable hors connexion. Le texte du livret demeure modifiable ; les pages des PDF intégrés sont des images non modifiables. Les deux exports doivent indiquer clairement où commence chaque annexe.
 
 ## Formats et présentation
 
