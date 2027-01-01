@@ -67,6 +67,7 @@ Le réglage le plus cohérent et le moins risqué à concevoir en premier est **
 
 - Les PR #32 et #35 ont livré la suspension/réactivation du parcours et de la gamification par centre, avec permissions serveur et conservation des données.
 - La PR #36 a livré la page Paramètres, les préférences personnelles et l’accès aux réglages de chaque centre. L’utilisateur a confirmé le contrôle local après migration ; le VPS n’a pas été modifié.
+- La PR #44 a ajouté le [bilan de parcours sur la fiche stagiaire](parcours/consultation-bilan-referent.md). La branche locale `feat/parcours-bilan-export-reprise` ajoute les téléchargements DOCX et PDF par progression, avec les mêmes droits que la fiche. Le réglage de téléchargement des supports pédagogiques concerne uniquement ces supports.
 - La suite A16 porte sur les options encore à cadrer : identité CFA, réglages propres aux formateurs et éventuels paramètres pédagogiques de centre.
 
 

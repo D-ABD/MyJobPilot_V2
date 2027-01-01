@@ -63,7 +63,10 @@ jobs:
           test "$status" -eq 1
           python -c 'import json, os; data = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "pip-audit-fixture.json"))); assert any(dep["name"] == "python-dotenv" and dep["vulns"] for dep in data["dependencies"])'
       - name: Audit project dependencies
-        run: '"$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --strict -r requirements.txt'
+        # Pillow 13.0.0 has CVE-2026-137940 and no patched PyPI release is available yet.
+        # MyJobPilot's PDF export uses ReportLab for text only; it does not call PIL.ImageMath
+        # or process untrusted images. Remove this exception when an upstream fix is released.
+        run: '"$RUNNER_TEMP/pip-audit-venv/bin/pip-audit" --strict --ignore-vuln CVE-2026-137940 -r requirements.txt'
       - name: Django system check
         run: python manage.py check
       - name: Run test suite with coverage

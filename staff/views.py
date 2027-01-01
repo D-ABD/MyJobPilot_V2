@@ -7,8 +7,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Prefetch, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
 from comptes.models import Centre, JournalAction, TypeNotification, Utilisateur
 from comptes.notifications import creer_notification
@@ -20,6 +23,7 @@ from core.gamification import (
     calculer_progression_utilisateur,
     verifier_et_attribuer_badges,
 )
+from core.models import Objectif
 from core.stats import (
     PERIODES_DASHBOARD,
     calculer_atteinte_objectif,
@@ -28,11 +32,19 @@ from core.stats import (
     debut_periode_dashboard,
     normaliser_periode_dashboard,
 )
-from core.models import Objectif
 from entreprises.forms import EntrepriseForm
-from entreprises.models import Commentaire, HistoriqueStatut, Prospection, Relance, Statut, TypeContrat
+from entreprises.models import (
+    Commentaire,
+    HistoriqueStatut,
+    Prospection,
+    Relance,
+    Statut,
+    TypeContrat,
+)
 from parcours.models import ProgressionParcours, VersionParcours
 
+from .exports_bilan import EXPORTS
+from .forms import AjoutProspectionStaffForm, ChangementCentreFormStaff, CodesRomeForm, ObjectifForm
 from .objectifs_services import (
     _eleves_objectifs,
     _objectifs_avec_atteinte,
@@ -40,8 +52,6 @@ from .objectifs_services import (
     _utilisateur_gestion_objectifs,
     _verifier_eleve_poste,
 )
-from .forms import AjoutProspectionStaffForm, ChangementCentreFormStaff, CodesRomeForm, ObjectifForm
-
 
 NOMBRE_PAR_PAGE = 25
 CHAMPS_TRIABLES = ("username", "last_name", "centre__nom", "is_valide")
@@ -281,14 +291,26 @@ def objectif_supprimer(request, pk):
 @login_required
 def detail_eleve_staff(request, pk):
     """Affiche la fiche d'un élève au superviseur de son scope ou à l'admin."""
-    if request.user.role not in {Utilisateur.Role.ADMIN, Utilisateur.Role.SUPERVISEUR}:
-        raise PermissionDenied
-    if request.user.role == Utilisateur.Role.SUPERVISEUR:
-        verifier_superviseur(request)
-    eleve = get_object_or_404(Utilisateur, pk=pk, role=Utilisateur.Role.ELEVE)
-    if request.user.role == Utilisateur.Role.SUPERVISEUR and not superviser_eleve(request.user, eleve):
-        raise PermissionDenied
-    return _rendre_detail_eleve(request, eleve)
+    return _rendre_detail_eleve(request, _eleve_pour_action(request, pk))
+
+
+@login_required
+@require_GET
+@never_cache
+def exporter_bilan(request, pk, progression_id, format_export):
+    eleve = _eleve_pour_action(request, pk)
+    if format_export not in EXPORTS:
+        raise Http404
+    progression = get_object_or_404(_progressions_eleve(eleve), pk=progression_id)
+    generer, mime = EXPORTS[format_export]
+    fichier = generer(eleve, _bilan_progression(progression))
+    fichier.seek(0)
+    return FileResponse(
+        fichier,
+        content_type=mime,
+        as_attachment=True,
+        filename=f"bilan-parcours-{progression.pk}.{format_export}",
+    )
 
 
 def _eleve_pour_action(request, pk):
@@ -304,10 +326,8 @@ def _eleve_pour_action(request, pk):
     return eleve
 
 
-def _bilan_parcours_eleve(eleve):
-    """Prépare une lecture des compétences et aides pour le référent autorisé."""
-    bilans = []
-    progressions = (
+def _progressions_eleve(eleve):
+    return (
         ProgressionParcours.objects.filter(stagiaire=eleve)
         .select_related("version", "version__parcours")
         .prefetch_related(
@@ -315,65 +335,66 @@ def _bilan_parcours_eleve(eleve):
             "reponses_etapes__progressions_objectifs__tentatives_qcm",
         )
     )
-    for progression_parcours in progressions:
-        reponses_par_etape = {
-            reponse.etape_id: reponse
-            for reponse in progression_parcours.reponses_etapes.all()
-        }
-        progressions_objectifs = {
-            item.objectif_id: item
-            for reponse in reponses_par_etape.values()
-            for item in reponse.progressions_objectifs.all()
-        }
-        etapes = []
-        nombre_objectifs = 0
-        nombre_objectifs_valides = 0
-        for etape in progression_parcours.version.etapes.all():
-            reponse = reponses_par_etape.get(etape.pk)
-            objectifs = []
-            for objectif in etape.objectifs.all():
-                nombre_objectifs += 1
-                progression_objectif = progressions_objectifs.get(objectif.pk)
-                tentatives = (
-                    list(progression_objectif.tentatives_qcm.all())
-                    if progression_objectif
-                    else []
-                )
-                derniere_tentative = tentatives[0] if tentatives else None
-                tentatives_validantes = [
-                    tentative for tentative in tentatives if tentative.est_validee
-                ]
-                validation = (
-                    min(tentatives_validantes, key=lambda tentative: tentative.date_tentative)
-                    if tentatives_validantes
-                    else None
-                )
-                if validation:
-                    nombre_objectifs_valides += 1
-                objectifs.append({
-                    "objectif": objectif,
-                    "auto_evaluation": (
-                        progression_objectif.get_auto_evaluation_display()
-                        if progression_objectif and progression_objectif.auto_evaluation
-                        else ""
-                    ),
-                    "validation": validation,
-                    "derniere_tentative": derniere_tentative,
-                })
-            etapes.append({
-                "etape": etape,
-                "etat": reponse.get_etat_display() if reponse else "À faire",
-                "demande_aide": bool(reponse and reponse.demande_aide),
-                "detail_aide": reponse.detail_aide if reponse else "",
-                "objectifs": objectifs,
+
+
+def _bilan_progression(progression_parcours):
+    reponses_par_etape = {
+        reponse.etape_id: reponse
+        for reponse in progression_parcours.reponses_etapes.all()
+    }
+    progressions_objectifs = {
+        item.objectif_id: item
+        for reponse in reponses_par_etape.values()
+        for item in reponse.progressions_objectifs.all()
+    }
+    etapes = []
+    nombre_objectifs = 0
+    nombre_objectifs_valides = 0
+    for etape in progression_parcours.version.etapes.all():
+        reponse = reponses_par_etape.get(etape.pk)
+        objectifs = []
+        for objectif in etape.objectifs.all():
+            nombre_objectifs += 1
+            progression_objectif = progressions_objectifs.get(objectif.pk)
+            tentatives = (
+                list(progression_objectif.tentatives_qcm.all())
+                if progression_objectif
+                else []
+            )
+            derniere_tentative = tentatives[0] if tentatives else None
+            tentatives_validantes = [
+                tentative for tentative in tentatives if tentative.est_validee
+            ]
+            validation = (
+                min(tentatives_validantes, key=lambda tentative: tentative.date_tentative)
+                if tentatives_validantes
+                else None
+            )
+            if validation:
+                nombre_objectifs_valides += 1
+            objectifs.append({
+                "objectif": objectif,
+                "auto_evaluation": (
+                    progression_objectif.get_auto_evaluation_display()
+                    if progression_objectif and progression_objectif.auto_evaluation
+                    else ""
+                ),
+                "validation": validation,
+                "derniere_tentative": derniere_tentative,
             })
-        bilans.append({
-            "progression": progression_parcours,
-            "etapes": etapes,
-            "nombre_objectifs": nombre_objectifs,
-            "nombre_objectifs_valides": nombre_objectifs_valides,
+        etapes.append({
+            "etape": etape,
+            "etat": reponse.get_etat_display() if reponse else "À faire",
+            "demande_aide": bool(reponse and reponse.demande_aide),
+            "detail_aide": reponse.detail_aide if reponse else "",
+            "objectifs": objectifs,
         })
-    return bilans
+    return {
+        "progression": progression_parcours,
+        "etapes": etapes,
+        "nombre_objectifs": nombre_objectifs,
+        "nombre_objectifs_valides": nombre_objectifs_valides,
+    }
 
 
 def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=None, codes_rome_form=None):
@@ -403,7 +424,7 @@ def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=
                 statut=VersionParcours.Statut.PUBLIEE,
                 est_courante=True,
             ).select_related("parcours").order_by("parcours__nom"),
-            "parcours_bilans": _bilan_parcours_eleve(eleve),
+            "parcours_bilans": [_bilan_progression(p) for p in _progressions_eleve(eleve)],
             "parcours_progressions_actives": ProgressionParcours.objects.filter(
                 stagiaire=eleve,
                 statut=ProgressionParcours.Statut.EN_COURS,
