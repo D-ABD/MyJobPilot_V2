@@ -304,6 +304,78 @@ def _eleve_pour_action(request, pk):
     return eleve
 
 
+def _bilan_parcours_eleve(eleve):
+    """Prépare une lecture des compétences et aides pour le référent autorisé."""
+    bilans = []
+    progressions = (
+        ProgressionParcours.objects.filter(stagiaire=eleve)
+        .select_related("version", "version__parcours")
+        .prefetch_related(
+            "version__etapes__objectifs",
+            "reponses_etapes__progressions_objectifs__tentatives_qcm",
+        )
+    )
+    for progression_parcours in progressions:
+        reponses_par_etape = {
+            reponse.etape_id: reponse
+            for reponse in progression_parcours.reponses_etapes.all()
+        }
+        progressions_objectifs = {
+            item.objectif_id: item
+            for reponse in reponses_par_etape.values()
+            for item in reponse.progressions_objectifs.all()
+        }
+        etapes = []
+        nombre_objectifs = 0
+        nombre_objectifs_valides = 0
+        for etape in progression_parcours.version.etapes.all():
+            reponse = reponses_par_etape.get(etape.pk)
+            objectifs = []
+            for objectif in etape.objectifs.all():
+                nombre_objectifs += 1
+                progression_objectif = progressions_objectifs.get(objectif.pk)
+                tentatives = (
+                    list(progression_objectif.tentatives_qcm.all())
+                    if progression_objectif
+                    else []
+                )
+                derniere_tentative = tentatives[0] if tentatives else None
+                tentatives_validantes = [
+                    tentative for tentative in tentatives if tentative.est_validee
+                ]
+                validation = (
+                    min(tentatives_validantes, key=lambda tentative: tentative.date_tentative)
+                    if tentatives_validantes
+                    else None
+                )
+                if validation:
+                    nombre_objectifs_valides += 1
+                objectifs.append({
+                    "objectif": objectif,
+                    "auto_evaluation": (
+                        progression_objectif.get_auto_evaluation_display()
+                        if progression_objectif and progression_objectif.auto_evaluation
+                        else ""
+                    ),
+                    "validation": validation,
+                    "derniere_tentative": derniere_tentative,
+                })
+            etapes.append({
+                "etape": etape,
+                "etat": reponse.get_etat_display() if reponse else "À faire",
+                "demande_aide": bool(reponse and reponse.demande_aide),
+                "detail_aide": reponse.detail_aide if reponse else "",
+                "objectifs": objectifs,
+            })
+        bilans.append({
+            "progression": progression_parcours,
+            "etapes": etapes,
+            "nombre_objectifs": nombre_objectifs,
+            "nombre_objectifs_valides": nombre_objectifs_valides,
+        })
+    return bilans
+
+
 def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=None, codes_rome_form=None):
     verifier_et_attribuer_badges(eleve)
     progression = calculer_progression_utilisateur(eleve)
@@ -331,6 +403,7 @@ def _rendre_detail_eleve(request, eleve, prospection_form=None, entreprise_form=
                 statut=VersionParcours.Statut.PUBLIEE,
                 est_courante=True,
             ).select_related("parcours").order_by("parcours__nom"),
+            "parcours_bilans": _bilan_parcours_eleve(eleve),
             "parcours_progressions_actives": ProgressionParcours.objects.filter(
                 stagiaire=eleve,
                 statut=ProgressionParcours.Statut.EN_COURS,

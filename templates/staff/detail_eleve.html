@@ -88,6 +88,57 @@
     </div>
   </section>
 
+  <section class="detail-card mb-4" aria-labelledby="parcours-bilan-title">
+    <div class="card-header"><h2 class="h5 mb-0" id="parcours-bilan-title">Progression et compétences du parcours</h2></div>
+    <div class="card-body">
+      <p class="text-body-secondary">Les validations indiquées correspondent aux QCM réussis à 70 % ou plus. L’autoévaluation et les résultats de QCM restent affichés séparément.</p>
+      {% for bilan in parcours_bilans %}
+      <details class="border rounded p-3 mb-3">
+        <summary class="fw-semibold">
+          {{ bilan.progression.version.parcours.nom }} · v{{ bilan.progression.version.numero }}
+          <span class="badge text-bg-light ms-1">{{ bilan.progression.get_statut_display }}</span>
+          <span class="small text-body-secondary ms-1">{{ bilan.nombre_objectifs_valides }}/{{ bilan.nombre_objectifs }} compétence{{ bilan.nombre_objectifs|pluralize }} validée{{ bilan.nombre_objectifs|pluralize }}</span>
+        </summary>
+        {% for item in bilan.etapes %}
+        <div class="mt-3">
+          <h3 class="h6 mb-1">{{ item.etape.titre }} <span class="text-body-secondary fw-normal">· {{ item.etat }}</span></h3>
+          {% if item.demande_aide %}
+          <div class="alert alert-info py-2 my-2">
+            <strong>Aide demandée.</strong>
+            {% if item.detail_aide %}{{ item.detail_aide|linebreaksbr }}{% endif %}
+          </div>
+          {% endif %}
+          {% if item.objectifs %}
+          <ul class="list-unstyled mb-0">
+            {% for ligne in item.objectifs %}
+            <li class="py-2 border-top">
+              <strong>{{ ligne.objectif.titre }}</strong>
+              <div>{{ ligne.objectif.competence }}</div>
+              <div class="small text-body-secondary">
+                {% if ligne.auto_evaluation %}Autoévaluation : {{ ligne.auto_evaluation }}. {% else %}Autoévaluation : non renseignée. {% endif %}
+                {% if ligne.validation %}
+                  <span class="text-success fw-semibold">Compétence validée par QCM</span> le {{ ligne.validation.date_tentative|date:"d/m/Y" }} ({{ ligne.validation.score }} %).
+                {% elif ligne.derniere_tentative %}
+                  Dernier QCM : {{ ligne.derniere_tentative.score }} % · compétence à valider.
+                {% else %}
+                  Aucun QCM tenté.
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="small text-body-secondary mb-0">Aucun objectif pédagogique dans cette étape.</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </details>
+      {% empty %}
+      <p class="mb-0">Aucun parcours commencé par le stagiaire.</p>
+      {% endfor %}
+    </div>
+  </section>
+
   <div class="card mb-4">
     <div class="card-header"><h2 class="h5 mb-0">Codes ROME</h2></div>
     <form method="post" action="{% url 'staff:modifier_codes_rome' eleve.pk %}" class="card-body">

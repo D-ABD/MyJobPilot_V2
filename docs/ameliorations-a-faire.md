@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence :** branche `main` après fusion de la page Paramètres (PR #36), contrôlée en local par l’utilisateur le 31/12/2026 ; contenu générique des trois autres étapes en cours dans une nouvelle PR.  
+**Référence :** branche `main` après les PR #43 (présentation des parcours), vérification locale de migration et de contrôle Django rapportée le 01/01/2027 ; aucun déploiement VPS.  
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
 ## Vue d’ensemble
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Multi-parcours et transitions fusionnés (PR #40), CI verte, migrations et `check` locaux OK ; tests fonctionnels manuels restants ; aucun déploiement VPS |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43) ; bilan de progression référent proposé en PR #44 ; exports et vérifications avec CFA à faire ; aucun déploiement VPS |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -94,12 +94,14 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Application `parcours` avec versions de parcours propres au centre et quatre étapes communes : CV, pitch, entretien, démarches/candidatures.
 - Parcours CFA nommés, indépendants et versionnés : plusieurs parcours peuvent rester publiés en même temps ; les brouillons restent invisibles côté stagiaire et la nouvelle version courante n’archive que l’ancienne version du même parcours.
 - Création d’un parcours standard ou vierge indépendant, duplication en brouillon, suppression de brouillon et choix/démarrage de plusieurs parcours publiés par le stagiaire ou attribution multiple par son formateur autorisé. Le remplacement d’un parcours en cours nécessite l’accord d’un référent.
+- Chaque parcours peut avoir une présentation facultative (objectif et public concerné), modifiable par l’administrateur CFA et visible dans le choix du stagiaire et sur la fiche formateur (PR #43).
 - L’administrateur autorisé du CFA peut adapter les objectifs, actions, questions/exercices, exemples, checklists et ressources des étapes communes.
 - Le CFA peut ajouter une étape complémentaire, puis en adapter le contenu.
 - Le CFA peut ajouter, modifier, réordonner et supprimer les sous-étapes d’un brouillon ; une sous-étape déjà suivie ne peut pas être supprimée.
 - Le stagiaire dispose d’une vue d’ensemble et d’une page par étape. Ses réponses, états d’avancement, autoévaluation « seul / avec de l’aide / pas encore », demande d’aide et prochaine action sont enregistrés.
 - Les sous-étapes ont leur propre état, action en cours, aide souhaitée et prochaine action.
-- Le socle livré n’attribue pas de note automatique. Le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.\n- L’édition d’un objectif permet déjà d’ajouter plusieurs questions QCM, de les modifier et de les supprimer dans un brouillon ; la publication exige au moins une question par objectif.
+- Le socle livré n’attribue pas de note automatique. Le score du QCM sert à valider un objectif ; il ne devient pas une note globale du stagiaire. Les droits d’administration sont contrôlés côté serveur et limités aux centres autorisés.
+- L’édition d’un objectif permet d’ajouter, modifier et supprimer plusieurs questions QCM dans un brouillon ; la publication exige au moins une question par objectif.
 
 **Décisions actées pour l’enrichissement pédagogique :**
 - Organiser le parcours en trois niveaux : étape → objectif pédagogique → sous-étapes. Chaque objectif décrit une compétence concrète et compréhensible par le stagiaire.
@@ -143,11 +145,10 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier dans l’application le calcul du score, le seuil de 70 %, les tentatives illimitées et la conservation des résultats ; le socle est livré, mais la vérification fonctionnelle détaillée reste à confirmer.
 - Vérifier avec les stagiaires la compréhension des questions, des corrections et de l’autoévaluation, puis améliorer l’ergonomie si nécessaire.
 - Étudier le lien facultatif entre validation d’un objectif par QCM et badges du module Gamification ; définir des critères par CFA et afficher les badges dans la Gamification, sans récompenser chaque tentative. Ce lien n’est pas inclus dans la PR #40.
-- Ajouter une consultation du bilan des compétences validées par les référents ; les résultats et historiques sont enregistrés, mais cet écran n’est pas encore livré.
+- Vérifier avec les référents la présentation de la progression, des compétences validées et des demandes d’aide sur la fiche stagiaire ; voir [Consultation du bilan de parcours](parcours/consultation-bilan-referent.md).
 - Vérifier manuellement les changements de version/parcours (accord et refus), la conservation de l’historique et l’absence de transfert automatique des acquis ; tester aussi l’effacement forcé sur un parcours de test.
 - Vérifier les ressources PDF déjà intégrées : ajout à une étape ou un objectif, aperçu, téléchargement selon autorisation et suppression dans un brouillon ; confirmer le comportement sur une version publiée.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
-- Ajouter une présentation courte (objectif et public concerné) à chaque parcours pour aider le stagiaire et le formateur à choisir parmi les parcours publiés.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Distinguer deux exports : le livret personnalisé du stagiaire en DOCX ou PDF, qu’il peut conserver et emporter ; le bilan de parcours exportable, qui synthétise les étapes travaillées, autoévaluations et compétences validées par QCM.
 - Définir les champs inclus, les permissions, la confidentialité et la mise en page de chaque export.
@@ -499,4 +500,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 31/12/2026 — A2 : parcours vierge indépendant fusionné dans la PR #41 : structure distincte, brouillon sans étapes préremplies, contenu libre construit par le CFA, publication indépendante avec objectifs et QCM requis. CI verte ; aucun déploiement VPS.
 
 - 31/12/2026 — A2 : plusieurs parcours CFA distincts, versions brouillon/publiées, parcours vierge, choix et démarrage de plusieurs parcours par le stagiaire, attribution multiple par le formateur, changement avec validation du référent et effacement forcé journalisé sont livrés dans les PR #40 à #42. Aucun déploiement VPS.
-- 01/01/2027 — A2 : ajout en cours d’une présentation facultative (objectif et public concerné) pour aider à distinguer les parcours publiés, modifiable par l’administrateur du CFA et visible au stagiaire et au formateur.
+- 01/01/2027 — A2 : présentation facultative des parcours (objectif et public concerné) livrée dans la PR #43 ; visible au stagiaire et au formateur, modifiable par l’administrateur CFA. Aucun déploiement VPS.
+- 01/01/2027 — A2 : bilan en lecture seule sur la fiche stagiaire proposé dans `feat/parcours-bilan-referent` : progression par parcours/étape, validations QCM, dernière tentative, autoévaluation et demandes d’aide, visible aux rôles déjà autorisés sur cette fiche. CI en attente ; les exports DOCX/PDF du livret et du bilan restent à réaliser.
