@@ -1,6 +1,6 @@
 # Consultation du bilan de parcours par le référent
 
-**État :** proposition implémentée dans la PR `feat/parcours-bilan-referent`, CI à vérifier avant fusion. Aucun déploiement VPS.
+**État au 01/01/2027 :** livré sur `main` dans la PR #44 ; CI verte. Aucun déploiement VPS.
 
 ## Périmètre
 
@@ -26,7 +26,7 @@ La section réutilise la fiche stagiaire existante. Les contrôles d’accès de
 
 Le bilan consulté sur la fiche n’est pas un export. Les exports séparés du livret personnalisé et du bilan final DOCX/PDF restent au plan A2.
 
-## Vérification fonctionnelle à faire après fusion locale
+## Vérification fonctionnelle complémentaire
 
 - Ouvrir la fiche d’un stagiaire sans progression : afficher l’état vide.
 - Ouvrir une fiche avec plusieurs progressions : vérifier qu’elles sont distinctes et que les parcours terminés/abandonnés restent dans l’historique.
