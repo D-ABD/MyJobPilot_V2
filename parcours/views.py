@@ -26,6 +26,7 @@ from .forms import (
     EtapeParcoursForm,
     EtapePersonnaliseeForm,
     ObjectifParcoursForm,
+    ParcoursCentreForm,
     ProgressionEtapeForm,
     ProgressionSousEtapeForm,
     QuestionQCMForm,
@@ -207,8 +208,11 @@ def creer_parcours(request, centre_pk):
     centre = _centre_autorise(request, centre_pk)
     nom = (request.POST.get("nom") or "").strip()
     structure = request.POST.get("structure") or ParcoursCentre.Structure.STANDARD
+    description = (request.POST.get("description") or "").strip()
     if not nom or len(nom) > 160:
         messages.error(request, "Saisis un nom de parcours de 1 à 160 caractères.")
+    elif len(description) > 1200:
+        messages.error(request, "La présentation ne peut pas dépasser 1 200 caractères.")
     elif structure not in ParcoursCentre.Structure.values:
         messages.error(request, "Choisis une structure de parcours valide.")
     elif ParcoursCentre.objects.filter(centre=centre, nom__iexact=nom).exists():
@@ -217,6 +221,7 @@ def creer_parcours(request, centre_pk):
         parcours = ParcoursCentre.objects.create(
             centre=centre,
             nom=nom,
+            description=description,
             structure=structure,
         )
         if structure == ParcoursCentre.Structure.LIBRE:
@@ -231,6 +236,28 @@ def creer_parcours(request, centre_pk):
             )
         messages.success(request, message)
     return redirect("parcours:administration_centre", centre_pk=centre.pk)
+
+
+@login_required
+@require_POST
+def modifier_parcours(request, parcours_pk):
+    parcours = get_object_or_404(
+        ParcoursCentre,
+        pk=parcours_pk,
+        centre__in=centres_administrables(request.user),
+    )
+    form = ParcoursCentreForm(request.POST, instance=parcours)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"La présentation de « {parcours.nom} » a été enregistrée.")
+    else:
+        messages.error(
+            request,
+            "Présentation non enregistrée : " + " ".join(
+                str(error) for errors in form.errors.values() for error in errors
+            ),
+        )
+    return redirect("parcours:administration_centre", centre_pk=parcours.centre_id)
 
 
 @login_required
