@@ -92,7 +92,7 @@ Le sélecteur **Changer de parcours ou de version** reste lié à une progressio
 ## Choix et attribution de plusieurs parcours
 
 - Dans son espace, le stagiaire voit uniquement les versions publiées et courantes de son centre. Il peut commencer un parcours supplémentaire sans interrompre ceux déjà en cours.
-- Chaque parcours peut recevoir une présentation facultative précisant son objectif et son public ; la présentation est visible dans l’espace stagiaire et sur la fiche formateur pour guider le choix. Cette amélioration est en cours dans `feat/parcours-presentation-choix`.
+- Chaque parcours peut recevoir une présentation facultative précisant son objectif et son public ; la présentation est visible dans l’espace stagiaire et sur la fiche formateur pour guider le choix (PR #43).
 - Le formateur autorisé peut cocher un ou plusieurs parcours publiés sur la fiche du stagiaire et les attribuer en une opération. Les parcours déjà actifs sont indiqués ; les parcours terminés ne sont pas réinitialisés.
 - Un parcours en brouillon reste privé au CFA. Il n’apparaît ni dans le choix du stagiaire ni dans la liste d’attribution avant publication. Le CFA peut conserver plusieurs brouillons et ne publier que les parcours adaptés.
 - « Ajouter un parcours en parallèle » crée une progression indépendante. « Changer de parcours ou de version » reste une demande de remplacement examinée par un référent ; l’accord ne ferme que la progression source sélectionnée et conserve les autres.
