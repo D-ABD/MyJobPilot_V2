@@ -99,6 +99,11 @@ def _progression_data(progression):
                 "valide": valide,
                 "a_qcm": has_qcm,
                 "tentee": has_attempt,
+                "auto_evaluation": (
+                    progression_objectif.get_auto_evaluation_display()
+                    if progression_objectif and progression_objectif.auto_evaluation
+                    else ""
+                ),
             })
             if has_qcm:
                 total_objectifs_qcm += 1
@@ -172,8 +177,11 @@ def _blocks(data):
                 elif obj["a_qcm"]:
                     state = "À évaluer"
                 else:
-                    state = "Travaillée, sans QCM de validation"
-                yield "Bullet", f"{_clean(obj['objectif'].titre)} — {state}"
+                    state = "Non évaluée par QCM"
+                detail = f"{_clean(obj['objectif'].titre)} — {state}"
+                if obj["auto_evaluation"]:
+                    detail += f" · Autoévaluation : {obj['auto_evaluation']}"
+                yield "Bullet", detail
         if reponse and reponse.auto_evaluation:
             yield "Normal", f"Mon autoévaluation : {reponse.get_auto_evaluation_display()}"
 
