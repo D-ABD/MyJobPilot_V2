@@ -57,8 +57,8 @@ def _reponse_label(etape, key):
 def _progression_data(progression):
     etapes = []
     resources = []
-    total_valides = 0
-    total_objectifs = 0
+    total_valides_qcm = 0
+    total_objectifs_qcm = 0
     for etape in progression.version.etapes.prefetch_related(
         "sous_etapes", "objectifs__questions_qcm",
         "objectifs__supports_pedagogiques__fichier",
@@ -80,6 +80,13 @@ def _progression_data(progression):
         objectifs = []
         for objectif in etape.objectifs.all():
             progression_objectif = progresses.get(objectif.pk)
+            has_qcm = objectif.questions_qcm.exists()
+            has_attempt = bool(
+                progression_objectif
+                and TentativeQCM.objects.filter(
+                    progression_objectif=progression_objectif,
+                ).exists()
+            )
             valide = bool(
                 progression_objectif
                 and TentativeQCM.objects.filter(
@@ -89,13 +96,15 @@ def _progression_data(progression):
             )
             objectifs.append({
                 "objectif": objectif,
-                "progression": progression_objectif,
                 "valide": valide,
+                "a_qcm": has_qcm,
+                "tentee": has_attempt,
             })
-            total_objectifs += 1
-            total_valides += int(valide)
+            if has_qcm:
+                total_objectifs_qcm += 1
+                total_valides_qcm += int(valide)
             for resource in objectif.supports_pedagogiques.select_related("fichier").filter(
-                telechargeable=True
+                inclure_livret_final=True
             ):
                 resources.append((etape, objectif, resource))
         etapes.append({
@@ -107,15 +116,15 @@ def _progression_data(progression):
         resources.extend(
             (etape, None, resource)
             for resource in etape.supports_pedagogiques.select_related("fichier").filter(
-                telechargeable=True
+                inclure_livret_final=True
             )
         )
     return {
         "progression": progression,
         "etapes": etapes,
         "ressources": resources,
-        "total_valides": total_valides,
-        "total_objectifs": total_objectifs,
+        "total_valides_qcm": total_valides_qcm,
+        "total_objectifs_qcm": total_objectifs_qcm,
         "etapes_terminees": sum(
             item["reponse"] is not None
             and item["reponse"].etat == item["reponse"].Etat.TERMINEE
@@ -137,30 +146,38 @@ def _blocks(data):
     )
     yield "Normal", (
         "Ce livret garde une trace de ton accompagnement et rassemble des repères "
-        "pour poursuivre tes démarches en autonomie."
+        "pour poursuivre après le parcours."
     )
 
     yield "Heading 1", "Mon parcours"
     yield "Normal", (
-        f"{data['etapes_terminees']} étape(s) terminée(s) sur {len(data['etapes'])} · "
-        f"{data['total_valides']} compétence(s) validée(s) sur {data['total_objectifs']} "
-        "selon les validations enregistrées dans le parcours."
+        f"{data['etapes_terminees']} étape(s) terminée(s) sur {len(data['etapes'])}."
     )
+    if data["total_objectifs_qcm"]:
+        yield "Normal", (
+            f"{data['total_valides_qcm']} compétence(s) validée(s) sur "
+            f"{data['total_objectifs_qcm']} évaluée(s) par QCM."
+        )
     for item in data["etapes"]:
         etape, reponse = item["etape"], item["reponse"]
         status = reponse.get_etat_display() if reponse else "À faire"
         yield "Heading 2", f"{etape.ordre}. {_clean(etape.titre)} — {status}"
-        if etape.objectif:
-            yield "Normal", f"Objectif : {etape.objectif}"
         if item["objectifs"]:
             yield "Normal", "Compétences travaillées :"
             for obj in item["objectifs"]:
-                state = "Validée" if obj["valide"] else "À poursuivre"
+                if obj["valide"]:
+                    state = "Validée par QCM"
+                elif obj["a_qcm"] and obj["tentee"]:
+                    state = "À consolider"
+                elif obj["a_qcm"]:
+                    state = "À évaluer"
+                else:
+                    state = "Travaillée, sans QCM de validation"
                 yield "Bullet", f"{_clean(obj['objectif'].titre)} — {state}"
-        else:
-            yield "Normal", "Aucun objectif de compétence distinct n’est configuré pour cette étape."
+        if reponse and reponse.auto_evaluation:
+            yield "Normal", f"Mon autoévaluation : {reponse.get_auto_evaluation_display()}"
 
-    yield "Heading 1", "Mes outils prêts à l’emploi"
+    yield "Heading 1", "Mes outils et productions"
     has_outputs = False
     for item in data["etapes"]:
         etape, reponse = item["etape"], item["reponse"]
@@ -180,10 +197,12 @@ def _blocks(data):
     if not has_outputs:
         yield "Normal", "Aucune production personnelle n’est enregistrée dans ce parcours."
 
-    yield "Heading 1", "Pour continuer seul"
+    yield "Heading 1", "Pour continuer après le parcours"
     has_followup = False
     for item in data["etapes"]:
         etape, reponse = item["etape"], item["reponse"]
+        advice = _items(etape.conseils_apres_parcours)
+        avoid = _items(etape.erreurs_a_eviter)
         checklist = _items(etape.checklist)
         next_actions = []
         if reponse and reponse.prochaine_action.strip():
@@ -192,8 +211,7 @@ def _blocks(data):
             state = item["sub_progresses"].get(sub.pk)
             if state and state.prochaine_action.strip():
                 next_actions.append(f"{sub.titre} : {state.prochaine_action.strip()}")
-        advice = _items(etape.actions)
-        if not checklist and not next_actions and not advice:
+        if not advice and not avoid and not checklist and not next_actions:
             continue
         has_followup = True
         yield "Heading 2", _clean(etape.titre)
@@ -201,35 +219,27 @@ def _blocks(data):
             yield "Label", "Repères à retenir"
             for entry in advice:
                 yield "Bullet", _clean(entry)
+        if avoid:
+            yield "Label", "Points de vigilance"
+            for entry in avoid:
+                yield "Bullet", _clean(entry)
         if checklist:
             yield "Label", "Ma check-list"
             for entry in checklist:
                 yield "Bullet", _clean(entry)
         if next_actions:
-            yield "Label", "Prochaine(s) action(s)"
+            yield "Label", "Mes prochaines actions"
             for entry in next_actions:
                 yield "Bullet", _clean(entry)
     if not has_followup:
         yield "Normal", (
-            "Ajoute avec ton référent les conseils, check-lists et prochaines actions "
-            "qui t’aideront à poursuivre après le parcours."
+            "Aucun conseil de continuation ni aucune prochaine action n’a été renseigné "
+            "pour ce parcours."
         )
-
-    if data["total_objectifs"]:
-        yield "Heading 1", "Compétences à poursuivre"
-        a_poursuivre = [
-            obj["objectif"].titre
-            for item in data["etapes"] for obj in item["objectifs"] if not obj["valide"]
-        ]
-        if a_poursuivre:
-            for titre in a_poursuivre:
-                yield "Bullet", _clean(titre)
-        else:
-            yield "Normal", "Toutes les compétences configurées dans ce parcours sont validées."
 
     if data["ressources"]:
         yield "Heading 1", "Ressources à conserver"
-        yield "Normal", "Seuls les supports autorisés au téléchargement par le CFA sont joints."
+        yield "Normal", "Les supports sélectionnés par le CFA sont joints à la fin du livret."
         for number, (etape, objectif, resource) in enumerate(data["ressources"], start=1):
             attached_to = f"{etape.titre}"
             if objectif:
@@ -244,7 +254,6 @@ def _blocks(data):
 def _safe_blocks(data):
     for style, text in _blocks(data):
         yield style, _clean(text)
-
 
 def _styles():
     return {
