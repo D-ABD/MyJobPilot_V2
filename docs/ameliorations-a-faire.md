@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence** — Les PR #44 et #46 ont livré sur `main` la consultation référent et l’export DOCX/PDF des bilans, avec CI verte. Le présent lot ajoute un accès explicite pour l’administrateur général depuis la liste des stagiaires et actualise la documentation. Aucun déploiement VPS.
+**Référence** — Les PR #44 et #46 ont livré sur `main` la consultation référent et l’export DOCX/PDF des bilans, avec CI verte. Le présent lot place des raccourcis adaptés au rôle en haut des tableaux de bord stagiaire, superviseur et administrateur. Aucun déploiement VPS.
 
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43). Consultation référent (PR #44) et exports DOCX/PDF (PR #46) fusionnés avec CI verte. Accès admin aux bilans ajouté dans ce lot. Livret personnalisé et revue visuelle CFA à faire. |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours multiples, brouillons, attribution et choix livrés (PR #40 à #43). Consultation référent (PR #44) et exports DOCX/PDF (PR #46) fusionnés avec CI verte. Raccourcis de tableaux de bord ajoutés par rôle dans ce lot. Livret personnalisé et revue visuelle CFA à faire. |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -505,3 +505,4 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 01/01/2027 — A2 — Après la mise à jour documentaire de la PR #45, la branche `feat/parcours-bilan-export-reprise` reprend l’export individuel DOCX et PDF des progressions actives et historiques. Les réponses libres et les demandes d’aide sont exclues. Le livret personnalisé reste à développer séparément. Aucun déploiement VPS.
 - 01/01/2027 — A2 — Les trois tests ciblés d’export, Django et Ruff passent. La [suite locale de 693 tests](parcours/consultation-bilan-referent.md#vérifications-locales) passe avec un réglage temporaire pour les comptes de test. La PR #46 est fusionnée avec CI verte ; la validation visuelle avec le CFA reste à faire.
 - 01/01/2027 — A2 — Ajout d’un accès **Stagiaires** au menu admin et d’un bouton depuis la fiche admin vers la fiche de progression et les exports DOCX/PDF. Documentation du chemin actualisée ; aucun déploiement VPS.
+- 01/01/2027 — Interface — Accès rapides remontés en haut des dashboards administrateur, superviseur et stagiaire ; destinations adaptées à chaque rôle. Aucun déploiement VPS.
