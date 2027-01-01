@@ -2,6 +2,18 @@
 {% block title %}Administration — MyJobPilot{% endblock %}
 {% block content %}
 <h1>Dashboard administrateur</h1>
+<section class="mb-4" aria-labelledby="titre-acces-rapides-admin">
+  <h2 class="h5 mb-2" id="titre-acces-rapides-admin">Accès rapides</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:eleves' %}"><i class="bi bi-people me-1" aria-hidden="true"></i>Stagiaires</a>
+    <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:superviseurs' %}"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Superviseurs</a>
+    <a class="btn btn-outline-primary" href="{% url 'parcours:demandes_changement_parcours' %}"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Demandes de parcours</a>
+    <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:demandes_rgpd' %}"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Demandes RGPD</a>
+    <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:exports' %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Exports CSV</a>
+    <a class="btn btn-outline-primary" href="{% url 'admin_dashboard:import_eleves' %}"><i class="bi bi-upload me-1" aria-hidden="true"></i>Importer des stagiaires</a>
+    {% if parcours_peut_administrer %}<a class="btn btn-outline-primary" href="{% url 'parcours:administration_index' %}"><i class="bi bi-journal-check me-1" aria-hidden="true"></i>Gérer les parcours</a>{% endif %}
+  </div>
+</section>
 <form method="get" class="card card-body mb-4" aria-label="Filtres du tableau de bord">
   <div class="row g-3 align-items-end">
     <div class="col-12 col-md-3">
@@ -59,12 +71,4 @@
   <div class="col-md-4"><div class="detail-card h-100"><div class="card-body"><h2 class="h6">Demandes RGPD en attente</h2><p class="display-6 mb-0">{{ stats.demandes_rgpd_attente }}</p></div></div></div>
   <div class="col-md-4"><div class="detail-card h-100"><div class="card-body"><h2 class="h6">Demandes RGPD de plus de 25 jours</h2><p class="display-6 mb-0"><span class="badge text-bg-danger">{{ stats.demandes_rgpd_retard }} en retard</span></p></div></div></div>
 </div>
-<h2 class="h4">Accès rapides</h2>
-<ul class="list-group table-card">
-  <li class="list-group-item"><a href="{% url 'admin_dashboard:eleves' %}">Élèves</a></li>
-  <li class="list-group-item"><a href="{% url 'admin_dashboard:superviseurs' %}">Superviseurs</a></li>
-  <li class="list-group-item"><a href="{% url 'admin_dashboard:demandes_rgpd' %}">Demandes RGPD</a></li>
-  <li class="list-group-item"><a href="{% url 'admin_dashboard:exports' %}">Exports CSV</a></li>
-  <li class="list-group-item"><a href="{% url 'admin_dashboard:import_eleves' %}">Importer des élèves (CSV)</a></li>
-</ul>
 {% endblock %}
