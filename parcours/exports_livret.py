@@ -8,6 +8,8 @@ from xml.sax.saxutils import escape
 import pypdfium2 as pdfium
 from docx import Document
 from docx.shared import Mm
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from pypdf import PdfReader, PdfWriter
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -328,7 +330,11 @@ def _docx(data):
     section.page_width, section.page_height = Mm(210), Mm(297)
     section.left_margin = section.right_margin = Mm(20)
     section.top_margin = section.bottom_margin = Mm(18)
-    section.footer.paragraphs[0].text = "MyJobPilot · Livret personnel et confidentiel"
+    footer = section.footer.paragraphs[0]
+    footer.add_run("MyJobPilot · Livret personnel et confidentiel · Page ")
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), "PAGE")
+    footer._p.append(field)
     for style, text in _safe_blocks(data):
         document.add_paragraph(text, style)
     for number, (_, _, resource) in enumerate(data["ressources"], start=1):
@@ -344,7 +350,10 @@ def _docx(data):
                 document.add_heading(f"Annexe {number} — {resource.titre}", level=1)
                 if resource.description:
                     document.add_paragraph(resource.description)
-                document.add_paragraph(f"Rattaché à : {resource.etape.titre}")
+                attached_to = f"Étape {resource.etape.ordre} — {resource.etape.titre}"
+                if resource.objectif:
+                    attached_to += f" · Objectif : {resource.objectif.titre}"
+                document.add_paragraph(f"Rattaché à : {attached_to}")
             document.add_picture(image_file, width=Mm(165))
             page.close()
         pdf_document.close()
