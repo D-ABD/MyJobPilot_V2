@@ -1,11 +1,11 @@
 # Gestion des parcours et transitions avec validation du référent
 
-**Statut :** implémentation fusionnée dans la PR #40, CI verte ; migrations appliquées et `manage.py check` validé localement le 31/12/2026. Vérification fonctionnelle manuelle à réaliser ; aucun déploiement VPS.  
+**Statut :** parcours multiples et transitions livrés dans les PR #40 à #42, CI verte ; aucune migration appliquée sur le VPS.  
 **Périmètre :** gestion CFA des parcours et de leurs versions, ajout de questions QCM, passage d’un stagiaire vers une version ou un autre parcours.
 
 ## Point de départ constaté
 
-Aujourd’hui, une version de parcours appartient directement à un centre. Le centre possède une seule version publiée courante à la fois. Les versions publiées sont figées et les progressions des stagiaires restent attachées à la version commencée. Un stagiaire en cours sur V1 peut donc rester sur V1 après la publication de V3.
+Chaque parcours nommé appartient à un centre et possède son propre historique de versions. Plusieurs parcours peuvent être publiés simultanément ; chaque parcours conserve une seule version courante. Les versions publiées sont figées et les progressions des stagiaires restent attachées à la version commencée. Un stagiaire en cours sur V1 peut donc rester sur V1 après la publication de V3.
 
 L’écran d’édition d’un objectif permet déjà au CFA d’ajouter plusieurs questions QCM, puis de modifier ou supprimer les questions dans un brouillon. Une publication exige au moins une question par objectif.
 
@@ -75,7 +75,7 @@ La migration crée pour chaque centre un parcours nommé par défaut (« Parcour
 - La V1 existante est une version de l’actuel parcours ; elle doit devenir accessible depuis une nouvelle version courante après validation du changement par le référent.
 
 
-## Parcours vierge indépendant — implémentation en cours
+## Parcours vierge indépendant — livré
 
 Une création CFA propose deux structures :
 
@@ -86,12 +86,13 @@ Une version libre doit avoir au moins une étape et un objectif par étape. Comm
 
 Le sélecteur **Changer de parcours ou de version** reste lié à une progression active : après l’effacement d’une ancienne progression, l’élève commence d’abord une version publiée disponible. Une fois qu’il suit un parcours et qu’une autre version ou un autre parcours du centre est publié, il peut demander le changement ; le référent décide.
 
-**État au 31/12/2026 :** modèle, migration, choix de création, démarrage vierge et tests automatisés sont fusionnés dans la PR #41 ; CI verte. Aucun déploiement VPS.
+**État au 01/01/2027 :** modèle, migration, choix de création, démarrage vierge et gestion multi-parcours sont fusionnés dans les PR #41 et #42 ; CI verte. Aucun déploiement VPS.
 
 
 ## Choix et attribution de plusieurs parcours
 
 - Dans son espace, le stagiaire voit uniquement les versions publiées et courantes de son centre. Il peut commencer un parcours supplémentaire sans interrompre ceux déjà en cours.
+- Chaque parcours peut recevoir une présentation facultative précisant son objectif et son public ; la présentation est visible dans l’espace stagiaire et sur la fiche formateur pour guider le choix. Cette amélioration est en cours dans `feat/parcours-presentation-choix`.
 - Le formateur autorisé peut cocher un ou plusieurs parcours publiés sur la fiche du stagiaire et les attribuer en une opération. Les parcours déjà actifs sont indiqués ; les parcours terminés ne sont pas réinitialisés.
 - Un parcours en brouillon reste privé au CFA. Il n’apparaît ni dans le choix du stagiaire ni dans la liste d’attribution avant publication. Le CFA peut conserver plusieurs brouillons et ne publier que les parcours adaptés.
 - « Ajouter un parcours en parallèle » crée une progression indépendante. « Changer de parcours ou de version » reste une demande de remplacement examinée par un référent ; l’accord ne ferme que la progression source sélectionnée et conserve les autres.
