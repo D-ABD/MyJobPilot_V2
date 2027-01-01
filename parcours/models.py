@@ -57,6 +57,12 @@ class ParcoursCentre(models.Model):
         verbose_name="centre",
     )
     nom = models.CharField("nom du parcours", max_length=160)
+    description = models.TextField(
+        "présentation du parcours",
+        blank=True,
+        max_length=1200,
+        help_text="Explique l’objectif du parcours et à qui il s’adresse pour aider le stagiaire à choisir.",
+    )
     structure = models.CharField(
         "structure du parcours",
         max_length=12,

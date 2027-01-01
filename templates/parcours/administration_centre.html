@@ -27,6 +27,10 @@
       </select>
       <div class="form-text">Le parcours vierge commence sans étape, objectif, théorie ni QCM. Le CFA construit ensuite son propre contenu et peut joindre ses PDF.</div>
     </div>
+    <div class="col-lg-10">
+      <label class="form-label" for="parcours-description">Présentation pour aider le stagiaire à choisir (facultatif)</label>
+      <textarea id="parcours-description" class="form-control" name="description" rows="3" maxlength="1200" placeholder="Objectif du parcours, public concerné, situation où il est utile…"></textarea>
+    </div>
     <div class="col-lg-2 d-flex align-items-end">
       <button class="btn btn-primary w-100" type="submit">Créer</button>
     </div>
@@ -40,6 +44,18 @@
       <div>
         <h2 class="h4 mb-1">{{ item.parcours.nom }}</h2>
         <span class="badge text-bg-light">{{ item.parcours.get_structure_display }}</span>
+        {% if item.parcours.description %}<p class="text-body-secondary mt-2 mb-0">{{ item.parcours.description|linebreaksbr }}</p>{% endif %}
+        <details class="mt-3">
+          <summary class="btn btn-sm btn-outline-secondary">Modifier le nom ou la présentation</summary>
+          <form method="post" action="{% url 'parcours:modifier_parcours' item.parcours.pk %}" class="card card-body mt-2">
+            {% csrf_token %}
+            <label class="form-label" for="parcours-nom-{{ item.parcours.pk }}">Nom</label>
+            <input id="parcours-nom-{{ item.parcours.pk }}" class="form-control mb-3" name="nom" maxlength="160" required value="{{ item.parcours.nom }}">
+            <label class="form-label" for="parcours-description-{{ item.parcours.pk }}">Présentation et public concerné</label>
+            <textarea id="parcours-description-{{ item.parcours.pk }}" class="form-control mb-3" name="description" rows="3" maxlength="1200" placeholder="Explique l’objectif, le public et quand choisir ce parcours.">{{ item.parcours.description }}</textarea>
+            <button class="btn btn-primary align-self-start" type="submit">Enregistrer la présentation</button>
+          </form>
+        </details>
         {% if item.version_courante %}<p class="text-success mb-0">Version publiée courante : v{{ item.version_courante.numero }}.</p>{% else %}<p class="text-muted mb-0">Aucune version publiée pour ce parcours.</p>{% endif %}
       </div>
       <form method="post" action="{% url 'parcours:supprimer_parcours' item.parcours.pk %}" onsubmit="return confirm('Supprimer ce parcours et toutes ses versions inutilisées ? Cette action est définitive.');">

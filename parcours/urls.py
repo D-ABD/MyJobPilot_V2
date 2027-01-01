@@ -10,6 +10,7 @@ urlpatterns = [
     path("administration/centres/<int:centre_pk>/configuration/", views.changer_activation_parcours, name="changer_activation_parcours"),
     path("administration/centres/<int:centre_pk>/gamification/", views.changer_activation_gamification, name="changer_activation_gamification"),
     path("administration/centres/<int:centre_pk>/parcours/ajouter/", views.creer_parcours, name="creer_parcours"),
+    path("administration/parcours/<int:parcours_pk>/modifier/", views.modifier_parcours, name="modifier_parcours"),
     path("administration/centres/<int:centre_pk>/brouillon/", views.creer_brouillon_centre, name="creer_brouillon"),
     path("administration/parcours/<int:parcours_pk>/brouillon/", views.creer_brouillon, name="creer_brouillon_parcours"),
     path("administration/parcours/<int:parcours_pk>/supprimer/", views.supprimer_parcours, name="supprimer_parcours"),

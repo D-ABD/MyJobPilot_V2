@@ -6,12 +6,32 @@ from documents.validation import validate_upload
 
 from .models import (
     EtapeParcours,
+    ParcoursCentre,
     ObjectifParcours,
     QuestionQCM,
     ProgressionSousEtape,
     ReponseEtapeParcours,
     SousEtapeParcours,
 )
+
+
+class ParcoursCentreForm(forms.ModelForm):
+    class Meta:
+        model = ParcoursCentre
+        fields = ["nom", "description"]
+        widgets = {
+            "nom": forms.TextInput(attrs={"class": "form-control", "maxlength": 160}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3, "maxlength": 1200}),
+        }
+
+    def clean_nom(self):
+        nom = self.cleaned_data["nom"].strip()
+        parcours = ParcoursCentre.objects.filter(
+            centre=self.instance.centre, nom__iexact=nom
+        ).exclude(pk=self.instance.pk)
+        if parcours.exists():
+            raise forms.ValidationError("Un parcours de ce nom existe déjà dans ce centre.")
+        return nom
 
 
 class EtapeParcoursForm(forms.ModelForm):
