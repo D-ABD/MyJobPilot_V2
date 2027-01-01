@@ -31,7 +31,7 @@ from core.stats import (
 from core.models import Objectif
 from entreprises.forms import EntrepriseForm
 from entreprises.models import Commentaire, HistoriqueStatut, Prospection, Relance, Statut, TypeContrat
-from parcours.models import ProgressionParcours, TentativeQCM, VersionParcours
+from parcours.models import ProgressionParcours, VersionParcours
 
 from .objectifs_services import (
     _eleves_objectifs,
