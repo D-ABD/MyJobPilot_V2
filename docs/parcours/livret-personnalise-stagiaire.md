@@ -1,93 +1,115 @@
-# Cadrage du livret complet du stagiaire
+# Livret de fin de parcours — bilan et boîte à outils
 
-**État au 01/01/2027 :** le cadrage est en cours de réalisation dans `feat/parcours-livret-complet`. Le bilan référent reste un export séparé. La branche ne modifie pas le VPS.
+**État au 01/01/2027 :** nouvelle orientation validée par le CFA pilote. La PR #50 a livré une première génération exhaustive du livret, mais son contenu doit évoluer avant d’être considéré comme le livret final. Le document remis à l’issue du parcours doit être synthétique, valorisant et utile pour la suite. Aucun déploiement VPS.
 
-## Objectif
+## Finalité
 
-Le livret doit refléter l’ensemble du parcours réellement suivi par le stagiaire : les contenus proposés par le CFA, le travail personnel effectué, les évaluations, les demandes d’aide et la progression enregistrée. Le stagiaire doit pouvoir conserver et relire ce document, puis le partager s’il le souhaite.
+Le livret est le document que le stagiaire récupère à la fin de son parcours. Il garde une trace valorisante de l’accompagnement et rassemble de quoi continuer ses démarches en autonomie. Ce n’est pas le cours complet ni un carnet à remplir pendant les étapes.
 
-## Un export par progression
+Le parcours d’apprentissage dans l’application peut contenir des explications détaillées, des exemples, des ressources PDF, des exercices et des QCM. Le livret final en restitue les acquis et les outils qui seront utiles après le parcours, sans recopier l’ensemble du cours.
 
-- Le téléchargement part de **Mon parcours**.
-- Si le stagiaire suit plusieurs parcours, il choisit la progression voulue.
-- Chaque livret correspond à un seul parcours et à sa version exacte. Aucun résultat n’est mélangé avec une autre progression.
-- Les progressions en cours, terminées et abandonnées/remplacées restent exportables tant qu’elles sont conservées dans l’historique.
-- Le document porte le nom du stagiaire, son centre, le nom du parcours, la version, le statut et la date de génération.
+## Un livret adapté à chaque parcours
 
-## Contenu complet
+- Un livret correspond à une progression et à sa version précise. Les résultats de plusieurs parcours ne sont jamais mélangés.
+- Le document suit les étapes, objectifs et productions réels de la version suivie. Il ne suppose pas que tous les parcours parlent de CV, pitch, entretien ou candidatures.
+- Les quatre étapes CV, pitch, entretien et candidatures sont les repères du parcours de recherche d’entreprise actuel. Un parcours vierge ou spécialisé peut avoir une structure, des compétences et des outils entièrement différents.
+- Le CFA configure le contenu de sortie à partir des objectifs et étapes du parcours : ce qui mérite d’être valorisé, les outils finaux, les conseils, les check-lists et les prochaines actions.
+- La génération à la fin d’une progression est la situation cible. Le moment exact, le comportement si la progression n’est pas terminée et les droits de téléchargement du référent seront cadrés dans l’implémentation.
+- Les exports DOCX et PDF doivent utiliser la même structure et les mêmes données.
 
-Le livret reprend tous les éléments actuellement enregistrés pour la progression choisie.
+## Contenu cible
 
-### Contenu pédagogique de la version
+### 1. Mon parcours
 
-- présentation du parcours et public concerné ;
-- étapes, objectifs, compétences et sous-étapes ;
-- explications, méthodes, conseils, actions et exemples ;
-- questions, exercices, checklists et consignes ;
-- toutes les ressources pédagogiques associées à une étape ou à un objectif, y compris les PDF joints par le CFA.
+- Nom du parcours, version, CFA, période et date de génération.
+- Étapes réalisées et état global, avec une présentation simple.
+- Compétences travaillées et compétences validées, en indiquant clairement la base de validation.
+- Points forts, progrès et axes de vigilance uniquement lorsqu’ils sont étayés par les éléments enregistrés ou confirmés par le stagiaire/le référent. Ne pas inventer d’évaluation ni produire une note globale.
+- Quelques éléments marquants du travail du stagiaire si leur inclusion a été prévue pour ce parcours.
 
-### Travail et progression du stagiaire
+### 2. Mes outils prêts à l’emploi
 
-- toutes ses réponses libres enregistrées dans les étapes ;
-- l’état de chaque étape, objectif, checklist et sous-étape ;
-- son autoévaluation actuelle et son historique d’autoévaluations ;
-- toutes ses prochaines actions enregistrées ;
-- les demandes d’aide et les précisions saisies, avec leur état si disponible.
+Cette partie est propre à chaque parcours et ne doit pas être codée autour des quatre étapes de la recherche d’entreprise.
 
-### QCM et validations
+Pour le parcours actuel, elle peut contenir selon les données disponibles :
+- le CV finalisé ou les informations essentielles à reprendre pour le mettre à jour ;
+- le pitch du stagiaire ;
+- ses réponses préparées aux questions d’entretien ;
+- sa méthode de recherche et de suivi des candidatures.
 
-- les questions, choix proposés et explications/corrections de la version suivie ;
-- chaque tentative enregistrée, avec sa date, ses réponses choisies, son score, le nombre de bonnes réponses et le résultat ;
-- l’état de validation de la compétence et la règle de réussite à 70 % ;
-- l’historique reste lisible : une tentative ultérieure moins réussie ne fait pas disparaître une validation précédemment acquise.
+Pour d’autres parcours, le CFA peut définir d’autres outils : portfolio, fiche métier, procédure, support de présentation, trame ou production finale. Chaque élément n’apparaît que s’il existe et s’il est configuré pour le livret. Les documents finalisés peuvent être joints ou signalés par leur nom/lien selon les fonctionnalités disponibles.
 
-Le document distingue clairement l’autoévaluation et l’état de réalisation du résultat d’évaluation par QCM. Il ne présente pas les résultats comme une note globale du stagiaire.
+### 3. Pour continuer seul
 
-## Ressources PDF jointes par le CFA
+- Conseils essentiels adaptés aux objectifs travaillés.
+- Check-lists courtes réellement réutilisables.
+- Erreurs fréquentes à éviter.
+- Plan d’action personnel pour les prochaines semaines : actions, échéances et interlocuteurs, à partir des prochaines actions renseignées ou complétées avec le stagiaire.
+- Prochaines étapes concrètes pour poursuivre la démarche après l’accompagnement.
 
-Le livret doit garder l’accès au contenu intégral de chaque ressource PDF liée à la progression. Les annexes doivent rester associées à l’étape ou à l’objectif qui les utilise.
+## Contenu à réduire dans le livret
 
-Le PDF final doit inclure ces documents en annexe, dans l’ordre pédagogique. Pour le DOCX, chaque page de PDF est intégrée comme image dans le document téléchargé afin que le livret reste autonome et consultable hors connexion. Le texte du livret demeure modifiable ; les pages des PDF intégrés sont des images non modifiables. Les deux exports doivent indiquer clairement où commence chaque annexe.
+- Ne pas recopier les explications pédagogiques et la théorie en entier.
+- Écarter les répétitions d’exemples et les consignes qui ne servent plus après le parcours.
+- Ne pas inclure le détail de chaque essai ou les réponses à tous les petits QCM.
+- Résumer les validations par compétence/objectifs : acquis, à consolider ou non évalué, avec un résultat utile au stagiaire. Les tentatives successives restent dans le suivi interne de l’application et ne disparaissent pas de la base.
+- Ne pas inclure automatiquement toutes les demandes d’aide personnelles. Ne retenir que ce qui est utile, prévu et acceptable pour le document remis ; éviter de divulguer des confidences qui n’aident pas à poursuivre le parcours.
+
+## Adaptation par le CFA
+
+L’outil doit permettre au CFA, dans son propre périmètre, de préparer un livret pertinent pour chacun de ses parcours. La configuration doit s’appuyer sur la structure du parcours et ses contenus, et non sur des titres ou codes d’étapes supposés.
+
+À cadrer pour l’interface d’administration :
+- choisir les rubriques du livret et leur ordre ;
+- marquer les contenus, productions, fichiers et ressources utiles à conserver à la fin ;
+- définir les conseils, erreurs à éviter et check-lists de continuation ;
+- décider quelles compétences sont visibles et comment afficher leur validation ;
+- prévisualiser le rendu sur un exemple avant publication ;
+- créer ou publier une nouvelle version du livret sans modifier le contenu historique d’un parcours déjà suivi.
+
+Le livret d’une progression doit refléter la version du parcours réellement suivie. Une modification ultérieure du parcours ne réécrit pas le document historique de cette progression.
 
 ## Formats et présentation
 
-- Le stagiaire télécharge le livret en DOCX modifiable ou en PDF prêt à imprimer.
-- Le contenu pédagogique, les réponses, l’aide, les autoévaluations, les résultats QCM et les annexes correspondent à la même progression et à la même version dans les deux exports.
-- Les sections suivent l’ordre du parcours et les QCM restent rattachés à leur objectif.
-- Les champs sans réponse restent signalés comme non renseignés, sans inventer de contenu.
-- La mise en page prévoit des titres hiérarchisés, pagination, sommaire si le livret est long, marges lisibles et sauts de page propres.
-- Le document porte un rappel de confidentialité, car il peut contenir des réponses personnelles et des demandes d’aide.
+- Téléchargement en DOCX modifiable et PDF prêt à imprimer.
+- Le document final reste court et facile à parcourir ; le nombre de pages dépend des outils et productions réellement présents.
+- Titres hiérarchisés, pagination, espaces lisibles, sections adaptées au parcours et annexes limitées aux éléments explicitement retenus.
+- Une page de garde et une synthèse mettent en valeur le chemin effectué.
+- Les documents personnels joints restent accessibles hors ligne dans le format choisi, sans reprendre les PDF de cours par défaut.
+- Le livret porte une mention de confidentialité et indique sa date de génération.
 
-## Différence avec le bilan de progression référent
+## Séparation des documents
 
-Le livret complet donne au stagiaire une copie exhaustive du parcours choisi, avec ses contenus pédagogiques, productions, évaluations, demandes d’aide et annexes PDF.
+- **Livret de fin de parcours** : document remis au stagiaire, bilan valorisant et boîte à outils pour poursuivre seul.
+- **Bilan référent** : export de suivi interne, synthétique et soumis aux droits actuels de la fiche stagiaire.
+- **Contenu de formation** : explications, supports, exercices et tentatives conservés dans l’application pendant le parcours.
 
-Le bilan déjà disponible pour le référent reste un document séparé, plus synthétique, qui restitue l’état des étapes, les compétences, autoévaluations et validations selon les règles de son export actuel. L’enrichissement complet du livret ne change pas les champs du bilan référent.
+Ces trois usages peuvent partager des données de progression mais ne doivent pas produire le même document.
 
-## Accès et confidentialité
+## Confidentialité et droits
 
-- En V1, le stagiaire télécharge uniquement ses propres progressions.
-- Le serveur vérifie la session, l’identité du stagiaire, son centre et l’appartenance de la progression à son compte.
-- Les fichiers du CFA sont lus depuis le stockage privé et ne sont pas publiés à des URL publiques.
-- Les exports sont générés à la demande. Le serveur ne conserve pas un nouvel exemplaire du livret généré.
-- Le fichier porte une mention de confidentialité. Le stagiaire garde la maîtrise de sa copie et de son partage.
+- Un stagiaire ne télécharge que le livret de sa propre progression.
+- Le serveur vérifie la session, l’identité et le centre du stagiaire, ainsi que l’appartenance de la progression à son compte.
+- Aucun export généré n’est conservé sur le serveur après téléchargement.
+- Le CFA choisit les données personnelles qui entrent dans le livret ; les demandes d’aide sensibles ne sont pas incluses automatiquement.
+- Le stagiaire peut relire le document et demander une correction avant de le partager, si ce flux est retenu par le CFA.
 
-## Critères d’acceptation proposés
+## Critères d’acceptation
 
-- Une progression précise peut être exportée indépendamment des autres parcours du stagiaire.
-- Les contenus de la version suivie, toutes les réponses personnelles et toutes les données d’avancement enregistrées sont présents.
-- Chaque tentative QCM est restituée avec la question, la réponse choisie, la correction, la date et le score ; les validations déjà obtenues restent visibles.
-- Les demandes d’aide et les détails saisis sont présents dans le livret.
-- Chaque PDF joint par le CFA est accessible comme annexe dans le PDF et avec le DOCX téléchargé.
-- Les deux formats présentent les mêmes données et conservent les liens pédagogiques entre étapes, objectifs, résultats et ressources.
-- Un autre stagiaire ne peut pas télécharger ce livret en modifiant l’URL.
-- Les caractères accentués, contenus longs, QCM nombreux, réponses vides, annexes et sauts de page sont traités proprement.
+- Le livret valorise l’accompagnement et fournit des outils directement réutilisables après le parcours.
+- Sa structure varie selon le parcours configuré ; elle ne contient pas systématiquement CV, pitch, entretien et candidatures.
+- Il montre les étapes et compétences travaillées ainsi que des résultats compréhensibles, sans note globale fabriquée.
+- Les conseils, check-lists, productions et actions de continuation sont propres au parcours.
+- Les supports de cours complets et les tentatives détaillées de QCM ne sont pas recopiés par défaut.
+- Les deux formats reposent sur les mêmes données et respectent les mêmes règles d’accès.
+- Un parcours différent peut définir son propre contenu et produire un livret cohérent sans modifier le code des quatre étapes historiques.
+- Les données historiques restent rattachées à la version suivie.
 
-## Étapes de réalisation après validation du cadrage
+## Suite
 
-1. Vérifier les champs, les historiques et les ressources disponibles pour les progressions et versions archivées.
-2. Choisir le mode de téléchargement qui inclut fidèlement les annexes PDF dans les deux formats.
-3. Générer les exports DOCX et PDF à partir d’une même structure de données, sans modifier le bilan référent existant.
-4. Ajouter le choix de progression et les boutons de téléchargement depuis **Mon parcours**.
-5. Couvrir les droits d’accès, l’isolation entre stagiaires, l’historique QCM, les réponses d’aide, les contenus longs et les PDF annexes.
-6. Mettre à jour le suivi A2 après implémentation et vérification.
+1. Adapter le générateur de la PR #50 pour séparer données de progression et contenu éditorial final.
+2. Cadrer les champs/configurations du livret au niveau du parcours ou de ses objectifs, sans migration destructive.
+3. Définir les règles de synthèse des validations, des productions et des points forts/axes de vigilance.
+4. Mettre à jour l’interface CFA pour configurer et prévisualiser le livret par parcours.
+5. Restreindre la remise cible à la fin de la progression et cadrer le cas des progressions inachevées.
+6. Revoir les exports DOCX/PDF avec le CFA pilote avant toute mise en production.
