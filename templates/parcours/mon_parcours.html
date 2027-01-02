@@ -13,6 +13,13 @@
       <span><i class="bi bi-journal-check" aria-hidden="true"></i> {{ progression.version.parcours.nom }} · v{{ progression.version.numero }}</span>
     </div>
     {% endif %}
+    {% if progression %}
+    <div class="d-flex flex-wrap gap-2 mt-3" aria-label="Télécharger le livret-bilan de ce parcours">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'parcours:telecharger_livret' progression.pk 'docx' %}">Livret Word à jour</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'parcours:telecharger_livret' progression.pk 'pdf' %}">Livret PDF à jour</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'parcours:telecharger_dossier_livret' progression.pk %}">Livret et documents (ZIP)</a>
+    </div>
+    {% endif %}
   </header>
 
   {% if progressions_actives %}
@@ -170,13 +177,11 @@
           <div class="text-muted">{{ item.progression.get_statut_display }}{% if item.progression.date_fin %} · {{ item.progression.date_fin|date:"d/m/Y" }}{% endif %}</div>
         </div>
         <span>{{ item.objectifs_valides }}/{{ item.total_objectifs }} compétence{{ item.total_objectifs|pluralize }} validée{{ item.objectifs_valides|pluralize }} par QCM</span>
-        {% if item.progression.statut == 'terminee' %}
         <span class="d-flex flex-wrap gap-2">
-          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'docx' %}">Livret Word</a>
-          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}">Télécharger le PDF</a>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'docx' %}">Livret Word à jour</a>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}">Livret PDF à jour</a>
           <a class="btn btn-outline-secondary btn-sm" href="{% url 'parcours:telecharger_dossier_livret' item.progression.pk %}">Livret et documents (ZIP)</a>
         </span>
-        {% endif %}
       </div>
       {% endfor %}
     </div>

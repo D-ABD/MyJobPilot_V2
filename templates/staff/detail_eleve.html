@@ -100,21 +100,19 @@
           <span class="small text-body-secondary ms-1">{{ bilan.nombre_objectifs_valides }}/{{ bilan.nombre_objectifs }} compétence{{ bilan.nombre_objectifs|pluralize }} validée{{ bilan.nombre_objectifs|pluralize }}</span>
         </summary>
         <div class="d-flex flex-wrap gap-2 mt-3">
-          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'docx' %}">Télécharger le bilan (DOCX)</a>
-          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'pdf' %}">Télécharger le bilan (PDF)</a>
-          {% if bilan.progression.statut == 'terminee' %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'docx' %}">Livret-bilan DOCX</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'pdf' %}">Livret-bilan PDF</a>
           <a class="btn btn-sm btn-outline-secondary" href="{% url 'staff:configurer_livret_final' eleve.pk bilan.progression.pk %}">
-            <i class="bi bi-sliders" aria-hidden="true"></i> Préparer le livret remis
+            <i class="bi bi-sliders" aria-hidden="true"></i> Choisir le contenu du livret
           </a>
-          {% endif %}
-          {% if bilan.progression.statut == 'terminee' or bilan.progression.statut == 'en_cours' %}
+          {% if bilan.progression.statut == 'terminee' or bilan.progression.statut == 'en_cours' or bilan.progression.statut == 'abandonnee' %}
           <a class="btn btn-sm btn-primary" href="{% url 'staff:imprimer_livret' eleve.pk bilan.progression.pk %}" target="_blank" rel="noopener">
             <i class="bi bi-printer" aria-hidden="true"></i>
-            {% if bilan.progression.statut == 'terminee' %}Imprimer le livret{% else %}Imprimer le point d’étape{% endif %}
+            Ouvrir le livret-bilan
           </a>
           {% endif %}
         </div>
-        <p class="small text-body-secondary mt-1">Les réponses libres et les demandes d’aide restent sur la fiche.</p>
+        <p class="small text-body-secondary mt-1">Le livret reflète l’état actuel de cette progression. Les demandes d’aide détaillées restent sur la fiche.</p>
         {% for item in bilan.etapes %}
         <div class="mt-3">
           <h3 class="h6 mb-1">{{ item.etape.titre }} <span class="text-body-secondary fw-normal">· {{ item.etat }}</span></h3>

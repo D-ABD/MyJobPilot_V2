@@ -223,9 +223,7 @@ def _cover_story(data):
     return [
         Spacer(1, 34 * mm),
         Paragraph(
-            "LIVRET DE FIN DE PARCOURS"
-            if progression.statut == ProgressionParcours.Statut.TERMINEE
-            else "POINT D’ÉTAPE DE PARCOURS",
+            "LIVRET DE PARCOURS",
             styles["CoverSubtitle"],
         ),
         Spacer(1, 7 * mm),
@@ -234,16 +232,17 @@ def _cover_story(data):
         Spacer(1, 10 * mm),
         Paragraph(escape(_clean(centre.nom)), styles["Heading 2"]),
         Paragraph(f"Version {version.numero}", styles["Normal"]),
+        Paragraph(f"État : {_clean(progression.get_statut_display())}", styles["Normal"]),
         Paragraph(
-            (f"Parcours terminé le {_date(progression.date_fin)}"
-             if progression.statut == ProgressionParcours.Statut.TERMINEE
-             else f"Point d’étape préparé le {timezone.localdate():%d/%m/%Y}"),
+            f"Fin du parcours : {_date(progression.date_fin)}"
+            if progression.date_fin
+            else f"Livret à jour au {timezone.localdate():%d/%m/%Y}",
             styles["Normal"],
         ),
         Paragraph(f"Livret préparé le {timezone.localdate():%d/%m/%Y}", styles["Normal"]),
         Spacer(1, 28 * mm),
         Paragraph(
-            "Une trace de vos compétences validées, de vos productions et des ressources choisies pour la suite.",
+            "Une trace de votre accompagnement, de vos compétences validées et des ressources choisies pour la suite, à l’état indiqué dans ce livret.",
             styles["CoverSubtitle"],
         ),
         PageBreak(),
@@ -368,7 +367,7 @@ def _main_pdf(data):
     doc = SimpleDocTemplate(
         output,
         pagesize=A4,
-        title="Mon livret de fin de parcours",
+        title="Livret-bilan du parcours",
         leftMargin=18 * mm,
         rightMargin=18 * mm,
         topMargin=17 * mm,
@@ -444,11 +443,7 @@ def _docx(data):
 
     title = document.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.add_run(
-        "LIVRET DE FIN DE PARCOURS"
-        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE
-        else "POINT D’ÉTAPE DE PARCOURS"
-    )
+    run = title.add_run("LIVRET DE PARCOURS")
     run.bold, run.font.size, run.font.color.rgb = True, Pt(22), RGBColor(22, 54, 89)
     subtitle = document.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -458,13 +453,14 @@ def _docx(data):
     student.alignment = WD_ALIGN_PARAGRAPH.CENTER
     student.add_run(data["progression"].stagiaire.get_full_name() or data["progression"].stagiaire.username)
     document.add_paragraph(f"{data['progression'].version.centre.nom} · version {data['progression'].version.numero}")
+    document.add_paragraph(f"État : {data['progression'].get_statut_display()}")
     document.add_paragraph(
-        f"Parcours terminé le {_date(data['progression'].date_fin)}"
-        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE
-        else f"Point d’étape préparé le {timezone.localdate():%d/%m/%Y}"
+        f"Fin du parcours : {_date(data['progression'].date_fin)}"
+        if data["progression"].date_fin
+        else f"Livret à jour au {timezone.localdate():%d/%m/%Y}"
     )
     document.add_paragraph(f"Livret préparé le {timezone.localdate():%d/%m/%Y}")
-    document.add_paragraph("Une trace de vos compétences validées, de vos productions et des ressources choisies pour la suite.")
+    document.add_paragraph("Une trace de votre accompagnement, de vos compétences validées et des ressources choisies pour la suite, à l’état indiqué dans ce livret.")
     document.add_page_break()
 
     if "synthese" in data["rubriques"]:
@@ -555,14 +551,16 @@ def _docx(data):
 
 
 def generer_livret(progression, format_fichier, *, autoriser_progression_en_cours=False):
-    """Renvoie le livret final, ou un point d’étape staff, en mémoire."""
+    """Renvoie le livret-bilan à l’état actuel de la progression."""
     if not isinstance(progression, ProgressionParcours):
         raise TypeError("Une progression de parcours est requise.")
-    statuts_autorises = {ProgressionParcours.Statut.TERMINEE}
-    if autoriser_progression_en_cours:
-        statuts_autorises.add(ProgressionParcours.Statut.EN_COURS)
+    statuts_autorises = {
+        ProgressionParcours.Statut.EN_COURS,
+        ProgressionParcours.Statut.TERMINEE,
+        ProgressionParcours.Statut.ABANDONNEE,
+    }
     if progression.statut not in statuts_autorises:
-        raise ValueError("Le livret final ou point d’étape n’est pas disponible pour ce statut.")
+        raise ValueError("Le livret-bilan n’est pas disponible pour ce statut.")
     data = _progression_data(progression)
     if format_fichier == "pdf":
         return _pdf(data)
@@ -572,14 +570,14 @@ def generer_livret(progression, format_fichier, *, autoriser_progression_en_cour
 
 
 def generer_dossier_livret(progression):
-    """Archive DOCX/PDF et originaux des documents sélectionnés, en mémoire."""
-    if not isinstance(progression, ProgressionParcours) or progression.statut != ProgressionParcours.Statut.TERMINEE:
-        raise ValueError("Le dossier complet est réservé à une progression terminée.")
+    """Archive DOCX/PDF et originaux sélectionnés à l’état actuel du parcours."""
+    if not isinstance(progression, ProgressionParcours):
+        raise TypeError("Une progression de parcours est requise.")
     data = _progression_data(progression)
     output = BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("livret-final.pdf", _pdf(data).getvalue())
-        archive.writestr("livret-final.docx", _docx(data).getvalue())
+        archive.writestr("livret-parcours.pdf", _pdf(data).getvalue())
+        archive.writestr("livret-parcours.docx", _docx(data).getvalue())
         used_names = set()
         for index, document in enumerate(data["documents"], start=1):
             original = PurePath(document.nom).name or f"document-{index}"

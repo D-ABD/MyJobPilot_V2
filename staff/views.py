@@ -44,7 +44,6 @@ from entreprises.models import (
 from parcours.forms import ConfigurationLivretFinalForm
 from parcours.models import ConfigurationLivretFinal, ProgressionParcours, VersionParcours
 
-from .exports_bilan import EXPORTS
 from .forms import AjoutProspectionStaffForm, ChangementCentreFormStaff, CodesRomeForm, ObjectifForm
 from .objectifs_services import (
     _eleves_objectifs,
@@ -299,20 +298,26 @@ def detail_eleve_staff(request, pk):
 @require_GET
 @never_cache
 def exporter_bilan(request, pk, progression_id, format_export):
+    """Télécharge le livret-bilan dans le format demandé, quel que soit son état."""
     eleve = _eleve_pour_action(request, pk)
-    if format_export not in EXPORTS:
+    if format_export not in {"docx", "pdf"}:
         raise Http404
     progression = get_object_or_404(_progressions_eleve(eleve), pk=progression_id)
-    generer, mime = EXPORTS[format_export]
-    fichier = generer(eleve, _bilan_progression(progression))
+    from parcours.exports_livret import generer_livret
+
+    fichier = generer_livret(progression, format_export)
     fichier.seek(0)
+    mime = (
+        "application/pdf"
+        if format_export == "pdf"
+        else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
     return FileResponse(
         fichier,
         content_type=mime,
         as_attachment=True,
-        filename=f"bilan-parcours-{progression.pk}.{format_export}",
+        filename=f"livret-parcours-{progression.pk}.{format_export}",
     )
-
 
 
 @login_required
@@ -327,6 +332,7 @@ def configurer_livret_final(request, pk, progression_id):
         statut__in=(
             ProgressionParcours.Statut.EN_COURS,
             ProgressionParcours.Statut.TERMINEE,
+            ProgressionParcours.Statut.ABANDONNEE,
         ),
     )
     configuration, _ = ConfigurationLivretFinal.objects.get_or_create(
@@ -358,7 +364,7 @@ def configurer_livret_final(request, pk, progression_id):
 @require_GET
 @never_cache
 def imprimer_livret(request, pk, progression_id):
-    """Ouvre le livret PDF d’une progression terminée, dans le périmètre staff."""
+    """Ouvre le livret-bilan PDF, quel que soit l’état de la progression."""
     eleve = _eleve_pour_action(request, pk)
     progression = get_object_or_404(
         _progressions_eleve(eleve),
@@ -366,15 +372,12 @@ def imprimer_livret(request, pk, progression_id):
         statut__in=(
             ProgressionParcours.Statut.EN_COURS,
             ProgressionParcours.Statut.TERMINEE,
+            ProgressionParcours.Statut.ABANDONNEE,
         ),
     )
     from parcours.exports_livret import generer_livret
 
-    fichier = generer_livret(
-        progression,
-        "pdf",
-        autoriser_progression_en_cours=True,
-    )
+    fichier = generer_livret(progression, "pdf")
     fichier.seek(0)
     response = FileResponse(
         fichier,

@@ -1830,7 +1830,7 @@ def sous_etape_stagiaire(request, etape_pk, sous_etape_pk):
 
 @login_required
 def telecharger_dossier_livret(request, progression_pk):
-    """Le stagiaire récupère le livret et les originaux retenus pour sa progression."""
+    """Le stagiaire récupère le livret-bilan et les originaux retenus pour sa progression."""
     if (
         getattr(request.user, "role", None) != Utilisateur.Role.ELEVE
         or not request.user.is_valide
@@ -1844,7 +1844,6 @@ def telecharger_dossier_livret(request, progression_pk):
         pk=progression_pk,
         stagiaire=request.user,
         version__centre_id=request.user.centre_id,
-        statut=ProgressionParcours.Statut.TERMINEE,
     )
     from .exports_livret import generer_dossier_livret
 
@@ -1861,7 +1860,7 @@ def telecharger_dossier_livret(request, progression_pk):
 
 @login_required
 def telecharger_livret(request, progression_pk, format_fichier):
-    """Le stagiaire télécharge le livret complet de sa propre progression."""
+    """Le stagiaire télécharge le livret-bilan de sa propre progression, à son état actuel."""
     if format_fichier not in {"docx", "pdf"}:
         raise Http404
     if (
@@ -1877,7 +1876,6 @@ def telecharger_livret(request, progression_pk, format_fichier):
         pk=progression_pk,
         stagiaire=request.user,
         version__centre_id=request.user.centre_id,
-        statut=ProgressionParcours.Statut.TERMINEE,
     )
     from .exports_livret import generer_livret
 

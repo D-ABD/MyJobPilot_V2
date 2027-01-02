@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Préparer le livret final{% endblock %}
+{% block title %}Préparer le livret-bilan{% endblock %}
 {% block content %}
 <div class="container py-4">
   <a class="btn btn-link px-0" href="{% url 'staff:detail_eleve' eleve.pk %}">← Retour à la fiche du stagiaire</a>
@@ -10,7 +10,7 @@
         {{ eleve.get_full_name|default:eleve.username }} ·
         {{ progression.version.parcours.nom }} · v{{ progression.version.numero }}
       </p>
-      <p>Choisissez les parties utiles à cette progression et les documents personnels à remettre. Les documents ne sont visibles ici que s’ils appartiennent à ce stagiaire.</p>
+      <p>Choisissez les parties utiles à cette progression et les documents à remettre, même si le parcours s’arrête avant son terme. Les documents ne sont visibles ici que s’ils appartiennent à ce stagiaire.</p>
       <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -25,7 +25,7 @@
           {{ form.rubriques.errors }}
         </fieldset>
         <fieldset class="mb-4">
-          <legend class="h5">Documents personnels</legend>
+          <legend class="h5">Documents du stagiaire</legend>
           <p class="small text-body-secondary">{{ form.documents.help_text }}</p>
           {% for checkbox in form.documents %}
           <div class="form-check mb-2">
