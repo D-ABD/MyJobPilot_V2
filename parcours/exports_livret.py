@@ -148,7 +148,10 @@ def _progression_data(progression):
                 inclure_livret_final=True
             )
         )
-    selected_documents = list(configuration.documents.all()) if configuration else []
+    selected_documents = (
+        list(configuration.documents.filter(eleve_id=progression.stagiaire_id))
+        if configuration else []
+    )
     return {
         "progression": progression,
         "etapes": etapes,
@@ -231,7 +234,12 @@ def _cover_story(data):
         Spacer(1, 10 * mm),
         Paragraph(escape(_clean(centre.nom)), styles["Heading 2"]),
         Paragraph(f"Version {version.numero}", styles["Normal"]),
-        Paragraph(f"Parcours terminé le {_date(progression.date_fin)}", styles["Normal"]),
+        Paragraph(
+            (f"Parcours terminé le {_date(progression.date_fin)}"
+             if progression.statut == ProgressionParcours.Statut.TERMINEE
+             else f"Point d’étape préparé le {timezone.localdate():%d/%m/%Y}"),
+            styles["Normal"],
+        ),
         Paragraph(f"Livret préparé le {timezone.localdate():%d/%m/%Y}", styles["Normal"]),
         Spacer(1, 28 * mm),
         Paragraph(
@@ -450,7 +458,11 @@ def _docx(data):
     student.alignment = WD_ALIGN_PARAGRAPH.CENTER
     student.add_run(data["progression"].stagiaire.get_full_name() or data["progression"].stagiaire.username)
     document.add_paragraph(f"{data['progression'].version.centre.nom} · version {data['progression'].version.numero}")
-    document.add_paragraph(f"Parcours terminé le {_date(data['progression'].date_fin)}")
+    document.add_paragraph(
+        f"Parcours terminé le {_date(data['progression'].date_fin)}"
+        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE
+        else f"Point d’étape préparé le {timezone.localdate():%d/%m/%Y}"
+    )
     document.add_paragraph(f"Livret préparé le {timezone.localdate():%d/%m/%Y}")
     document.add_paragraph("Une trace de vos compétences validées, de vos productions et des ressources choisies pour la suite.")
     document.add_page_break()
