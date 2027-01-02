@@ -317,7 +317,7 @@ class ConfigurationLivretFinalForm(forms.ModelForm):
         self.progression = progression
         self.fields["documents"].queryset = Document.objects.filter(
             eleve_id=progression.stagiaire_id
-        ).order_by("nom", "pk")
+        ).defer("contenu").order_by("nom", "pk")
         if not self.is_bound and not self.instance.pk:
             self.initial.setdefault(
                 "rubriques",
