@@ -373,6 +373,7 @@ def imprimer_livret(request, pk, progression_id):
         statut__in=(
             ProgressionParcours.Statut.EN_COURS,
             ProgressionParcours.Statut.TERMINEE,
+            ProgressionParcours.Statut.ABANDONNEE,
         ),
     )
     from parcours.exports_livret import generer_livret
