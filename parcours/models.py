@@ -887,7 +887,7 @@ class ConfigurationLivretFinal(models.Model):
     )
     rubriques = models.JSONField(
         "rubriques à inclure",
-        default=lambda: ["synthese", "competences", "outils", "continuer", "supports"],
+        default=list,
     )
     documents = models.ManyToManyField(
         "documents.Document",
