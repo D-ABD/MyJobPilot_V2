@@ -1831,7 +1831,8 @@ def sous_etape_stagiaire(request, etape_pk, sous_etape_pk):
 @login_required
 def telecharger_livret(request, progression_pk, format_fichier):
     """Le stagiaire télécharge le livret complet de sa propre progression."""
-    if format_fichier not in {"docx", "pdf"}:
+    imprimer = request.GET.get("imprimer") == "1"
+    if format_fichier not in {"docx", "pdf"} or (imprimer and format_fichier != "pdf"):
         raise Http404
     if (
         getattr(request.user, "role", None) != Utilisateur.Role.ELEVE
@@ -1859,7 +1860,7 @@ def telecharger_livret(request, progression_pk, format_fichier):
     )
     return FileResponse(
         flux,
-        as_attachment=True,
+        as_attachment=not imprimer,
         filename=f"livret-{nom_eleve}-{nom_parcours}-v{progression.version.numero}.{format_fichier}",
         content_type=extension,
     )
