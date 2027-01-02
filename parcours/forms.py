@@ -250,7 +250,7 @@ class RessourcePedagogiqueForm(forms.Form):
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
     inclure_livret_final = forms.BooleanField(
-        label="Joindre ce PDF au livret remis en fin de parcours",
+        label="Inclure ce PDF dans le livret-bilan",
         required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
