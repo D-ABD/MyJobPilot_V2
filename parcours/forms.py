@@ -294,7 +294,7 @@ class ConfigurationLivretFinalForm(forms.ModelForm):
     )
     documents = forms.ModelMultipleChoiceField(
         label="Documents personnels à joindre",
-        queryset=None,
+        queryset=__import__('documents.models', fromlist=['Document']).Document.objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         help_text=(
