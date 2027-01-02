@@ -42,7 +42,7 @@ BINARY_TYPES = {
 
 def _clean(value):
     text = "" if value is None else str(value)
-    return re.sub(r"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff]", "", text)
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text)
 
 
 def _date(value):
