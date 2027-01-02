@@ -345,50 +345,28 @@ def _story(data):
             ("TOPPADDING", (0, 0), (-1, -1), 5),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ]))
-        story.append(table)
-        story.append(Spacer(1, 5 * mm))
+        story.extend([table, Spacer(1, 5 * mm)])
     if "outils" in data["rubriques"]:
         story.append(Paragraph("Mes productions et outils", styles["Heading 1"]))
-        before = len(story)
-        for style, text in _blocks(data):
-            if style in {"Heading 2", "Label", "Normal", "Bullet"} and text not in {
-                "Aucun conseil de continuation ni aucune prochaine action n’a été renseigné."
-            }:
-                if style == "Heading 2" and any(
-                    item["etape"].titre == text for item in data["etapes"]
-                ):
-                    # Heading 2 is emitted here only for non-empty learner productions.
-                    pass
-                story.append(Paragraph(
-                    ("• " if style == "Bullet" else "") + escape(_clean(text)).replace("\n", "<br/>"),
-                    styles[style],
-                ))
-        if len(story) == before:
+        has_outputs = False
+        for item in data["etapes"]:
+            reponse = item["reponse"]
+            if not reponse or not isinstance(reponse.reponses, dict):
+                continue
+            outputs = [
+                (key, value) for key, value in reponse.reponses.items()
+                if isinstance(value, (str, int, float)) and str(value).strip()
+            ]
+            if outputs:
+                has_outputs = True
+                story.append(Paragraph(escape(_clean(item["etape"].titre)), styles["Heading 2"]))
+                for key, value in outputs:
+                    story.append(Paragraph(escape(_clean(_reponse_label(item["etape"], key))), styles["Label"]))
+                    story.append(Paragraph(escape(_clean(value)).replace("\\n", "<br/>"), styles["Normal"]))
+        if not has_outputs:
             story.append(Paragraph("Aucune production personnelle n’est enregistrée.", styles["Normal"]))
     if "continuer" in data["rubriques"]:
         story.append(Paragraph("Pour continuer après le parcours", styles["Heading 1"]))
-        follow_story = []
-        # _blocks emits tools first; keep only the follow-up material between its marker and supports.
-        active = False
-        for style, text in _blocks(data):
-            if style == "Heading 2" and active is False:
-                active = True
-            if active and style in {"Heading 2", "Label", "Normal", "Bullet"}:
-                if text == "Aucun conseil de continuation ni aucune prochaine action n’a été renseigné.":
-                    follow_story.append(Paragraph(escape(text), styles["Normal"]))
-                elif style == "Heading 2":
-                    follow_story.append(Paragraph(escape(text), styles[style]))
-                elif style == "Label":
-                    follow_story.append(Paragraph(escape(text), styles[style]))
-                elif style in {"Bullet", "Normal"}:
-                    follow_story.append(Paragraph(
-                        ("• " if style == "Bullet" else "") + escape(text).replace("\n", "<br/>"),
-                        styles[style],
-                    ))
-            if style == "Heading 1" and text == "Supports pédagogiques sélectionnés":
-                break
-        # The preceding parser can encounter tools headings first; build continuation directly.
-        follow_story = []
         has_followup = False
         for item in data["etapes"]:
             etape, reponse = item["etape"], item["reponse"]
@@ -405,28 +383,29 @@ def _story(data):
                 if state and state.prochaine_action.strip():
                     actions.append(f"{sub.titre} : {state.prochaine_action.strip()}")
             entries.append(("Mes prochaines actions", actions))
-            if not any(values for _, values in entries):
-                continue
-            has_followup = True
-            follow_story.append(Paragraph(escape(_clean(etape.titre)), styles["Heading 2"]))
-            for label, values in entries:
-                if values:
-                    follow_story.append(Paragraph(label, styles["Label"]))
-                    for value in values:
-                        follow_story.append(Paragraph("• " + escape(_clean(value)), styles["Bullet"]))
+            if any(values for _, values in entries):
+                has_followup = True
+                story.append(Paragraph(escape(_clean(etape.titre)), styles["Heading 2"]))
+                for label, values in entries:
+                    if values:
+                        story.append(Paragraph(label, styles["Label"]))
+                        for value in values:
+                            story.append(Paragraph("• " + escape(_clean(value)), styles["Bullet"]))
         if not has_followup:
-            follow_story.append(Paragraph("Aucun conseil de continuation ni aucune prochaine action n’a été renseigné.", styles["Normal"]))
-        story.extend(follow_story)
+            story.append(Paragraph("Aucun conseil de continuation ni aucune prochaine action n’a été renseigné.", styles["Normal"]))
     if "supports" in data["rubriques"] and data["ressources"]:
         story.append(Paragraph("Supports pédagogiques sélectionnés", styles["Heading 1"]))
-        for number, (_, _, resource) in enumerate(data["ressources"], start=1):
-            story.append(Paragraph(f"{number}. {escape(_clean(resource.titre))}", styles["Normal"]))
+        for number, (etape, objectif, resource) in enumerate(data["ressources"], start=1):
+            attached_to = etape.titre + (f" · {objectif.titre}" if objectif else "")
+            story.append(Paragraph(f"{number}. {escape(_clean(resource.titre))}", styles["Heading 2"]))
+            if resource.description:
+                story.append(Paragraph(escape(_clean(resource.description)), styles["Normal"]))
+            story.append(Paragraph(f"À retrouver dans : {escape(_clean(attached_to))}", styles["Normal"]))
     if data["documents"]:
         story.append(Paragraph("Documents personnels joints", styles["Heading 1"]))
         for document in data["documents"]:
             story.append(Paragraph("• " + escape(_clean(document.nom)), styles["Bullet"]))
     return story
-
 
 def _footer(canvas, document):
     canvas.saveState()
