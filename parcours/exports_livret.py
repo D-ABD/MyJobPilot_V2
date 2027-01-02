@@ -219,7 +219,12 @@ def _cover_story(data):
     styles = _styles()
     return [
         Spacer(1, 34 * mm),
-        Paragraph(\n            "LIVRET DE FIN DE PARCOURS"\n            if progression.statut == ProgressionParcours.Statut.TERMINEE\n            else "POINT D’ÉTAPE DE PARCOURS",\n            styles["CoverSubtitle"],\n        ),
+        Paragraph(
+            "LIVRET DE FIN DE PARCOURS"
+            if progression.statut == ProgressionParcours.Statut.TERMINEE
+            else "POINT D’ÉTAPE DE PARCOURS",
+            styles["CoverSubtitle"],
+        ),
         Spacer(1, 7 * mm),
         Paragraph(escape(_clean(version.parcours.nom)), styles["Title"]),
         Paragraph(escape(_clean(eleve.get_full_name() or eleve.username)), styles["CoverSubtitle"]),
@@ -431,7 +436,11 @@ def _docx(data):
 
     title = document.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.add_run(\n        "LIVRET DE FIN DE PARCOURS"\n        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE\n        else "POINT D’ÉTAPE DE PARCOURS"\n    )
+    run = title.add_run(
+        "LIVRET DE FIN DE PARCOURS"
+        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE
+        else "POINT D’ÉTAPE DE PARCOURS"
+    )
     run.bold, run.font.size, run.font.color.rgb = True, Pt(22), RGBColor(22, 54, 89)
     subtitle = document.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
