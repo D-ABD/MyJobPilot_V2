@@ -142,13 +142,21 @@ def _blocks(data):
     progression = data["progression"]
     version = progression.version
     eleve = progression.stagiaire
-    yield "Title", "Mon livret de fin de parcours"
+    est_terminee = progression.statut == ProgressionParcours.Statut.TERMINEE
+    yield "Title", (
+        "Mon livret de fin de parcours"
+        if est_terminee
+        else "Mon point d’étape de parcours"
+    )
     yield "Normal", f"{_clean(eleve.get_full_name() or eleve.username)} · {_clean(version.centre.nom)}"
     yield "Normal", f"{_clean(version.parcours.nom)} · version {version.numero}"
-    yield "Normal", (
-        f"Parcours terminé le {_date(progression.date_fin)} · "
-        f"Document préparé le {timezone.localdate():%d/%m/%Y}"
-    )
+    if est_terminee:
+        yield "Normal", (
+            f"Parcours terminé le {_date(progression.date_fin)} · "
+            f"Document préparé le {timezone.localdate():%d/%m/%Y}"
+        )
+    else:
+        yield "Normal", f"Parcours en cours · Document préparé le {timezone.localdate():%d/%m/%Y}"
     yield "Normal", (
         "Ce livret garde une trace de ton accompagnement et rassemble des repères "
         "pour poursuivre après le parcours."
@@ -384,12 +392,15 @@ def _docx(data):
     return output
 
 
-def generer_livret(progression, format_fichier):
-    """Renvoie un livret DOCX/PDF en mémoire, sans le conserver sur disque."""
+def generer_livret(progression, format_fichier, *, autoriser_progression_en_cours=False):
+    """Renvoie le livret final, ou un point d’étape réservé au staff, en mémoire."""
     if not isinstance(progression, ProgressionParcours):
         raise TypeError("Une progression de parcours est requise.")
-    if progression.statut != ProgressionParcours.Statut.TERMINEE:
-        raise ValueError("Le livret final est disponible à la fin de la progression.")
+    statuts_autorises = {ProgressionParcours.Statut.TERMINEE}
+    if autoriser_progression_en_cours:
+        statuts_autorises.add(ProgressionParcours.Statut.EN_COURS)
+    if progression.statut not in statuts_autorises:
+        raise ValueError("Le livret final ou point d’étape n’est pas disponible pour ce statut.")
     data = _progression_data(progression)
     if format_fichier == "pdf":
         return _pdf(data)
