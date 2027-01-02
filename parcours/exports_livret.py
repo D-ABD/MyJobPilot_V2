@@ -197,72 +197,6 @@ def _document_format(document):
     return "original"
 
 
-def _blocks(data):
-    progression = data["progression"]
-    for item in data["etapes"]:
-        etape, reponse = item["etape"], item["reponse"]
-        if "outils" in data["rubriques"] and reponse and isinstance(reponse.reponses, dict):
-            outputs = [
-                (key, value) for key, value in reponse.reponses.items()
-                if isinstance(value, (str, int, float)) and str(value).strip()
-            ]
-            if outputs:
-                yield "Heading 2", _clean(etape.titre)
-                for key, value in outputs:
-                    yield "Label", _clean(_reponse_label(etape, key))
-                    yield "Normal", _clean(value)
-
-    if "continuer" in data["rubriques"]:
-        has_followup = False
-        for item in data["etapes"]:
-            etape, reponse = item["etape"], item["reponse"]
-            advice = _items(etape.conseils_apres_parcours)
-            avoid = _items(etape.erreurs_a_eviter)
-            checklist = _items(etape.checklist)
-            next_actions = []
-            if reponse and reponse.prochaine_action.strip():
-                next_actions.append(reponse.prochaine_action.strip())
-            for sub in etape.sous_etapes.all():
-                state = item["sub_progresses"].get(sub.pk)
-                if state and state.prochaine_action.strip():
-                    next_actions.append(f"{sub.titre} : {state.prochaine_action.strip()}")
-            if not advice and not avoid and not checklist and not next_actions:
-                continue
-            has_followup = True
-            yield "Heading 2", _clean(etape.titre)
-            for label, entries in (
-                ("Repères à retenir", advice),
-                ("Points de vigilance", avoid),
-                ("Ma check-list", checklist),
-                ("Mes prochaines actions", next_actions),
-            ):
-                if entries:
-                    yield "Label", label
-                    for entry in entries:
-                        yield "Bullet", _clean(entry)
-        if not has_followup:
-            yield "Normal", "Aucun conseil de continuation ni aucune prochaine action n’a été renseigné."
-
-    if "supports" in data["rubriques"] and data["ressources"]:
-        yield "Heading 1", "Supports pédagogiques sélectionnés"
-        yield "Normal", "Les supports du CFA sélectionnés pour ce parcours sont joints en annexe."
-        for number, (etape, objectif, resource) in enumerate(data["ressources"], start=1):
-            attached_to = etape.titre + (f" · {objectif.titre}" if objectif else "")
-            yield "Heading 2", f"Support {number} — {_clean(resource.titre)}"
-            if resource.description:
-                yield "Normal", _clean(resource.description)
-            yield "Normal", f"À retrouver dans : {_clean(attached_to)}"
-
-    if data["documents"]:
-        yield "Heading 1", "Documents personnels joints"
-        yield "Normal", (
-            "Les PDF et images sont intégrés aux annexes. Les documents bureautiques "
-            "sont conservés dans le dossier ZIP fourni avec le livret."
-        )
-        for document in data["documents"]:
-            yield "Bullet", _clean(document.nom)
-
-
 def _styles():
     return {
         "Title": ParagraphStyle("livret_title", fontName="Helvetica-Bold", fontSize=25, leading=31, textColor="#163659", spaceAfter=12, alignment=1),
@@ -285,7 +219,7 @@ def _cover_story(data):
     styles = _styles()
     return [
         Spacer(1, 34 * mm),
-        Paragraph("LIVRET DE FIN DE PARCOURS", styles["CoverSubtitle"]),
+        Paragraph(\n            "LIVRET DE FIN DE PARCOURS"\n            if progression.statut == ProgressionParcours.Statut.TERMINEE\n            else "POINT D’ÉTAPE DE PARCOURS",\n            styles["CoverSubtitle"],\n        ),
         Spacer(1, 7 * mm),
         Paragraph(escape(_clean(version.parcours.nom)), styles["Title"]),
         Paragraph(escape(_clean(eleve.get_full_name() or eleve.username)), styles["CoverSubtitle"]),
@@ -497,7 +431,7 @@ def _docx(data):
 
     title = document.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.add_run("LIVRET DE FIN DE PARCOURS")
+    run = title.add_run(\n        "LIVRET DE FIN DE PARCOURS"\n        if data["progression"].statut == ProgressionParcours.Statut.TERMINEE\n        else "POINT D’ÉTAPE DE PARCOURS"\n    )
     run.bold, run.font.size, run.font.color.rgb = True, Pt(22), RGBColor(22, 54, 89)
     subtitle = document.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
