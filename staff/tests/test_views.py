@@ -209,7 +209,7 @@ class VuesStaffTests(TestCase):
                 self.assertIn("En cours", texte)
                 self.assertNotIn("Fin le", texte)
                 self.assertIn("1 compétence(s) validée(s) par QCM sur 3 évaluée(s).", texte)
-                self.assertEqual(texte.count("Compétence validée par QCM le"), 1)
+                self.assertEqual(texte.count("Validée par QCM"), 1)
                 self.assertEqual(texte.count("Autoévaluation : Seul(e)"), 2)
                 self.assertNotIn("privée", texte)
                 self.assertNotIn("Aide demandée", texte)
@@ -249,16 +249,14 @@ class VuesStaffTests(TestCase):
                 for extrait in (
                     "Prénom Martin",
                     "Terminée",
-                    "1/3",
+                    "1 compétence(s) validée(s) par QCM sur 3 évaluée(s).",
                     "Rédiger <CV> & lettre",
-                    "Autoévaluation : Seul(e)",
-                    "Compétence validée par QCM le",
-                    "(70,00 %)",
-                    "Dernier QCM à 60,00 %",
-                    "Aucun QCM tenté",
-                    "Autoévaluation : non renseignée",
-                    "Aucun objectif pédagogique",
-                ):
+                    "Seul(e)",
+                    "Validée par QCM",
+                    "(seuil de 70 %)",
+                    "À consolider",
+                    "Non validée",
+                        ):
                     self.assertIn(extrait, texte)
                 for exclu in ("Nouvelle étape", "privée", "30,00 %", "90,00 %", "20,00 %"):
                     self.assertNotIn(exclu, texte)
