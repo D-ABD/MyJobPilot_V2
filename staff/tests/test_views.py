@@ -208,7 +208,7 @@ class VuesStaffTests(TestCase):
                 texte = self.texte_bilan(response, extension)
                 self.assertIn("En cours", texte)
                 self.assertNotIn("Fin le", texte)
-                self.assertIn("1/3", texte)
+                self.assertIn("1 compétence(s) validée(s) par QCM sur 3 évaluée(s).", texte)
                 self.assertEqual(texte.count("Compétence validée par QCM le"), 1)
                 self.assertEqual(texte.count("Autoévaluation : Seul(e)"), 2)
                 self.assertNotIn("privée", texte)
@@ -243,7 +243,7 @@ class VuesStaffTests(TestCase):
                 self.assertIn("no-store", response["Cache-Control"])
                 self.assertEqual(
                     response["Content-Disposition"],
-                    f'attachment; filename="bilan-parcours-{progression.pk}.{extension}"',
+                    f'attachment; filename="livret-parcours-{progression.pk}.{extension}"',
                 )
                 texte = self.texte_bilan(response, extension)
                 for extrait in (
