@@ -323,11 +323,18 @@ def imprimer_livret(request, pk, progression_id):
     progression = get_object_or_404(
         _progressions_eleve(eleve),
         pk=progression_id,
-        statut=ProgressionParcours.Statut.TERMINEE,
+        statut__in=(
+            ProgressionParcours.Statut.EN_COURS,
+            ProgressionParcours.Statut.TERMINEE,
+        ),
     )
     from parcours.exports_livret import generer_livret
 
-    fichier = generer_livret(progression, "pdf")
+    fichier = generer_livret(
+        progression,
+        "pdf",
+        autoriser_progression_en_cours=True,
+    )
     fichier.seek(0)
     response = FileResponse(
         fichier,
