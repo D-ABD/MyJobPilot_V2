@@ -874,3 +874,40 @@ class TentativeQCM(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
+
+
+class ConfigurationLivretFinal(models.Model):
+    """Sélection propre à une progression pour le document remis au stagiaire."""
+
+    progression = models.OneToOneField(
+        ProgressionParcours,
+        on_delete=models.CASCADE,
+        related_name="configuration_livret_final",
+        verbose_name="progression",
+    )
+    rubriques = models.JSONField(
+        "rubriques à inclure",
+        default=lambda: ["synthese", "competences", "outils", "continuer", "supports"],
+    )
+    documents = models.ManyToManyField(
+        "documents.Document",
+        blank=True,
+        related_name="livrets_parcours",
+        verbose_name="documents du stagiaire à joindre",
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="configurations_livrets_modifiees",
+        null=True,
+        blank=True,
+        verbose_name="préparé par",
+    )
+    date_modification = models.DateTimeField("date de modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "configuration du livret final"
+        verbose_name_plural = "configurations des livrets finaux"
+
+    def __str__(self):
+        return f"Livret final — {self.progression}"
