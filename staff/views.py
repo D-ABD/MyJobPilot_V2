@@ -44,7 +44,6 @@ from entreprises.models import (
 from parcours.forms import ConfigurationLivretFinalForm
 from parcours.models import ConfigurationLivretFinal, ProgressionParcours, VersionParcours
 
-from .exports_bilan import EXPORTS
 from .forms import AjoutProspectionStaffForm, ChangementCentreFormStaff, CodesRomeForm, ObjectifForm
 from .objectifs_services import (
     _eleves_objectifs,
