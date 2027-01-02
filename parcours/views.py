@@ -1844,7 +1844,6 @@ def telecharger_dossier_livret(request, progression_pk):
         pk=progression_pk,
         stagiaire=request.user,
         version__centre_id=request.user.centre_id,
-        statut=ProgressionParcours.Statut.TERMINEE,
     )
     from .exports_livret import generer_dossier_livret
 
@@ -1877,7 +1876,6 @@ def telecharger_livret(request, progression_pk, format_fichier):
         pk=progression_pk,
         stagiaire=request.user,
         version__centre_id=request.user.centre_id,
-        statut=ProgressionParcours.Statut.TERMINEE,
     )
     from .exports_livret import generer_livret
 
