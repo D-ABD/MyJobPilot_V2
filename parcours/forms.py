@@ -2,6 +2,7 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
+from documents.models import Document
 from documents.validation import validate_upload
 
 from .models import (
@@ -275,3 +276,56 @@ class AideEtapeForm(forms.ModelForm):
             "demande_aide": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "detail_aide": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
         }
+
+
+class ConfigurationLivretFinalForm(forms.ModelForm):
+    RUBRIQUES = (
+        ("synthese", "Page de garde et synthèse du parcours"),
+        ("competences", "Tableau des compétences et validations"),
+        ("outils", "Productions et outils du stagiaire"),
+        ("continuer", "Repères et plan d’action pour continuer"),
+        ("supports", "Supports pédagogiques du CFA marqués pour le livret"),
+    )
+
+    rubriques = forms.MultipleChoiceField(
+        label="Rubriques du livret",
+        choices=RUBRIQUES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    documents = forms.ModelMultipleChoiceField(
+        label="Documents personnels à joindre",
+        queryset=Document.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text=(
+            "Les PDF et images seront intégrés au DOCX/PDF. Les fichiers bureautiques "
+            "seront ajoutés à l’archive ZIP avec le livret."
+        ),
+    )
+
+    class Meta:
+        from .models import ConfigurationLivretFinal
+
+        model = ConfigurationLivretFinal
+        fields = ["rubriques", "documents"]
+
+    def __init__(self, *args, progression, **kwargs):
+        from documents.models import Document
+
+        super().__init__(*args, **kwargs)
+        self.progression = progression
+        self.fields["documents"].queryset = Document.objects.listing().filter(
+            eleve_id=progression.stagiaire_id
+        ).order_by("nom", "pk")
+        if not self.is_bound and not self.instance.pk:
+            self.initial.setdefault(
+                "rubriques",
+                ["synthese", "competences", "outils", "continuer", "supports"],
+            )
+
+    def clean_documents(self):
+        documents = self.cleaned_data["documents"]
+        if any(document.eleve_id != self.progression.stagiaire_id for document in documents):
+            raise forms.ValidationError("Un document doit appartenir au stagiaire de cette progression.")
+        return documents

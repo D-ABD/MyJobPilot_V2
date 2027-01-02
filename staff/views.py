@@ -11,7 +11,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
 from comptes.models import Centre, JournalAction, TypeNotification, Utilisateur
 from comptes.notifications import creer_notification
@@ -41,7 +41,8 @@ from entreprises.models import (
     Statut,
     TypeContrat,
 )
-from parcours.models import ProgressionParcours, VersionParcours
+from parcours.forms import ConfigurationLivretFinalForm
+from parcours.models import ConfigurationLivretFinal, ProgressionParcours, VersionParcours
 
 from .exports_bilan import EXPORTS
 from .forms import AjoutProspectionStaffForm, ChangementCentreFormStaff, CodesRomeForm, ObjectifForm
@@ -312,6 +313,45 @@ def exporter_bilan(request, pk, progression_id, format_export):
         filename=f"bilan-parcours-{progression.pk}.{format_export}",
     )
 
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def configurer_livret_final(request, pk, progression_id):
+    """Le staff choisit les rubriques et documents du livret de cette progression."""
+    eleve = _eleve_pour_action(request, pk)
+    progression = get_object_or_404(
+        _progressions_eleve(eleve),
+        pk=progression_id,
+        statut__in=(
+            ProgressionParcours.Statut.EN_COURS,
+            ProgressionParcours.Statut.TERMINEE,
+        ),
+    )
+    configuration, _ = ConfigurationLivretFinal.objects.get_or_create(
+        progression=progression
+    )
+    if request.method == "POST":
+        form = ConfigurationLivretFinalForm(
+            request.POST, instance=configuration, progression=progression
+        )
+        if form.is_valid():
+            saved = form.save(commit=False)
+            saved.modifie_par = request.user
+            saved.save()
+            form.save_m2m()
+            messages.success(request, "Le contenu du livret a été enregistré pour cette progression.")
+            return redirect("staff:detail_eleve", pk=eleve.pk)
+    else:
+        form = ConfigurationLivretFinalForm(
+            instance=configuration, progression=progression
+        )
+    return render(
+        request,
+        "parcours/configuration_livret_final.html",
+        {"eleve": eleve, "progression": progression, "form": form},
+    )
 
 
 @login_required

@@ -102,6 +102,11 @@
         <div class="d-flex flex-wrap gap-2 mt-3">
           <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'docx' %}">Télécharger le bilan (DOCX)</a>
           <a class="btn btn-sm btn-outline-primary" href="{% url 'staff:exporter_bilan' eleve.pk bilan.progression.pk 'pdf' %}">Télécharger le bilan (PDF)</a>
+          {% if bilan.progression.statut == 'terminee' %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'staff:configurer_livret_final' eleve.pk bilan.progression.pk %}">
+            <i class="bi bi-sliders" aria-hidden="true"></i> Préparer le livret remis
+          </a>
+          {% endif %}
           {% if bilan.progression.statut == 'terminee' or bilan.progression.statut == 'en_cours' %}
           <a class="btn btn-sm btn-primary" href="{% url 'staff:imprimer_livret' eleve.pk bilan.progression.pk %}" target="_blank" rel="noopener">
             <i class="bi bi-printer" aria-hidden="true"></i>

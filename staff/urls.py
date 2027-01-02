@@ -15,6 +15,11 @@ urlpatterns = [
         name="exporter_bilan",
     ),
     path(
+        "eleves/<int:pk>/parcours/<int:progression_id>/livret/configurer/",
+        views.configurer_livret_final,
+        name="configurer_livret_final",
+    ),
+    path(
         "eleves/<int:pk>/parcours/<int:progression_id>/livret/imprimer/",
         views.imprimer_livret,
         name="imprimer_livret",
