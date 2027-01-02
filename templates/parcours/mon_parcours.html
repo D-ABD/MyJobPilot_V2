@@ -173,7 +173,10 @@
         {% if item.progression.statut == 'terminee' %}
         <span class="d-flex flex-wrap gap-2">
           <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'docx' %}">Livret Word</a>
-          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}">Livret PDF</a>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}">Télécharger le PDF</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'parcours:telecharger_livret' item.progression.pk 'pdf' %}?imprimer=1" target="_blank" rel="noopener">
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimer le livret
+          </a>
         </span>
         {% endif %}
       </div>
