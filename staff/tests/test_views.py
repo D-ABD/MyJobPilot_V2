@@ -191,7 +191,10 @@ class VuesStaffTests(TestCase):
     def texte_bilan(self, response, extension):
         fichier = BytesIO(b"".join(response.streaming_content))
         if extension == "docx":
-            return "\n".join(p.text for p in Document(fichier).paragraphs)
+            document = Document(fichier)
+            paragraphs = [p.text for p in document.paragraphs]
+            cells = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
+            return "\n".join(paragraphs + cells)
         return "\n".join(p.extract_text() for p in PdfReader(fichier).pages)
 
     def test_bilan_actif_docx_et_pdf(self):
@@ -210,8 +213,9 @@ class VuesStaffTests(TestCase):
                 self.assertNotIn("Fin le", texte)
                 self.assertIn("1 compétence(s) validée(s) par QCM sur 3 évaluée(s).", texte)
                 self.assertEqual(texte.count("Validée par QCM"), 1)
-                self.assertEqual(texte.count("Autoévaluation : Seul(e)"), 2)
-                self.assertNotIn("privée", texte)
+                self.assertEqual(texte.count("Seul(e)"), 2)
+                self.assertIn("Réponse privée", texte)
+                self.assertNotIn("Aide privée", texte)
                 self.assertNotIn("Aide demandée", texte)
 
     def test_bilan_historique_docx_et_pdf(self):
@@ -258,7 +262,7 @@ class VuesStaffTests(TestCase):
                     "Non validée",
                         ):
                     self.assertIn(extrait, texte)
-                for exclu in ("Nouvelle étape", "privée", "30,00 %", "90,00 %", "20,00 %"):
+                for exclu in ("Nouvelle étape", "Aide privée", "30,00 %", "90,00 %", "20,00 %"):
                     self.assertNotIn(exclu, texte)
 
     def test_acces_bilan_limite_a_la_fiche_et_a_sa_progression(self):
