@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence** — Les PR #44 et #46 ont livré sur `main` la consultation référent et l’export DOCX/PDF des bilans, avec CI verte. Le présent lot place des raccourcis adaptés au rôle en haut des tableaux de bord stagiaire, superviseur et administrateur. Aucun déploiement VPS.
+**Référence** — Les PR #44 et #46 ont livré sur `main` la consultation référent et l’export DOCX/PDF des bilans, avec CI verte. Le lot courant améliore le livret final remis au stagiaire ; travail sur `feat/livret-final-professionnel`, CI en attente de PR. Aucun déploiement VPS.
 
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | PR #53 livrée : livret final synthétique et configurable, CI verte. PR d’impression staff en cours : le staff peut imprimer un point d’étape ou un livret terminé ; le stagiaire télécharge le sien uniquement à la fin. Aucun déploiement VPS. |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours et livret synthétique sur main. Amélioration du livret final en cours sur branche : garde, rubriques choisies par progression, tableau des compétences, documents joints et ZIP. Aucun déploiement VPS. |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -164,10 +164,11 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Un administrateur CFA peut ajouter des PDF à un brouillon de son centre ; seuls les stagiaires autorisés peuvent les consulter, et le téléchargement suit le réglage défini pour chaque document.
 - Les PDF attachés à une version publiée restent disponibles pour les stagiaires de cette version ; leur remplacement ne modifie pas silencieusement les parcours existants.
 - Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
+- Pour le livret remis, le staff peut choisir les rubriques et les documents personnels de chaque progression terminée ; les PDF/images sont intégrés aux exports, et les originaux bureautiques restent dans le ZIP de remise.
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** le socle du parcours, les supports PDF, les QCM par objectif, la consultation référent et les exports de bilan sont présents sur `main`. Les PR #40 à #47 couvrent les parcours multiples, transitions, parcours vierges, présentation des parcours, consultation du bilan et accès rapides par rôle. Le livret final est distinct du bilan référent. Après la PR #52 et le cadrage du CFA, la PR #53 a remplacé la restitution exhaustive du cours par une synthèse générique par parcours : conseils et points de vigilance configurables par étape, choix des PDF à joindre, états lisibles des objectifs et téléchargements stagiaire en fin de progression. La branche `feat/livret-impression` place le bouton d’impression sur la fiche staff pour les progressions en cours et terminées ; les documents en cours sont titrés « point d’étape ». Le stagiaire conserve le téléchargement uniquement après la fin. La CI et la relecture de cette évolution restent à faire. Aucun déploiement VPS.
+**État :** le parcours et le livret synthétique sont sur `main`. La branche `feat/livret-final-professionnel` ajoute la page de garde, la sélection par progression, le tableau des compétences, l’intégration des PDF/images et le ZIP contenant les originaux sélectionnés. La CI et la relecture restent à faire ; aucun déploiement VPS.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
