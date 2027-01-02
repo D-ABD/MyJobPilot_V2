@@ -10,7 +10,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | PR #53 livrée : livret final synthétique et configurable, CI verte. PR d’impression staff en cours : le staff peut imprimer un point d’étape ou un livret terminé ; le stagiaire télécharge le sien uniquement à la fin. Aucun déploiement VPS. |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | PR #53 livrée : livret final synthétique configurable, CI verte. PR #54 fusionnée : impression staff des points d’étape et livrets terminés ; accès stagiaire à la fin. Bilan référent V2 cadré : couverture, rubriques choisies, tableau de compétences, documents stagiaire, mise en page professionnelle. Décisions de pièces jointes à finaliser avant code. |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -153,6 +153,7 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
 - Finaliser la synthèse DOCX/PDF du [livret de fin de parcours](parcours/livret-personnalise-stagiaire.md) : étapes et acquis, autoévaluations distinctes, productions enregistrées, conseils et actions de suite, annexes explicitement choisies par le CFA. Les contenus de cours, détails de tentatives QCM et demandes d’aide restent dans l’application.
 - Faire relire les deux formats du [bilan de parcours](parcours/consultation-bilan-referent.md) par les référents du CFA pilote, notamment les parcours longs et les versions archivées.
+- Préparer la V2 de l’export bilan référent selon le [cadrage dédié](parcours/bilan-referent-v2.md) : couverture, rubriques sélectionnables, tableau des compétences, documents stagiaire choisis et mise en page soignée. La stratégie d’inclusion des différents formats de documents reste à décider avant le développement.
 
 **Critères de fin du lot A2 complet :**
 - Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail et demander de l’aide.
@@ -510,3 +511,5 @@ Ajouter ici les décisions de périmètre, retours des CFA pilotes, liens vers l
 - 01/01/2027 — A2 — Le générateur DOCX/PDF du livret par progression est livré par les PR #50 et #51, avec CI verte et compatibilité d’installation sur le Mac Intel du CFA pilote. À la relecture, le CFA précise que le livret doit être remis à la fin comme bilan valorisant et boîte à outils, pas comme reproduction intégrale du cours. Le cadrage est réorienté dans [la fiche livret](parcours/livret-personnalise-stagiaire.md) : synthèse des étapes/compétences, productions utiles et plan d’action de continuation, avec contenu adapté à chaque parcours. L’export exhaustif actuel doit être resynthétisé avant toute mise en production ; aucun déploiement VPS.
 
 - 02/01/2027 — A2 — PR #53 fusionnée, CI verte : livret final synthétique, adapté aux parcours configurés, avec autoévaluation distincte du QCM, conseils de suite, points de vigilance et annexes PDF choisies par le CFA. Nouvelle demande : impression depuis la fiche staff pendant le suivi ou après la fin ; les impressions en cours sont présentées comme points d’étape. Le téléchargement stagiaire reste réservé à la fin. Branche `feat/livret-impression` en attente de CI ; aucun déploiement VPS.
+
+- 02/01/2027 — A2 — Cadrage de la V2 du bilan référent ajouté dans [bilan-referent-v2.md](parcours/bilan-referent-v2.md) : couverture, rubriques au choix, tableau des compétences, sélection des documents du stagiaire et présentation soignée. Décision sur l’inclusion des formats joints en attente ; aucun code ni déploiement VPS.
