@@ -2,6 +2,7 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
+from documents.models import Document
 from documents.validation import validate_upload
 
 from .models import (
@@ -294,7 +295,7 @@ class ConfigurationLivretFinalForm(forms.ModelForm):
     )
     documents = forms.ModelMultipleChoiceField(
         label="Documents personnels à joindre",
-        queryset=__import__('documents.models', fromlist=['Document']).Document.objects.none(),
+        queryset=Document.objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         help_text=(
