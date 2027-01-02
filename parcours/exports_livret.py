@@ -367,7 +367,7 @@ def _main_pdf(data):
     doc = SimpleDocTemplate(
         output,
         pagesize=A4,
-        title="Mon livret de fin de parcours",
+        title="Livret-bilan du parcours",
         leftMargin=18 * mm,
         rightMargin=18 * mm,
         topMargin=17 * mm,
