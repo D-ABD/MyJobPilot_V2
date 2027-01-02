@@ -1,6 +1,6 @@
 # Livret de fin de parcours — bilan et boîte à outils
 
-**État au 02/01/2027 :** la synthèse générique du livret final est fusionnée dans la PR #53, CI verte. La branche `feat/livret-impression` ajoute sur la fiche staff un bouton qui ouvre le PDF d’une progression terminée dans le navigateur pour l’imprimer. Le stagiaire conserve les téléchargements DOCX/PDF uniquement à la fin de son parcours. CI et relecture de cette branche restent à faire ; aucun déploiement VPS.
+**État au 02/01/2027 :** la synthèse générique du livret final est fusionnée dans la PR #53, CI verte. La branche `feat/livret-impression` ajoute sur la fiche staff un bouton d’impression pour les parcours en cours et terminés. Un parcours en cours est clairement présenté comme un point d’étape ; le stagiaire conserve les téléchargements DOCX/PDF uniquement à la fin. CI et relecture de cette branche restent à faire ; aucun déploiement VPS.
 
 ## Finalité
 
@@ -115,7 +115,7 @@ Les réponses personnelles non vides et les prochaines actions sont reprises ; l
 
 ## Suite
 
-1. Vérifier le bouton d’impression dans la fiche staff et la présentation PDF dans les navigateurs utilisés.
+1. Vérifier le bouton d’impression staff pour un parcours en cours et terminé, ainsi que l’ouverture PDF dans les navigateurs utilisés.
 2. Revoir le contenu DOCX/PDF avec le CFA pilote, notamment les réponses personnelles incluses et les annexes PDF.
 3. Vérifier la mise en page, les permissions staff, les progressions terminées et les anciennes progressions dans la CI.
 4. Compléter la prévisualisation CFA du livret et décider si la sélection de productions individuelles est nécessaire.
