@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Préparer le livret final{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <a class="btn btn-link px-0" href="{% url 'staff:detail_eleve' eleve.pk %}">← Retour à la fiche du stagiaire</a>
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <h1 class="h3">Préparer le livret remis au stagiaire</h1>
+      <p class="text-body-secondary">
+        {{ eleve.get_full_name|default:eleve.username }} ·
+        {{ progression.version.parcours.nom }} · v{{ progression.version.numero }}
+      </p>
+      <p>Choisissez les parties utiles à cette progression et les documents personnels à remettre. Les documents ne sont visibles ici que s’ils appartiennent à ce stagiaire.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <fieldset class="mb-4">
+          <legend class="h5">Rubriques du livret</legend>
+          {% for checkbox in form.rubriques %}
+          <div class="form-check mb-2">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+          {% endfor %}
+          {{ form.rubriques.errors }}
+        </fieldset>
+        <fieldset class="mb-4">
+          <legend class="h5">Documents personnels</legend>
+          <p class="small text-body-secondary">{{ form.documents.help_text }}</p>
+          {% for checkbox in form.documents %}
+          <div class="form-check mb-2">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+          {% empty %}
+          <p class="text-body-secondary">Aucun document n’est enregistré pour ce stagiaire.</p>
+          {% endfor %}
+          {{ form.documents.errors }}
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Enregistrer la composition</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
