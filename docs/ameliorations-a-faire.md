@@ -1,6 +1,6 @@
 # Suivi des améliorations MyJobPilot
 
-**Référence** — Les PR #44 et #46 ont livré sur `main` la consultation référent et l’export DOCX/PDF des bilans, avec CI verte. Le lot courant améliore le livret final remis au stagiaire ; travail sur `feat/livret-final-professionnel`, CI en attente de PR. Aucun déploiement VPS.
+**Référence** — La consultation référent et le premier export DOCX/PDF sont sur `main`. Le lot courant unifie le bilan et le livret en un seul document disponible à l’état actuel de chaque progression ; travail sur `feat/livret-bilan-tous-statuts`, CI à vérifier. Aucun déploiement VPS.
 
 **But :** garder une liste des améliorations à discuter, prioriser puis réaliser par lots. Les états distinguent le travail déjà livré du reste à cadrer ; la présence d’un point dans le plan ne vaut pas décision de développement.
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | A0 | P0 | Vérifier le cache de production avec les trois workers | Validé — LocMemCache et recherches fonctionnels |
 | A1 | P1 | Identité et personnalisation visuelle par CFA | Socle d’autorisation livré ; identité à faire |
-| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours et livret synthétique sur main. Amélioration du livret final en cours sur branche : garde, rubriques choisies par progression, tableau des compétences, documents joints et ZIP. Aucun déploiement VPS. |
+| A2 | P1 | Parcours guidé du stagiaire vers l’alternance | Parcours et livret synthétique sur main. Unification du bilan et du livret en cours : même document pour progressions en cours, terminées ou abandonnées, réglé par progression avec tableau des compétences et pièces jointes. Aucun déploiement VPS. |
 | A3 | P1 | Accès, documents et isolation entre centres | À cadrer |
 | A4 | P2 | Alertes d’exploitation utiles | À cadrer |
 | A5 | P2 | Performance mesurée | À cadrer |
@@ -151,8 +151,8 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Vérifier les ressources PDF déjà intégrées : ajout à une étape ou un objectif, aperçu, téléchargement selon autorisation et suppression dans un brouillon ; confirmer le comportement sur une version publiée.
 - Vérifier sur téléphone l’affichage du lecteur PDF et confirmer avec le CFA pilote que la limite de 5 Mo et le stockage privé en base correspondent à ses supports.
 - Relier les exercices et prochaines actions aux objets existants (candidatures, entreprises, tâches, documents) sans créer de doublons.
-- Finaliser la synthèse DOCX/PDF du [livret de fin de parcours](parcours/livret-personnalise-stagiaire.md) : étapes et acquis, autoévaluations distinctes, productions enregistrées, conseils et actions de suite, annexes explicitement choisies par le CFA. Les contenus de cours, détails de tentatives QCM et demandes d’aide restent dans l’application.
-- Faire relire les deux formats du [bilan de parcours](parcours/consultation-bilan-referent.md) par les référents du CFA pilote, notamment les parcours longs et les versions archivées.
+- Unifier le bilan et le [livret-bilan](parcours/livret-personnalise-stagiaire.md) : un même DOCX/PDF, généré pour l’état actuel d’une progression, y compris si elle est abandonnée. La fiche staff conserve les informations détaillées de suivi et les demandes d’aide.
+- Faire relire les formats du livret-bilan par les référents du CFA pilote, y compris les parcours longs et les versions archivées.
 
 **Critères de fin du lot A2 complet :**
 - Le stagiaire comprend l’objectif d’une étape, peut agir à son rythme, reprendre son travail et demander de l’aide.
@@ -163,12 +163,13 @@ Le code utilise ce cache uniquement dans `core/external_apis.py` pour géocoder 
 - Les contenus, objectifs et QCM peuvent être adaptés par le CFA sans exposer ou modifier les données d’un autre centre.
 - Un administrateur CFA peut ajouter des PDF à un brouillon de son centre ; seuls les stagiaires autorisés peuvent les consulter, et le téléchargement suit le réglage défini pour chaque document.
 - Les PDF attachés à une version publiée restent disponibles pour les stagiaires de cette version ; leur remplacement ne modifie pas silencieusement les parcours existants.
-- Les exports DOCX/PDF du livret et du bilan sont distincts, lisibles et respectent les permissions.
-- Pour le livret remis, le staff peut choisir les rubriques et les documents personnels de chaque progression terminée ; les PDF/images sont intégrés aux exports, et les originaux bureautiques restent dans le ZIP de remise.
+- Le bilan et le livret sont un seul document DOCX/PDF, lisible et soumis aux mêmes permissions.
+- Le staff choisit les rubriques et documents pour chaque progression, quel que soit son état ; le stagiaire peut aussi télécharger le livret-bilan de ses progressions en cours, terminées ou abandonnées.
+- Les PDF/images sélectionnés sont intégrés aux exports et les originaux bureautiques restent dans le ZIP.
 - La publication d’une nouvelle version préserve les résultats liés aux versions antérieures.
 - Le parcours, la sauvegarde/reprise, les validations, les exports et les permissions sont testés ; CI verte.
 
-**État :** le parcours et le livret synthétique sont sur `main`. La branche `feat/livret-final-professionnel` ajoute la page de garde, la sélection par progression, le tableau des compétences, l’intégration des PDF/images et le ZIP contenant les originaux sélectionnés. La CI et la relecture restent à faire ; aucun déploiement VPS.
+**État :** le parcours et le premier livret sont sur `main`. La branche `feat/livret-bilan-tous-statuts` remplace la distinction entre bilan exporté et livret remis par un document unique, configuré par progression et téléchargeable quel que soit son état. CI et relecture restent à faire ; aucun déploiement VPS.
 
 ## A3 — Renforcer l’isolation des accès et le parcours documents
 
