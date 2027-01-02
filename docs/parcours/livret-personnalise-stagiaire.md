@@ -1,6 +1,6 @@
 # Livret de fin de parcours — bilan et boîte à outils
 
-**État au 02/01/2027 :** l’orientation du livret final est validée par le CFA pilote et la PR #52 est fusionnée. La branche `feat/livret-final-synthese` met en œuvre une synthèse par parcours : compétences et autoévaluations, productions enregistrées, conseils et actions de suite, avec annexes PDF choisies par le CFA. La validation CI et la relecture restent à faire. Aucun déploiement VPS.
+**État au 02/01/2027 :** la synthèse générique du livret final est fusionnée dans la PR #53, CI verte. La branche `feat/livret-impression` ajoute sur la fiche staff un bouton d’impression pour les parcours en cours et terminés. Un parcours en cours est clairement présenté comme un point d’étape ; le stagiaire conserve les téléchargements DOCX/PDF uniquement à la fin. CI et relecture de cette branche restent à faire ; aucun déploiement VPS.
 
 ## Finalité
 
@@ -115,8 +115,8 @@ Les réponses personnelles non vides et les prochaines actions sont reprises ; l
 
 ## Suite
 
-1. Vérifier la migration et l’alignement des champs du modèle, du formulaire CFA et des duplications de parcours.
+1. Vérifier le bouton d’impression staff pour un parcours en cours et terminé, ainsi que l’ouverture PDF dans les navigateurs utilisés.
 2. Revoir le contenu DOCX/PDF avec le CFA pilote, notamment les réponses personnelles incluses et les annexes PDF.
-3. Vérifier la mise en page, les permissions et le comportement des anciennes progressions dans la CI.
+3. Vérifier la mise en page, les permissions staff, les progressions terminées et les anciennes progressions dans la CI.
 4. Compléter la prévisualisation CFA du livret et décider si la sélection de productions individuelles est nécessaire.
 5. Fusionner seulement après CI verte et validation du contenu. Aucun déploiement VPS n’est prévu dans ce lot.

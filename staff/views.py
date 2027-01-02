@@ -313,6 +313,40 @@ def exporter_bilan(request, pk, progression_id, format_export):
     )
 
 
+
+@login_required
+@require_GET
+@never_cache
+def imprimer_livret(request, pk, progression_id):
+    """Ouvre le livret PDF d’une progression terminée, dans le périmètre staff."""
+    eleve = _eleve_pour_action(request, pk)
+    progression = get_object_or_404(
+        _progressions_eleve(eleve),
+        pk=progression_id,
+        statut__in=(
+            ProgressionParcours.Statut.EN_COURS,
+            ProgressionParcours.Statut.TERMINEE,
+        ),
+    )
+    from parcours.exports_livret import generer_livret
+
+    fichier = generer_livret(
+        progression,
+        "pdf",
+        autoriser_progression_en_cours=True,
+    )
+    fichier.seek(0)
+    response = FileResponse(
+        fichier,
+        content_type="application/pdf",
+        as_attachment=False,
+        filename=f"livret-parcours-{progression.pk}.pdf",
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 def _eleve_pour_action(request, pk):
     """Retourne l'élève si l'utilisateur est admin ou superviseur autorisé."""
     role = request.user.role
